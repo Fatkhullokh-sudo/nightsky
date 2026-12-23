@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky: digital and physical ads in one place</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>NightSky</h1>
+    <p>"We will make you a star."</p>
+    <p class="note">Prototype. No real ads are bought and all data is made up.</p>
+  </header>
+  <main>
+    <section>
+      <h2>1. Campaign planner</h2>
+      <label>Media budget (USD) <input id="budget" type="number" min="0" value="5000"></label>
+      <div class="row">
+        <label>Digital <input class="w" data-name="Digital" type="number" min="0" value="50"></label>
+        <label>TV and radio <input class="w" data-name="TV and radio" type="number" min="0" value="20"></label>
+        <label>Billboards (DOOH) <input class="w" data-name="Billboards" type="number" min="0" value="30"></label>
+      </div>
+      <p class="hint">The three numbers are relative weights.</p>
+      <ul id="plan"></ul>
+    </section>
+
+    <section>
+      <h2>2. StarScore checklist</h2>
+      <label>Headline <input id="headline" value="Fresh coffee, two minutes away"></label>
+      <label>Call to action <input id="cta" value="Order now"></label>
+      <div class="row">
+        <label>Text colour <input id="textColor" type="color" value="#ffffff"></label>
+        <label>Background <input id="bgColor" type="color" value="#120a4b"></label>
+        <label>Channel
+          <select id="channel"><option value="dooh">Billboard</option><option value="digital">Digital</option></select>
+        </label>
+      </div>
+      <div id="preview"></div>
+      <p id="score"></p>
+      <ul id="tips"></ul>
+    </section>
+
+    <section>
+      <h2>3. Billboard lift</h2>
+      <div class="row">
+        <label>Passed the screen <input id="eu" type="number" min="0" value="4000"></label>
+        <label>Of them, converted <input id="ec" type="number" min="0" value="180"></label>
+        <label>Control group <input id="cu" type="number" min="0" value="4000"></label>
+        <label>Of them, converted <input id="cc" type="number" min="0" value="120"></label>
+      </div>
+      <p id="lift"></p>
+    </section>
+  </main>
+  <script src="js/core.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
