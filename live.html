@@ -7,14 +7,22 @@
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
+  <header class="wide">
     <h1>NightSky</h1>
     <p class="note">Test version. Payment is only a button; no money moves.</p>
     <p id="who"></p>
     <button id="logout" hidden>Log out</button>
   </header>
-  <main>
+  <main class="wide">
     <p id="message" role="status"></p>
+    <div id="loading" class="spinner" hidden></div>
+    <div id="stats" class="tiles" hidden></div>
+    <section id="waiting" hidden>
+      <h2>Waiting for approval</h2>
+      <p>Your media owner account is being checked. This page updates by itself.</p>
+      <div class="spinner"></div>
+    </section>
+    <section id="chartBox" hidden><h2>Money by order stage</h2><div id="chart"></div></section>
     <section id="auth" hidden>
       <h2>Log in or sign up</h2>
       <label>Email <input id="email" type="email" autocomplete="email"></label>
@@ -35,24 +43,29 @@
       <label>Price in USD <input id="lprice" type="number" min="1"></label>
       <button id="addListing">Add</button>
     </section>
+    <section id="mine" hidden><h2>Your listings</h2><div id="myListings" class="tiles"></div></section>
     <section id="create" hidden>
       <h2>New order</h2>
-      <label>Placement <select id="listing"></select></label>
-      <label>Quantity <input id="qty" type="number" min="1" step="1" value="1"></label>
+      <p>1. Pick a placement</p>
+      <div id="picker" class="tiles"></div>
+      <label>2. Quantity <span id="qtyOut">1</span> <input id="qty" type="range" min="1" max="30" value="1"></label>
+      <p id="total"></p>
       <label>Ad text or video script in Uzbek <textarea id="textUz" rows="3"></textarea></label>
       <label>Russian translation (optional) <textarea id="textRu" rows="3"></textarea></label>
       <label>Link to video or design file (optional) <input id="link" type="url" placeholder="https://"></label>
+      <ul id="issues"></ul>
       <button id="addOrder">Save as draft</button>
     </section>
     <section id="ordersBox" hidden>
       <h2>Orders</h2>
       <button id="refresh">Refresh</button>
-      <ul id="list"></ul>
+      <ul id="list" class="cards"></ul>
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/flow.js"></script>
   <script src="js/live.js"></script>
+  <script src="js/fx.js"></script>
 </body>
 </html>

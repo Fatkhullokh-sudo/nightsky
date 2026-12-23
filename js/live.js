@@ -23,6 +23,12 @@
   const db = window.supabase.createClient(url, key);
   let user = null;
   let profile = null;
+  let listings = [];
+  let picked = null;
+  let seen = "";
+
+  /* Order stages shown as a progress line. */
+  const STAGES = ["draft", "in_review", "approved", "paid", "live", "proof_sent", "completed"];
 
   /* Show the database's own message when something is refused. */
   async function run(query) {
@@ -33,44 +39,157 @@
   }
 
   function show(ids) {
-    ["auth", "setup", "newListing", "create", "ordersBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
+    ["auth", "setup", "waiting", "stats", "chartBox", "mine", "newListing", "create", "ordersBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
     $("logout").hidden = !user;
   }
 
   async function start() {
     const { data } = await db.auth.getSession();
     user = data.session ? data.session.user : null;
+    profile = null;
+    seen = "";
     $("who").textContent = "";
     $("list").replaceChildren();
     if (!user) return show(["auth"]);
-    profile = await run(db.from("profiles").select("*").eq("id", user.id).maybeSingle());
-    if (!profile) return show(["setup"]);
-    $("who").textContent = `${profile.name} (${profile.role})`;
-    if (profile.role === "partner") {
-      if (!profile.approved) {
-        show([]);
-        return say("Your partner account is waiting for approval.");
+    $("loading").hidden = false;
+    try {
+      profile = await run(db.from("profiles").select("*").eq("id", user.id).maybeSingle());
+      if (!profile) return show(["setup"]);
+      $("who").textContent = `${profile.name} (${profile.role === "partner" ? "media owner" : "advertiser"})`;
+      if (profile.role === "partner") {
+        if (!profile.approved) return show(["waiting"]);
+        show(["stats", "chartBox", "mine", "newListing", "ordersBox"]);
+      } else {
+        show(["stats", "chartBox", "create", "ordersBox"]);
       }
-      show(["newListing", "ordersBox"]);
-    } else {
-      show(["create", "ordersBox"]);
-      const listings = await run(db.from("listings").select("*").order("id"));
-      $("listing").replaceChildren(...listings.map((l) =>
-        el("option", `${l.name}, ${l.channel} (${money(l.price)} per ${l.unit})`, { value: l.id })));
+      await loadListings();
+      await loadOrders();
+    } finally {
+      $("loading").hidden = true;
     }
-    await loadOrders();
+  }
+
+  function tile(label, value, tag = "div") {
+    const t = el(tag, "", { className: "tile" });
+    t.append(el("b", value), el("span", label));
+    return t;
+  }
+
+  async function loadListings() {
+    let query = db.from("listings").select("*");
+    if (profile.role === "partner") query = query.eq("partner_id", user.id);
+    listings = await run(query.order("id"));
+    if (profile.role === "partner") {
+      $("myListings").replaceChildren(...(listings.length
+        ? listings.map((l) => tile(`${l.name}, ${l.channel}, per ${l.unit}`, money(l.price)))
+        : [el("p", "No listings yet. Add your first one below.")]));
+      return;
+    }
+    if (!listings.some((l) => l.id === picked)) picked = listings.length ? listings[0].id : null;
+    $("picker").replaceChildren(...(listings.length ? listings.map((l) => {
+      const t = tile(`${l.name}, ${l.channel}, per ${l.unit}`, money(l.price), "button");
+      t.type = "button";
+      t.classList.toggle("on", l.id === picked);
+      t.onclick = () => {
+        picked = l.id;
+        [...$("picker").children].forEach((c) => c.classList.toggle("on", c === t));
+        preview();
+      };
+      return t;
+    }) : [el("p", "No placements yet. A media owner needs to add one.")]));
+    preview();
+  }
+
+  function preview() {
+    const l = listings.find((x) => x.id === picked);
+    const qty = +$("qty").value;
+    $("qtyOut").textContent = qty;
+    $("total").textContent = l ? `Total: ${money(l.price * qty * 1.05)} including the 5% fee` : "";
+    const issues = Flow.checkAd({ textUz: $("textUz").value, textRu: $("textRu").value, channel: l && l.channel });
+    $("issues").replaceChildren(...issues.map((i) => el("li", `${i.level === "block" ? "Blocked" : "Check"}: ${i.msg}`)));
+  }
+
+  /* Count up to a number so changes are visible. */
+  function countUp(node, to, format) {
+    const t0 = performance.now();
+    const step = (t) => {
+      const k = Math.min(1, Math.max(0, (t - t0) / 700));
+      node.textContent = format(Math.round(to * k));
+      if (k < 1) requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  }
+
+  function dashboard(orders) {
+    const active = orders.filter((o) => !["cancelled", "completed"].includes(o.status));
+    const waiting = orders.filter((o) => Flow.actions(o.status, profile.role).some((a) => a !== "cancelled"));
+    const paid = orders.filter((o) => ["paid", "live", "proof_sent", "completed"].includes(o.status));
+    const sum = (list, k) => list.reduce((a, o) => a + Number(o[k]), 0);
+    const items = [
+      ["Active orders", active.length, String],
+      ["Waiting for you", waiting.length, String],
+      [profile.role === "partner" ? "Paid to you (before fee)" : "Spent (before fee)", sum(paid, "cost"), money],
+      ["Leads", sum(orders, "leads"), String],
+    ];
+    $("stats").replaceChildren(...items.map(([label, value, format]) => {
+      const t = tile(label, format(0));
+      countUp(t.firstChild, value, format);
+      return t;
+    }));
+    const by = STAGES.map((s) => [s, sum(orders.filter((o) => o.status === s), "cost")]).filter(([, v]) => v > 0);
+    const max = Math.max(1, ...by.map(([, v]) => v));
+    $("chart").replaceChildren(...(by.length ? by.map(([s, v]) => {
+      const row = el("div");
+      const bar = el("div", "", { className: "bar" });
+      bar.style.width = `${(v / max) * 100}%`;
+      row.append(el("p", `${s.replace("_", " ")}: ${money(v)}`), bar);
+      return row;
+    }) : [el("p", "Your chart appears after the first order.")]));
   }
 
   async function loadOrders() {
     const orders = await run(db.from("orders")
       .select("*, listings(name, channel, unit), order_events(id, status, note)")
       .order("id", { ascending: false }));
+    seen = JSON.stringify(orders);
+    render(orders);
+  }
+
+  function render(orders) {
+    dashboard(orders);
     $("list").replaceChildren(...(orders.length ? orders.map(card) : [el("li", "No orders yet.")]));
+  }
+
+  /* Check for changes from the other side, without wiping anything being typed. */
+  async function poll() {
+    if (!user || !profile || document.hidden) return;
+    if (profile.role === "partner" && !profile.approved) {
+      const { data } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
+      if (data && data.approved) await start();
+      return;
+    }
+    const box = $("list");
+    const typing = box.contains(document.activeElement) ||
+      [...box.querySelectorAll("input, textarea")].some((f) => f.value !== f.defaultValue);
+    if (typing) return;
+    const { data } = await db.from("orders")
+      .select("*, listings(name, channel, unit), order_events(id, status, note)")
+      .order("id", { ascending: false });
+    if (data && JSON.stringify(data) !== seen) {
+      seen = JSON.stringify(data);
+      render(data);
+    }
   }
 
   function card(o) {
     const li = el("li");
     li.append(el("strong", `${o.listings.name}, quantity ${o.qty}, ${money(o.cost)} plus 5% fee: ${o.status.replace("_", " ")}`));
+    const at = STAGES.indexOf(o.status === "changes_requested" ? "in_review" : o.status);
+    if (at >= 0) {
+      const line = el("div", "", { className: "steps", title: o.status.replace("_", " ") });
+      STAGES.forEach((_, i) => line.append(el("i", "", { className: i < at || o.status === "completed" ? "done" : i === at ? "done now" : "" })));
+      li.append(line);
+    }
     li.append(el("p", o.text_uz));
     if (o.text_ru) li.append(el("p", o.text_ru));
     if (/^https?:\/\//i.test(o.link)) li.append(el("a", "Open file", { href: o.link, target: "_blank", rel: "noopener" }));
@@ -131,16 +250,21 @@
       unit: $("lunit").value.trim(), price: +$("lprice").value,
     }));
     $("lname").value = "";
+    await loadListings();
     say("Listing added.");
   };
   $("addOrder").onclick = async () => {
     await run(db.from("orders").insert({
-      listing_id: +$("listing").value, qty: +$("qty").value,
+      listing_id: picked, qty: +$("qty").value,
       text_uz: $("textUz").value, text_ru: $("textRu").value, link: $("link").value.trim(),
     }));
     ["textUz", "textRu", "link"].forEach((id) => ($(id).value = ""));
+    preview();
     await loadOrders();
+    say("Draft saved. Send it for review below.");
   };
 
+  ["qty", "textUz", "textRu"].forEach((id) => $(id).addEventListener("input", preview));
+  setInterval(poll, 8000);
   start();
 })();
