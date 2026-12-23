@@ -24,3 +24,15 @@ test("lift is measured against control", () => {
   assert.strictEqual(Math.round(r.liftPct), 50);
   assert.ok(r.significant);
 });
+test("quote respects availability", () => {
+  const s = { pricePerDay: 100, daysAvailable: 10 };
+  assert.strictEqual(n.quote(s, 5).customerPays, 525);
+  assert.strictEqual(n.quote(s, 11), null);
+  assert.strictEqual(n.quote(s, 1.5), null);
+});
+test("orders cannot skip steps", () => {
+  const o = { status: "requested" };
+  assert.strictEqual(n.advance(o, "live").status, "requested");
+  assert.strictEqual(n.advance(o, "accepted").status, "accepted");
+  assert.deepStrictEqual(n.nextStatuses("completed"), []);
+});

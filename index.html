@@ -51,8 +51,30 @@
       </div>
       <p id="lift"></p>
     </section>
+
+    <section>
+      <h2>4. Saved campaigns</h2>
+      <label>Campaign name <input id="name" placeholder="Spring launch"></label>
+      <button id="save">Save current plan</button>
+      <ul id="campaigns"></ul>
+    </section>
+
+    <section>
+      <h2>5. Billboard marketplace</h2>
+      <p class="hint">Example listings. These screens, owners and prices are invented.</p>
+      <label>Days <input id="days" type="number" min="1" step="1" value="7"></label>
+      <ul id="screens"></ul>
+    </section>
+
+    <section>
+      <h2>6. Orders</h2>
+      <p class="hint">A simulation: nothing is sent to anyone. Saved in this browser only.</p>
+      <ul id="orders"></ul>
+    </section>
   </main>
   <script src="js/core.js"></script>
+  <script src="js/data.js"></script>
   <script src="js/app.js"></script>
+  <script src="js/market.js"></script>
 </body>
 </html>

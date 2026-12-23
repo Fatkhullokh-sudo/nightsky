@@ -77,7 +77,26 @@
     };
   }
 
-  const api = { allocate, fees, contrast, starScore, lift };
+  /* Cost of booking one screen for a number of days, within its availability. */
+  function quote(screen, days) {
+    if (!Number.isInteger(days) || days < 1 || days > screen.daysAvailable) return null;
+    return Object.assign({ mediaSpend: screen.pricePerDay * days }, fees(screen.pricePerDay * days));
+  }
+
+  /* An order moves forward one step at a time, or is cancelled before it goes live. */
+  const NEXT = {
+    requested: ["accepted", "cancelled"],
+    accepted: ["live", "cancelled"],
+    live: ["completed"],
+    completed: [],
+    cancelled: [],
+  };
+  const nextStatuses = (status) => NEXT[status] || [];
+  function advance(order, status) {
+    return nextStatuses(order.status).includes(status) ? Object.assign({}, order, { status }) : order;
+  }
+
+  const api = { allocate, fees, contrast, starScore, lift, quote, nextStatuses, advance };
   if (typeof module !== "undefined") module.exports = api;
   else root.NightSky = api;
 })(this);

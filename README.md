@@ -17,6 +17,11 @@ A concept for one platform to plan and measure ads across digital channels, TV, 
 | Campaign planner | Splits a budget across channels and shows the 5% + 5% fee model |
 | StarScore v0 | Rule-based checklist for headline length, contrast and call to action (not AI yet) |
 | Billboard lift | Compares an exposed group with a control group and checks statistical significance |
+| Saved campaigns | Keeps plans in your browser |
+| Billboard marketplace | Quotes a booking from invented example listings |
+| Orders | Simulates requested, accepted, live and completed, or cancelled |
+
+![NightSky prototype](docs/screenshot.png)
 
 ## Run it
 Open `index.html` in a browser. No installation needed.

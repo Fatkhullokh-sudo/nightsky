@@ -8,6 +8,9 @@ label { display: block; flex: 1; min-width: 140px; margin-bottom: .6rem; }
 input, select { display: block; width: 100%; padding: .5rem; margin-top: .25rem; border-radius: 6px; border: 0; font: inherit; }
 input[type=color] { height: 2.6rem; padding: .2rem; }
 .row { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; }
+button { padding: .45rem .9rem; margin: 0 0 0 .5rem; border: 0; border-radius: 6px; background: #ff6ad5; color: #120a4b; font: inherit; font-weight: 700; cursor: pointer; }
+#save { margin: 0; }
+li { margin-bottom: .5rem; }
 .note, .hint { color: #bdb6ee; font-size: .9rem; }
 #preview { padding: 1.5rem; text-align: center; font-weight: 700; border: 1px solid #ff6ad5; border-radius: 8px; }
 #score { font-size: 1.5rem; font-weight: 700; }
