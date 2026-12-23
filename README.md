@@ -23,6 +23,11 @@ A concept for one platform to plan and measure ads across digital channels, TV, 
 
 ![NightSky prototype](docs/screenshot.png)
 
+## Two-sided app demo
+Open `app.html`. An advertiser writes an ad, an automatic keyword check flags risks under the Advertising Law, a partner approves or asks for changes, and a report totals paid orders. Switch roles at the top. The check is a first filter, not legal advice.
+
+See the [product plan](docs/product-plan.md).
+
 ## Run it
 Open `index.html` in a browser. No installation needed.
 

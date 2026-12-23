@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky app (demo)</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>NightSky app</h1>
+    <p class="note">Demo. Listings are invented, no money moves, and everything stays in this browser.</p>
+    <p><a href="index.html">Back to the tools page</a></p>
+    <label>I am the <select id="role"><option value="advertiser">Advertiser</option><option value="partner">Partner (media owner or art director)</option></select></label>
+  </header>
+  <main>
+    <section id="create">
+      <h2>New order</h2>
+      <label>Placement <select id="listing"></select></label>
+      <label><span id="unit">Days</span> <input id="qty" type="number" min="1" step="1" value="3"></label>
+      <label>Ad text or video script in Uzbek <textarea id="textUz" rows="3"></textarea></label>
+      <label>Russian translation (optional) <textarea id="textRu" rows="3"></textarea></label>
+      <label>Link to video or design file (optional) <input id="link" type="url" placeholder="https://"></label>
+      <p id="price"></p>
+      <ul id="issues"></ul>
+      <button id="add">Save as draft</button>
+    </section>
+    <section>
+      <h2>Orders</h2>
+      <ul id="list"></ul>
+    </section>
+    <section>
+      <h2>Report</h2>
+      <p class="hint">Paid orders only. Views and leads are typed in by the partner.</p>
+      <div id="report"></div>
+    </section>
+  </main>
+  <script src="js/core.js"></script>
+  <script src="js/flow.js"></script>
+  <script src="js/portal.js"></script>
+</body>
+</html>
