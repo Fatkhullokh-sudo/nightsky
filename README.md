@@ -28,6 +28,9 @@ Open `app.html`. An advertiser writes an ad, an automatic keyword check flags ri
 
 See the [product plan](docs/product-plan.md).
 
+## Accounts version
+`live.html` has sign-up, login and shared orders on Supabase. See [backend setup](docs/backend-setup.md). Payment is simulated.
+
 ## Run it
 Open `index.html` in a browser. No installation needed.
 

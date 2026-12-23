@@ -13,13 +13,19 @@ $$ begin if ok is not true then raise exception 'failed: %', what; end if; end $
 set role authenticated;
 
 set test.uid = :'P';
+select expect_error(format($$insert into profiles values (%L, 'partner', 'Owner', true)$$, auth.uid()));  -- cannot self-approve
 insert into profiles values (:'P', 'partner', 'Owner');
+select expect_error(format($$insert into listings (partner_id, name, channel, unit, price) values (%L, 'S', 'TV', 'Days', 1)$$, auth.uid()));
+select expect_error($$update profiles set approved = true$$);
+reset role;
+update profiles set approved = true where id = :'P';  -- what you do in the dashboard
+set role authenticated;
 insert into listings (partner_id, name, channel, unit, price) values (:'P', 'Screen', 'Billboard', 'Days', 100);
 set test.uid = :'X';
 insert into profiles values (:'X', 'advertiser', 'Stranger');
 set test.uid = :'A';
 insert into profiles values (:'A', 'advertiser', 'Cafe');
-insert into orders (listing_id, qty, cost, status) values (1, 3, 1, 'paid');
+insert into orders (listing_id, qty, cost, status) select id, 3, 1, 'paid' from listings;
 select expect((select cost = 300 and status = 'draft' from orders), 'database sets price and status');
 select expect_error($$update profiles set role = 'partner'$$);
 select expect_error($$update orders set cost = 1$$);

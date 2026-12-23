@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky (accounts)</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>NightSky</h1>
+    <p class="note">Test version. Payment is only a button; no money moves.</p>
+    <p id="who"></p>
+    <button id="logout" hidden>Log out</button>
+  </header>
+  <main>
+    <p id="message" role="status"></p>
+    <section id="auth" hidden>
+      <h2>Log in or sign up</h2>
+      <label>Email <input id="email" type="email" autocomplete="email"></label>
+      <label>Password <input id="password" type="password" autocomplete="current-password"></label>
+      <button id="login">Log in</button> <button id="signup">Sign up</button>
+    </section>
+    <section id="setup" hidden>
+      <h2>About you</h2>
+      <label>Name or company <input id="name"></label>
+      <label>I am <select id="role"><option value="advertiser">An advertiser</option><option value="partner">A media owner or art director</option></select></label>
+      <button id="saveProfile">Continue</button>
+    </section>
+    <section id="newListing" hidden>
+      <h2>Add a listing</h2>
+      <label>Name <input id="lname"></label>
+      <label>Channel <select id="lchannel"><option>Billboard</option><option>Telegram</option><option>Blogger</option><option>TV</option><option>Radio</option></select></label>
+      <label>Sold per <input id="lunit" value="Days"></label>
+      <label>Price in USD <input id="lprice" type="number" min="1"></label>
+      <button id="addListing">Add</button>
+    </section>
+    <section id="create" hidden>
+      <h2>New order</h2>
+      <label>Placement <select id="listing"></select></label>
+      <label>Quantity <input id="qty" type="number" min="1" step="1" value="1"></label>
+      <label>Ad text or video script in Uzbek <textarea id="textUz" rows="3"></textarea></label>
+      <label>Russian translation (optional) <textarea id="textRu" rows="3"></textarea></label>
+      <label>Link to video or design file (optional) <input id="link" type="url" placeholder="https://"></label>
+      <button id="addOrder">Save as draft</button>
+    </section>
+    <section id="ordersBox" hidden>
+      <h2>Orders</h2>
+      <button id="refresh">Refresh</button>
+      <ul id="list"></ul>
+    </section>
+  </main>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/flow.js"></script>
+  <script src="js/live.js"></script>
+</body>
+</html>

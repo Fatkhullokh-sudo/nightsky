@@ -1,9 +1,13 @@
 # Backend setup (Supabase)
 
+The project in `js/config.js` already has both SQL files applied. Steps 1 to 4 are only for a new project.
+
 1. Create a free project at https://supabase.com.
-2. Open **SQL Editor**, paste all of `supabase/schema.sql` and run it once.
+2. Open **SQL Editor**, paste all of `supabase/schema.sql` and run it once. Then do the same with `supabase/002_partner_approval.sql`.
 3. Note the **Project URL** and the **publishable (anon) key**. These are made to be public.
-4. Never share or commit the **secret / service_role key** or the database password.
+4. Put both in `js/config.js`. In **Authentication > URL Configuration**, set the Site URL to your `live.html` address.
+5. To approve a partner, open **Table Editor > profiles** and set `approved` to true.
+6. Never share or commit the **secret / service_role key** or the database password.
 
 ## What the database enforces
 - Each side can only make its own workflow steps
@@ -12,8 +16,9 @@
 - An Uzbek text is required before review
 
 ## Not done yet
-- `app.html` still saves to the browser; it is not connected to this database
+- `live.html` uses this database; sign-up and login have not yet been tried in a real browser
+- `app.html` is the offline demo and saves to the browser
 - The keyword checker runs only in the browser
 - Payment is a button, not a real payment
 - No file uploads; ads use links
-- Anyone who signs up can register as a partner; verify partners before real use
+- Partners are approved by hand; there is no admin screen
