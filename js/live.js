@@ -47,8 +47,9 @@
   }
 
   function show(ids) {
-    ["auth", "reset", "setup", "waiting", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
+    ["auth", "reset", "setup", "waiting", "home", "channelBox", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
     $("logout").hidden = !user;
+    Tabs.enable(ids.includes("ordersBox"));
   }
 
   async function start() {
@@ -69,10 +70,11 @@
       $("who").textContent = `${profile.name} (${profile.role === "partner" ? "media owner" : "advertiser"})`;
       if (profile.role === "partner") {
         if (!profile.approved) return show(["waiting"]);
-        show(["stats", "chartBox", "mine", "newListing", "requestsBox", "chatBox", "ordersBox", "profileBox"]);
+        show(["home", "channelBox", "stats", "chartBox", "mine", "newListing", "requestsBox", "chatBox", "ordersBox", "profileBox"]);
       } else {
-        show(["stats", "chartBox", "create", "requestForm", "requestsBox", "chatBox", "ordersBox", "profileBox"]);
+        show(["home", "channelBox", "stats", "chartBox", "create", "requestForm", "requestsBox", "chatBox", "ordersBox", "profileBox"]);
       }
+      $("homeMarket").textContent = profile.role === "partner" ? "Your listings" : "Place an ad";
       await loadListings();
       await loadOrders();
       await Extras.start({ db, run, say, user, profile, picked: () => picked }, listings);
@@ -160,6 +162,21 @@
     }) : [el("p", "Your chart appears after the first order.")]));
   }
 
+  function channelReport(orders) {
+    const by = Object.entries(Flow.totals(orders.map((o) => ({
+      status: o.status, channel: o.listings.channel, cost: Number(o.cost), views: o.views, leads: o.leads,
+    }))));
+    const max = Math.max(1, ...by.map(([, v]) => v.spend));
+    $("channels").replaceChildren(...(by.length ? by.map(([channel, v]) => {
+      const row = el("div");
+      const bar = el("div", "", { className: "bar" });
+      bar.style.width = `${(v.spend / max) * 100}%`;
+      row.append(el("p", `${channel}: ${money(v.spend)}, ${v.views} views, ${v.leads} leads` +
+        (v.leads ? `, ${money(v.spend / v.leads)} per lead` : "")), bar);
+      return row;
+    }) : [el("p", "Results appear after the first paid order.")]));
+  }
+
   async function loadOrders() {
     const orders = await run(db.from("orders")
       .select("*, listings(name, channel, unit), order_events(id, status, note)")
@@ -170,6 +187,8 @@
 
   function render(orders) {
     dashboard(orders);
+    channelReport(orders);
+    Tabs.badge("orders", orders.filter((o) => Flow.actions(o.status, profile.role).some((a) => a !== "cancelled")).length);
     $("list").replaceChildren(...(orders.length ? orders.map(card) : [el("li", "No orders yet.")]));
   }
 

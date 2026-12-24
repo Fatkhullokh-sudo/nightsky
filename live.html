@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NightSky (accounts)</title>
-  <link rel="stylesheet" href="css/style.css?v=5">
+  <link rel="stylesheet" href="css/style.css?v=6">
 </head>
 <body>
   <header class="wide">
@@ -13,6 +13,15 @@
     <p id="who"></p>
     <button id="logout" hidden>Log out</button>
   </header>
+  <nav id="nav" class="wide" aria-label="Screens" hidden>
+    <button type="button" data-tab="home">Home</button>
+    <button type="button" data-tab="statistics">Statistics</button>
+    <button type="button" data-tab="market">Market</button>
+    <button type="button" data-tab="orders">Orders</button>
+    <button type="button" data-tab="requests">Requests</button>
+    <button type="button" data-tab="chat">Chat</button>
+    <button type="button" data-tab="profile">Profile</button>
+  </nav>
   <main class="wide">
     <p id="message" role="status"></p>
     <div id="loading" class="spinner" hidden></div>
@@ -22,6 +31,16 @@
       <p>Your media owner account is being checked. This page updates by itself.</p>
       <div class="spinner"></div>
     </section>
+    <section id="home" hidden>
+      <h2>What do you want to do?</h2>
+      <div class="tiles">
+        <button type="button" class="tile" data-tab="market"><b>Market</b><span id="homeMarket">Place an ad</span></button>
+        <button type="button" class="tile" data-tab="orders"><b>Orders</b><span>Follow progress</span></button>
+        <button type="button" class="tile" data-tab="requests"><b>Requests</b><span>Small budget offers</span></button>
+        <button type="button" class="tile" data-tab="chat"><b>Chat</b><span>Talk before you book</span></button>
+      </div>
+    </section>
+    <section id="channelBox" hidden><h2>Results by channel</h2><p class="hint">Paid orders only. Views and leads are entered by media owners.</p><div id="channels"></div></section>
     <section id="chartBox" hidden><h2>Money by order stage</h2><div id="chart"></div></section>
     <section id="auth" hidden>
       <h2>Log in or sign up</h2>
@@ -109,10 +128,11 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js?v=5"></script>
-  <script src="js/flow.js?v=5"></script>
-  <script src="js/extras.js?v=5"></script>
-  <script src="js/live.js?v=5"></script>
-  <script src="js/fx.js?v=5"></script>
+  <script src="js/config.js?v=6"></script>
+  <script src="js/flow.js?v=6"></script>
+  <script src="js/extras.js?v=6"></script>
+  <script src="js/tabs.js?v=6"></script>
+  <script src="js/live.js?v=6"></script>
+  <script src="js/fx.js?v=6"></script>
 </body>
 </html>

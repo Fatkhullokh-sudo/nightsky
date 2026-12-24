@@ -76,7 +76,7 @@
     thread = { listing_id: t.listing_id, advertiser_id: t.advertiser_id };
     renderThreads();
     renderChat();
-    $("chatBox").scrollIntoView({ behavior: "smooth" });
+    Tabs.go("chat");
   }
 
   function renderThreads() {

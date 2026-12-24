@@ -61,3 +61,9 @@ button.tile.on { border-color: #ff6ad5; box-shadow: 0 0 0 2px #ff6ad5; }
 .card { background: #1a1058; border-radius: 12px; padding: 1rem; margin: .75rem 0; overflow-wrap: anywhere; }
 button.linklike { background: none; color: #ff6ad5; padding: 0; margin: 0; text-decoration: underline; font-weight: 400; }
 button.linklike:hover { box-shadow: none; }
+
+#nav { display: flex; gap: .5rem; overflow-x: auto; padding: .75rem 1rem; position: sticky; top: 0; z-index: 4; background: rgba(11, 6, 51, .92); }
+#nav button { margin: 0; white-space: nowrap; background: transparent; color: #fff; border: 1px solid rgba(255,255,255,.2); }
+#nav button[aria-current="page"] { background: #ff6ad5; color: #120a4b; }
+#nav button[data-count]::after { content: attr(data-count); margin-left: .4rem; padding: 0 .4rem; border-radius: 999px; background: #8ad8ff; color: #120a4b; font-size: .8rem; }
+.off { display: none !important; }
