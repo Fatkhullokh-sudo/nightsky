@@ -323,7 +323,8 @@
     ["textUz", "textRu", "link"].forEach((id) => ($(id).value = ""));
     preview();
     await loadOrders();
-    say("Draft saved. Send it for review below.");
+    Tabs.go("orders");
+    say("Draft saved. Send it for review.");
   };
 
   ["qty", "textUz", "textRu"].forEach((id) => $(id).addEventListener("input", preview));
