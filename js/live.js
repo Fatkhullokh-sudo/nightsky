@@ -251,12 +251,20 @@
     await start();
   };
   $("forgot").onclick = async () => {
+    /* Answer right under the button, where the person is looking. */
+    const tell = (text) => ($("forgotMsg").textContent = text);
     const email = $("email").value.trim();
-    if (!email) return say("Type your email above, then press Forgot password.");
+    if (!email) {
+      $("email").focus();
+      return tell("Type your email in the box above, then press this again.");
+    }
     $("forgot").disabled = true;
+    tell("Sending...");
     try {
-      await run(db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }));
-      say("If that email has an account, a reset link is on its way. Check spam too.");
+      const { error } = await db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname });
+      tell(error ? `Could not send: ${error.message}` : "If that email has an account, a reset link is on its way. Check spam too.");
+    } catch (e) {
+      tell("Could not reach the server. Check your connection and try again.");
     } finally {
       $("forgot").disabled = false;
     }
