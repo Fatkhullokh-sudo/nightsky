@@ -17,6 +17,15 @@
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
 
+  /* Someone already signed in on this browser gets a link to their account instead. */
+  try {
+    if (Object.keys(localStorage).some((k) => /^sb-.*-auth-token$/.test(k))) {
+      $("loginLink").hidden = true;
+      $("signupLink").textContent = "My account";
+      $("signupLink").href = "live.html";
+    }
+  } catch (e) { /* storage blocked: keep the normal links */ }
+
   /* The street: one headline on every placement */
   const paint = () => {
     const text = $("headline").value.trim() || "Your headline here";

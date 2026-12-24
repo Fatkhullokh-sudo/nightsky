@@ -6,7 +6,7 @@ Focus: book offline and local media (billboards, TV, radio, bloggers, Telegram) 
 |---|---|---|---|
 | 1. Validate | Talk to about 15 advertisers and 10 media owners | 3 of each agree to a trial | Not started ([interview kit](interview-kit.md)) |
 | 2. Run it by hand | 3 to 5 real campaigns with forms, sheets and Telegram | Clients pay and want to repeat | Not started |
-| 3. Two-sided app | Accounts, listings, orders, files, approvals | Trial users complete an order | Browser demo (`app.html`); no real accounts or uploads |
+| 3. Two-sided website | Accounts, listings, orders, files, approvals | Trial users complete an order | `live.html` with accounts; no file uploads |
 | 4. AI assistant | Copy and scripts in Uzbek and Russian, rules checker | Lawyer has reviewed the rules | Keyword checker only; no AI yet |
 | 5. Reporting | One dashboard, promo codes and QR codes | Clients use it to decide budgets | Basic totals from typed-in numbers |
 | 6. Platforms | One ad platform at a time, reports first | API access approved | Not started |

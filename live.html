@@ -3,28 +3,37 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NightSky: your account</title>
-  <link rel="stylesheet" href="css/style.css?v=9">
+  <title>NightSky: log in and your account</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+  <link rel="stylesheet" href="css/account.css?v=10">
 </head>
 <body>
-  <div class="topbar">
+  <header class="top">
     <a class="brand" href="index.html">NightSky</a>
-    <a href="index.html">Website home</a>
-  </div>
-  <header class="wide">
-    <p class="note">Test version. Payment is only a button; no money moves.</p>
-    <p id="who"></p>
-    <button id="logout" hidden>Log out</button>
+    <button type="button" id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <div id="menu">
+      <nav id="public" aria-label="Main">
+        <a href="index.html">Home</a>
+        <a href="index.html#types">Ad types</a>
+        <a href="index.html#how">How it works</a>
+        <a href="index.html#faq">Questions</a>
+        <a href="live.html#login">Log in</a>
+        <a href="live.html#signup" class="strong">Sign up</a>
+      </nav>
+      <nav id="nav" aria-label="Your account" hidden>
+        <button type="button" data-tab="home">Overview</button>
+        <button type="button" data-tab="market">Market</button>
+        <button type="button" data-tab="orders">Orders</button>
+        <button type="button" data-tab="requests">Requests</button>
+        <button type="button" data-tab="chat">Chat</button>
+        <button type="button" data-tab="statistics">Statistics</button>
+        <button type="button" data-tab="profile">Profile</button>
+      </nav>
+      <button type="button" id="logout" hidden>Log out</button>
+    </div>
   </header>
-  <nav id="nav" class="wide" aria-label="Screens" hidden>
-    <button type="button" data-tab="home">Home</button>
-    <button type="button" data-tab="statistics">Statistics</button>
-    <button type="button" data-tab="market">Market</button>
-    <button type="button" data-tab="orders">Orders</button>
-    <button type="button" data-tab="requests">Requests</button>
-    <button type="button" data-tab="chat">Chat</button>
-    <button type="button" data-tab="profile">Profile</button>
-  </nav>
+  <p class="notice">Test version. Payment is simulated and no money moves. <span id="who"></span></p>
   <main class="wide">
     <p id="message" role="status"></p>
     <div id="loading" class="spinner" hidden></div>
@@ -46,7 +55,7 @@
     <section id="channelBox" hidden><h2>Results by channel</h2><p class="hint">Paid orders only. Views and leads are entered by media owners.</p><div id="channels"></div></section>
     <section id="chartBox" hidden><h2>Money by order stage</h2><div id="chart"></div></section>
     <section id="auth" hidden>
-      <h2>Log in or sign up</h2>
+      <h1 id="authTitle">Log in</h1>
       <label>Email <input id="email" type="email" autocomplete="email"></label>
       <label>Password <input id="password" type="password" autocomplete="current-password"></label>
       <button id="login">Log in</button> <button id="signup">Sign up</button>
@@ -141,11 +150,12 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js?v=9"></script>
-  <script src="js/flow.js?v=9"></script>
-  <script src="js/extras.js?v=9"></script>
-  <script src="js/tabs.js?v=9"></script>
-  <script src="js/live.js?v=9"></script>
-  <script src="js/fx.js?v=9"></script>
+  <script src="js/config.js?v=10"></script>
+  <script src="js/flow.js?v=10"></script>
+  <script src="js/extras.js?v=10"></script>
+  <script src="js/tabs.js?v=10"></script>
+  <script src="js/live.js?v=10"></script>
+  <script src="js/menu.js?v=10"></script>
+  <footer><span>NightSky, Tashkent</span> <a href="index.html">Home</a></footer>
 </body>
 </html>

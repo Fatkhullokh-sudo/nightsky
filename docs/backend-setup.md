@@ -18,7 +18,6 @@ The project in `js/config.js` already has both SQL files applied. Steps 1 to 4 a
 
 ## Not done yet
 - `live.html` uses this database; sign-up and login have not yet been tried in a real browser
-- `app.html` is the offline demo and saves to the browser
 - The keyword checker runs only in the browser
 - Payment is a button, not a real payment
 - Audience figures are typed in by owners and not verified
