@@ -4,7 +4,8 @@
   const $ = (id) => document.getElementById(id);
   const TABS = {
     home: ["stats", "home"],
-    statistics: ["chartBox", "channelBox"],
+    statistics: ["analyticsBox", "chartBox", "channelBox"],
+    advisor: ["advisorBox"],
     market: ["create", "mine", "newListing"],
     orders: ["ordersBox"],
     requests: ["requestForm", "requestsBox"],

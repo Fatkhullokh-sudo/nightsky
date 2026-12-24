@@ -32,3 +32,14 @@ See [docs/roadmap.md](docs/roadmap.md).
 
 ## Founder
 Fatkhullokh Xabibullaev
+
+## Contacts, notifications, settings, analytics and AI advisor
+
+- Profiles have a phone number and Telegram username. Each person chooses under **Settings** whether others see them.
+- The **Notifications** button lists order changes, chat messages and (for media owners) new requests while the site is open.
+- Orders and requests can be searched and filtered.
+- **Settings** switches between English, Uzbek and Russian, and between night and light mode. The translations in `js/i18n.js` need a native speaker's check.
+- **Analytics** combines paid NightSky orders with CSV reports from Google Ads, Meta Ads, Yandex Direct, Google Analytics and Yandex Metrica, and builds tracking links. It does not connect to those services directly.
+- **AI advisor** runs in `supabase/functions/advisor`. To switch it on, add a secret named `ANTHROPIC_API_KEY` in the Supabase dashboard under Edge Functions, Secrets. It is a paid service. Never put the key in this repository. Without it, the page shows a simple calculation from listed prices.
+
+Database changes: `supabase/006_contacts_analytics.sql`.

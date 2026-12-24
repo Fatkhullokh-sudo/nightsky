@@ -1,0 +1,47 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const { parseCSV, mapRows, summarize, utmLink } = require("../js/analytics.js");
+const { suggest } = require("../js/advisor.js");
+const { translate } = require("../js/settings.js");
+const { words } = require("../js/i18n.js");
+
+test("reads a Google Ads export with a title line and a total", () => {
+  const csv = 'Campaign report\nDay,Campaign,Impr.,Clicks,Cost,Conversions\n2026-12-01,"Sale, winter","1,200",30,"1,050.50",2\nTotal,,1200,30,1050.50,2\n';
+  assert.deepStrictEqual(mapRows(parseCSV(csv)).rows,
+    [{ day: "2026-12-01", campaign: "Sale, winter", impressions: 1200, clicks: 30, spend: 1050.5, conversions: 2 }]);
+});
+
+test("reads a Russian export and adds up rows of one day", () => {
+  const csv = "Дата;Кампания;Показы;Клики;Расход\n01.12.2026;A;100;5;1,5\n01.12.2026;A;100;5;1,5\n";
+  assert.deepStrictEqual(mapRows(parseCSV(csv)).rows,
+    [{ day: "2026-12-01", campaign: "A", impressions: 200, clicks: 10, spend: 3, conversions: 0 }]);
+});
+
+test("refuses files without the needed columns and impossible dates", () => {
+  assert.ok(mapRows(parseCSV("Name,Total\na,1")).error);
+  assert.ok(mapRows(parseCSV("Date,Clicks\n2026-13-45,1")).error);
+});
+
+test("ratios are null instead of dividing by zero", () => {
+  assert.strictEqual(summarize([]).ctr, null);
+  assert.strictEqual(summarize([{ impressions: 1000, clicks: 10, spend: 5, conversions: 0 }]).cpm, 5);
+});
+
+test("tracking links", () => {
+  assert.strictEqual(utmLink("https://a.uz/p?x=1", "telegram", "", "sale"), "https://a.uz/p?x=1&utm_source=telegram&utm_campaign=sale");
+  assert.strictEqual(utmLink("javascript:alert(1)", "a", "b", "c"), "");
+});
+
+test("suggests only what the budget can buy", () => {
+  const found = suggest([{ name: "a", price: 100, audience: 10 }, { name: "b", price: 10, audience: 500 }], 50);
+  assert.deepStrictEqual(found.map((f) => [f.l.name, f.units]), [["b", 4]]);
+});
+
+test("translation", () => {
+  assert.deepStrictEqual(Object.keys(words.uz), Object.keys(words.ru));
+  assert.strictEqual(translate("Orders", "ru"), "Заказы");
+  assert.strictEqual(translate("Total: $21 including the 5% fee", "uz"), "Jami: $21, 5% komissiya bilan");
+  assert.strictEqual(translate("Order 3: in review", "ru"), "Заказ 3: на проверке");
+  assert.strictEqual(translate("Something typed", "ru"), "Something typed");
+  assert.strictEqual(translate("Orders", "en"), "Orders");
+});

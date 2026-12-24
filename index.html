@@ -2,18 +2,20 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <script>try{var t=localStorage.getItem("ns-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NightSky: book ads across Tashkent from one website</title>
   <meta name="description" content="Book billboards, bus ads, TV, radio and bloggers in Uzbekistan from one website.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=10">
+  <link rel="stylesheet" href="css/site.css?v=11">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
   <header class="bar" id="bar">
     <a class="brand" href="index.html">NightSky</a>
     <button type="button" id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <button type="button" id="settingsBtn" class="head-btn" aria-expanded="false">Settings</button>
     <nav id="menu" aria-label="Main">
       <a href="#types">Ad types</a>
       <a href="#how">How it works</a>
@@ -109,7 +111,9 @@
     <span>NightSky, Tashkent</span>
     <a href="live.html#login">Log in</a>
   </footer>
-  <script src="js/core.js?v=10"></script>
-  <script src="js/site.js?v=10"></script>
+  <script src="js/i18n.js?v=11"></script>
+  <script src="js/settings.js?v=11"></script>
+  <script src="js/core.js?v=11"></script>
+  <script src="js/site.js?v=11"></script>
 </body>
 </html>

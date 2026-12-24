@@ -4,5 +4,5 @@ set -e
 cd "$(dirname "$0")/.."
 dropdb --if-exists nightsky_test
 createdb nightsky_test
-psql -q -v ON_ERROR_STOP=1 -d nightsky_test -f tests/stub.sql -f schema.sql -f 002_partner_approval.sql -f 003_formats_chat_requests.sql -f 004_profiles.sql -f 005_platforms_bus.sql
-psql -q -t -d nightsky_test -f tests/rules.sql -f tests/rules_chat.sql -f tests/rules_profiles.sql -f tests/rules_channels.sql
+psql -q -v ON_ERROR_STOP=1 -d nightsky_test -f tests/stub.sql -f schema.sql -f 002_partner_approval.sql -f 003_formats_chat_requests.sql -f 004_profiles.sql -f 005_platforms_bus.sql -f 006_contacts_analytics.sql
+psql -q -t -d nightsky_test -f tests/rules.sql -f tests/rules_chat.sql -f tests/rules_profiles.sql -f tests/rules_channels.sql -f tests/rules_contacts.sql

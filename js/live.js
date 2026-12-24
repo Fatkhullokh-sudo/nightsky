@@ -34,6 +34,7 @@
   let listings = [];
   let picked = null;
   let seen = "";
+  let allOrders = [];
 
   /* Order stages shown as a progress line. */
   const STAGES = ["draft", "in_review", "approved", "paid", "live", "proof_sent", "completed"];
@@ -47,7 +48,7 @@
   }
 
   function show(ids) {
-    ["auth", "reset", "setup", "waiting", "home", "channelBox", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
+    ["auth", "reset", "setup", "waiting", "home", "channelBox", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox", "analyticsBox", "advisorBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
     $("logout").hidden = !user;
     $("public").hidden = Boolean(user);
     document.body.classList.toggle("signed-out", !user);
@@ -61,6 +62,8 @@
     seen = "";
     picked = null;
     Extras.reset();
+    Notify.stop();
+    Settings.privacy(null);
     $("who").textContent = "";
     $("list").replaceChildren();
     if (!user) return show(["auth"]);
@@ -72,11 +75,14 @@
       $("who").textContent = `${profile.name} (${profile.role === "partner" ? "media owner" : "advertiser"})`;
       if (profile.role === "partner") {
         if (!profile.approved) return show(["waiting"]);
-        show(["home", "channelBox", "stats", "chartBox", "mine", "newListing", "requestsBox", "chatBox", "ordersBox", "profileBox"]);
+        show(["home", "channelBox", "stats", "chartBox", "mine", "newListing", "requestsBox", "chatBox", "ordersBox", "profileBox", "analyticsBox", "advisorBox"]);
       } else {
-        show(["home", "channelBox", "stats", "chartBox", "create", "requestForm", "requestsBox", "chatBox", "ordersBox", "profileBox"]);
+        show(["home", "channelBox", "stats", "chartBox", "create", "requestForm", "requestsBox", "chatBox", "ordersBox", "profileBox", "analyticsBox", "advisorBox"]);
       }
       $("homeMarket").textContent = profile.role === "partner" ? "Your listings" : "Place an ad";
+      Notify.start(user.id, profile.role);
+      Advisor.start(db, () => listings);
+      await Analytics.start(db, say);
       await loadListings();
       await loadOrders();
       await Extras.start({ db, run, say, user, profile, picked: () => picked }, listings);
@@ -191,7 +197,7 @@
 
   async function loadOrders() {
     const orders = await run(db.from("orders")
-      .select("*, listings(name, channel, unit), order_events(id, status, note)")
+      .select("*, listings(name, channel, unit), order_events(id, status, note, actor, at)")
       .order("id", { ascending: false }));
     seen = JSON.stringify(orders);
     render(orders);
@@ -201,7 +207,26 @@
     dashboard(orders);
     channelReport(orders);
     Tabs.badge("orders", orders.filter((o) => Flow.actions(o.status, profile.role).some((a) => a !== "cancelled")).length);
-    $("list").replaceChildren(...(orders.length ? orders.map(card) : [el("li", "No orders yet.")]));
+    Notify.set("orders", orders);
+    Analytics.orders(orders);
+    allOrders = orders;
+    drawOrders();
+  }
+
+  function drawOrders() {
+    const status = $("ofStatus").value;
+    const channel = $("ofChannel").value;
+    const search = $("ofSearch").value.trim().toLowerCase();
+    const shown = allOrders.filter((o) =>
+      (!status ||
+        (status === "mine" ? Flow.actions(o.status, profile.role).some((a) => a !== "cancelled")
+          : status === "active" ? !["completed", "cancelled"].includes(o.status) : o.status === status)) &&
+      (!channel || o.listings.channel === channel) &&
+      (!search || `${o.id} ${o.listings.name} ${o.text_uz} ${o.text_ru}`.toLowerCase().includes(search)));
+    if ($("ofSort").value === "old") shown.reverse();
+    if ($("ofSort").value === "cost") shown.sort((a, b) => b.cost - a.cost);
+    $("list").replaceChildren(...(shown.length ? shown.map(card)
+      : [el("li", allOrders.length ? "Nothing matches these filters." : "No orders yet.")]));
   }
 
   /* Check for changes from the other side, without wiping anything being typed. */
@@ -218,7 +243,7 @@
       [...box.querySelectorAll("input, textarea")].some((f) => f.value !== f.defaultValue);
     if (typing) return;
     const { data } = await db.from("orders")
-      .select("*, listings(name, channel, unit), order_events(id, status, note)")
+      .select("*, listings(name, channel, unit), order_events(id, status, note, actor, at)")
       .order("id", { ascending: false });
     if (data && JSON.stringify(data) !== seen) {
       seen = JSON.stringify(data);
@@ -237,6 +262,7 @@
     }
     li.append(el("p", o.text_uz));
     if (o.text_ru) li.append(el("p", o.text_ru));
+    if (profile.role === "partner") li.append(Extras.contactButton(o.advertiser_id, "Show advertiser contacts"));
     if (/^https?:\/\//i.test(o.link)) li.append(el("a", "Open file", { href: o.link, target: "_blank", rel: "noopener" }));
     Flow.checkAd({ textUz: o.text_uz, textRu: o.text_ru, channel: o.listings.channel })
       .forEach((i) => li.append(el("p", `Check: ${i.msg} (art. ${i.article})`, { className: "hint" })));
@@ -340,6 +366,7 @@
   };
 
   $("filter").addEventListener("change", renderPicker);
+  ["ofSearch", "ofStatus", "ofChannel", "ofSort"].forEach((id) => $(id).addEventListener("input", drawOrders));
   ["qty", "textUz", "textRu"].forEach((id) => $(id).addEventListener("input", preview));
   setInterval(poll, 8000);
   start().then(() => {

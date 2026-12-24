@@ -89,6 +89,8 @@
     seen = JSON.stringify([msgs, requests]);
     messages = msgs;
     board = requests;
+    Notify.set("messages", msgs);
+    Notify.set("requests", requests);
     renderThreads();
     renderChat();
     renderRequests(requests);
@@ -157,8 +159,42 @@
       : [el("li", "Nothing yet.")]));
   }
 
-  function fillProfile() {
+  let contact = {};
+  async function fillProfile() {
     ["name", "city", "bio", "link"].forEach((k) => ($(`p${k}`).value = ctx.profile[k] || ""));
+    contact = (await ctx.run(ctx.db.from("contacts").select("*").eq("user_id", ctx.user.id).maybeSingle())) || {};
+    $("pphone").value = contact.phone || "";
+    $("ptelegram").value = contact.telegram ? `@${contact.telegram}` : "";
+    Settings.privacy({ role: ctx.profile.role, values: contact, save: (patch) => saveContact(patch) });
+  }
+
+  async function saveContact(patch) {
+    const row = Object.assign({ user_id: ctx.user.id }, patch);
+    await ctx.run(ctx.db.from("contacts").upsert(row, { onConflict: "user_id" }));
+    Object.assign(contact, row);
+    ctx.say("Settings saved.");
+  }
+
+  /* Phone and Telegram of another person, as far as they allow it. */
+  async function contactNodes(id) {
+    const rows = await ctx.run(ctx.db.rpc("contact_of", { other: id }));
+    const c = (rows && rows[0]) || {};
+    const nodes = [];
+    if (c.phone) nodes.push(el("a", c.phone, { href: `tel:${c.phone.replace(/[^+\d]/g, "")}` }));
+    if (c.telegram) nodes.push(el("a", `@${c.telegram}`, { href: `https://t.me/${c.telegram}`, target: "_blank", rel: "noopener" }));
+    if (!nodes.length) return [el("p", "No contacts shared. Use the chat.", { className: "hint" })];
+    const p = el("p", "", { className: "contacts" });
+    p.append(...nodes);
+    return [p];
+  }
+
+  function contactButton(id, label) {
+    const box = el("div");
+    box.append(el("button", label, {
+      type: "button", className: "linklike",
+      onclick: async () => box.replaceChildren(...(await contactNodes(id))),
+    }));
+    return box;
   }
 
   $("updateProfile").onclick = async () => {
@@ -167,6 +203,11 @@
     if (!patch.name) return ctx.say("Enter your name.");
     await ctx.run(ctx.db.from("profiles").update(patch).eq("id", ctx.user.id).select().single());
     Object.assign(ctx.profile, patch);
+    const phone = $("pphone").value.trim();
+    const telegram = $("ptelegram").value.trim().replace(/^(https?:\/\/)?t\.me\//i, "").replace(/^@/, "");
+    if (phone && !/^\+?[0-9 ()-]{7,20}$/.test(phone)) return ctx.say("Check the phone number.");
+    if (telegram && !/^[A-Za-z0-9_]{5,32}$/.test(telegram)) return ctx.say("A Telegram username has 5 to 32 letters, numbers or underscores.");
+    await saveContact({ phone, telegram });
     ctx.say("Profile saved.");
   };
 
@@ -177,7 +218,7 @@
     const card = $("ownerCard");
     card.hidden = !p;
     if (!p) return;
-    card.replaceChildren(el("strong", p.name), el("p", p.city), el("p", p.bio || "No description yet."));
+    card.replaceChildren(el("strong", p.name), el("p", p.city), el("p", p.bio || "No description yet."), ...(await contactNodes(l.partner_id)));
     if (/^https?:\/\//i.test(p.link)) card.append(el("a", "Visit page", { href: p.link, target: "_blank", rel: "noopener" }));
     const channels = await ctx.run(ctx.db.from("social_channels").select("*").eq("partner_id", l.partner_id).order("id"));
     if (channels.length) {
@@ -189,7 +230,12 @@
 
   function renderRequests(requests) {
     const partner = ctx.profile.role === "partner";
-    $("requests").replaceChildren(...(requests.length ? requests.map((r) => {
+    const status = $("rfStatus").value;
+    const min = +$("rfMin").value || 0;
+    const search = $("rfSearch").value.trim().toLowerCase();
+    const shown = requests.filter((r) => (!status || r.status === status) && Number(r.budget) >= min &&
+      (!search || `${r.title} ${r.audience_wanted} ${r.details}`.toLowerCase().includes(search)));
+    $("requests").replaceChildren(...(shown.length ? shown.map((r) => {
       const li = el("li");
       li.append(el("strong", `${r.title}: budget ${money(r.budget)} (${r.status})`));
       if (partner) li.append(el("p", `From ${r.advertiser_name}`, { className: "hint" }));
@@ -216,9 +262,10 @@
         }));
       }
       return li;
-    }) : [el("li", partner ? "No open requests." : "You have no requests.")]));
+    }) : [el("li", requests.length ? "Nothing matches these filters." : partner ? "No open requests." : "You have no requests.")]));
   }
 
+  ["rfSearch", "rfStatus", "rfMin"].forEach((id) => $(id).addEventListener("input", () => ctx && renderRequests(board)));
   $("lchannel").addEventListener("change", fillFormats);
   $("lformat").addEventListener("change", () => ($("lunit").value = formatsNow()[$("lformat").value]));
   $("lplatform").addEventListener("change", fillFormats);
@@ -253,12 +300,12 @@
   fillFormats();
 
   window.Extras = {
-    FORMATS, describe, listingFields,
+    FORMATS, describe, listingFields, contactButton,
     reset() { ctx = null; thread = null; messages = []; listings = []; board = []; seen = ""; },
     async start(context, list) {
       ctx = context;
       listings = list;
-      fillProfile();
+      await fillProfile();
       await loadSocials();
       $("ownerCard").hidden = true;
       await load();

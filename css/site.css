@@ -99,3 +99,23 @@ footer { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; p
   .journey { grid-template-columns: repeat(5, minmax(0, 1fr)); font-size: .85rem; }
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { animation: none !important; transition: none !important; } .bus { left: 20%; } }
+
+/* Settings button and panel */
+.head-btn { font: inherit; color: #fff; background: none; border: 1px solid rgba(255,255,255,.35); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
+.panel-drop { position: fixed; top: 4.5rem; right: .75rem; width: min(94vw, 320px); background: #fff; color: var(--night); border-radius: 14px; box-shadow: 0 12px 40px rgba(0,0,0,.4); padding: 1rem; z-index: 30; }
+.panel-drop label { display: block; margin-bottom: .75rem; }
+.panel-drop select { display: block; width: 100%; font: inherit; padding: .5rem; margin-top: .25rem; }
+
+/* Light mode. The night street stays a night scene. */
+[data-theme=light] body { background: var(--paper); color: var(--night); }
+[data-theme=light] .hero input, [data-theme=light] .calc input[type=number] { border-color: #b9b3df; }
+[data-theme=light] { --mist: #5d578a; }
+[data-theme=light] .bar.scrolled { background: rgba(244,242,255,.95); border-bottom-color: #ddd9f3; }
+[data-theme=light] .head-btn, [data-theme=light] .menu-btn { color: var(--night); border-color: rgba(14,10,58,.35); }
+[data-theme=light] .chips button[aria-pressed=true] { background: var(--dusk); color: #fff; border-color: var(--dusk); }
+[data-theme=light] .tabs button { border-color: #c9c3ee; }
+[data-theme=light] .tabs button[aria-selected=true] { color: var(--night); border-color: var(--pink); }
+[data-theme=light] .panel, [data-theme=light] .closing { color: #fff; }
+[data-theme=light] .calc dl div, [data-theme=light] details { border-color: #d5d0f3; }
+@media (max-width: 860px) { [data-theme=light] #menu { background: var(--paper); box-shadow: 0 12px 30px rgba(14,10,58,.2); } }
+.bar { gap: .75rem; } .bar .brand { margin-right: auto; }
