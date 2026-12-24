@@ -46,6 +46,8 @@
       return;
     }
     if (node.nodeType !== 1) return;
+    /* An option without a value uses its text as the value. Keep the English one before translating. */
+    if (node.tagName === "OPTION" && !node.hasAttribute("value")) node.setAttribute("value", node.textContent);
     ATTRS.forEach((a) => {
       if (node.hasAttribute(a)) swap(node, a, node.getAttribute(a), (v) => node.setAttribute(a, v));
     });
