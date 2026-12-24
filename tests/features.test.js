@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { parseCSV, mapRows, summarize, utmLink } = require("../js/analytics.js");
+const { parseCSV, mapRows, summarize, utmLink } = require("../js/reports.js");
 const { suggest } = require("../js/advisor.js");
 const { translate } = require("../js/settings.js");
 const { words } = require("../js/i18n.js");
