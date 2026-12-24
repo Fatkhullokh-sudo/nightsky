@@ -39,7 +39,7 @@
   }
 
   function show(ids) {
-    ["auth", "setup", "waiting", "stats", "chartBox", "mine", "newListing", "create", "ordersBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
+    ["auth", "setup", "waiting", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
     $("logout").hidden = !user;
   }
 
@@ -48,6 +48,8 @@
     user = data.session ? data.session.user : null;
     profile = null;
     seen = "";
+    picked = null;
+    Extras.reset();
     $("who").textContent = "";
     $("list").replaceChildren();
     if (!user) return show(["auth"]);
@@ -58,12 +60,13 @@
       $("who").textContent = `${profile.name} (${profile.role === "partner" ? "media owner" : "advertiser"})`;
       if (profile.role === "partner") {
         if (!profile.approved) return show(["waiting"]);
-        show(["stats", "chartBox", "mine", "newListing", "ordersBox"]);
+        show(["stats", "chartBox", "mine", "newListing", "requestsBox", "chatBox", "ordersBox", "profileBox"]);
       } else {
-        show(["stats", "chartBox", "create", "ordersBox"]);
+        show(["stats", "chartBox", "create", "requestForm", "requestsBox", "chatBox", "ordersBox", "profileBox"]);
       }
       await loadListings();
       await loadOrders();
+      await Extras.start({ db, run, say, user, profile, picked: () => picked }, listings);
     } finally {
       $("loading").hidden = true;
     }
@@ -79,15 +82,16 @@
     let query = db.from("listings").select("*");
     if (profile.role === "partner") query = query.eq("partner_id", user.id);
     listings = await run(query.order("id"));
+    Extras.setListings(listings);
     if (profile.role === "partner") {
       $("myListings").replaceChildren(...(listings.length
-        ? listings.map((l) => tile(`${l.name}, ${l.channel}, per ${l.unit}`, money(l.price)))
+        ? listings.map((l) => tile(Extras.describe(l), money(l.price)))
         : [el("p", "No listings yet. Add your first one below.")]));
       return;
     }
     if (!listings.some((l) => l.id === picked)) picked = listings.length ? listings[0].id : null;
     $("picker").replaceChildren(...(listings.length ? listings.map((l) => {
-      const t = tile(`${l.name}, ${l.channel}, per ${l.unit}`, money(l.price), "button");
+      const t = tile(Extras.describe(l), money(l.price), "button");
       t.type = "button";
       t.classList.toggle("on", l.id === picked);
       t.onclick = () => {
@@ -168,6 +172,7 @@
       if (data && data.approved) await start();
       return;
     }
+    await Extras.poll();
     const box = $("list");
     const typing = box.contains(document.activeElement) ||
       [...box.querySelectorAll("input, textarea")].some((f) => f.value !== f.defaultValue);
@@ -247,7 +252,7 @@
   $("addListing").onclick = async () => {
     await run(db.from("listings").insert({
       partner_id: user.id, name: $("lname").value.trim(), channel: $("lchannel").value,
-      unit: $("lunit").value.trim(), price: +$("lprice").value,
+      unit: $("lunit").value, price: +$("lprice").value, ...Extras.listingFields(),
     }));
     $("lname").value = "";
     await loadListings();

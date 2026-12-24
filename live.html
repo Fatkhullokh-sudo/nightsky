@@ -39,7 +39,13 @@
       <h2>Add a listing</h2>
       <label>Name <input id="lname"></label>
       <label>Channel <select id="lchannel"><option>Billboard</option><option>Telegram</option><option>Blogger</option><option>TV</option><option>Radio</option></select></label>
-      <label>Sold per <input id="lunit" value="Days"></label>
+      <label>Format <select id="lformat"></select></label>
+      <div id="slotBox" class="row" hidden>
+        <label>On air from <input id="lfrom" type="time"></label>
+        <label>to <input id="lto" type="time"></label>
+      </div>
+      <label>Sold per <input id="lunit" readonly></label>
+      <label>Usual number of viewers <input id="laudience" type="number" min="0"></label>
       <label>Price in USD <input id="lprice" type="number" min="1"></label>
       <button id="addListing">Add</button>
     </section>
@@ -48,6 +54,8 @@
       <h2>New order</h2>
       <p>1. Pick a placement</p>
       <div id="picker" class="tiles"></div>
+      <button id="askOwner" type="button">Chat with the owner</button> <button id="viewOwner" type="button">View owner profile</button>
+      <div id="ownerCard" class="card" hidden></div>
       <label>2. Quantity <span id="qtyOut">1</span> <input id="qty" type="range" min="1" max="30" value="1"></label>
       <p id="total"></p>
       <label>Ad text or video script in Uzbek <textarea id="textUz" rows="3"></textarea></label>
@@ -55,6 +63,36 @@
       <label>Link to video or design file (optional) <input id="link" type="url" placeholder="https://"></label>
       <ul id="issues"></ul>
       <button id="addOrder">Save as draft</button>
+    </section>
+    <section id="requestForm" hidden>
+      <h2>Small budget? Post a request</h2>
+      <p class="hint">Approved media owners see it and can offer a price. Do not include phone numbers.</p>
+      <label>What do you want to advertise? <input id="rtitle" maxlength="120"></label>
+      <label>Your budget in USD <input id="rbudget" type="number" min="1"></label>
+      <label>Who should see it? <input id="raudience" maxlength="200" placeholder="Students in Tashkent"></label>
+      <label>Details <textarea id="rdetails" rows="2" maxlength="1000"></textarea></label>
+      <button id="addRequest">Post request</button>
+    </section>
+    <section id="requestsBox" hidden><h2 id="requestsTitle">Requests</h2><ul id="requests" class="cards"></ul></section>
+    <section id="chatBox" hidden>
+      <h2>Chat</h2>
+      <div id="threads" class="tiles"></div>
+      <div id="chat" hidden>
+        <div id="chatLog" aria-live="polite"></div>
+        <label>Message <input id="chatText" maxlength="1000"></label>
+        <button id="send">Send</button>
+      </div>
+    </section>
+    <section id="profileBox" hidden>
+      <h2>Your profile</h2>
+      <label>Name or company <input id="pname" maxlength="80"></label>
+      <label>City <input id="pcity" maxlength="80"></label>
+      <label>About you <textarea id="pbio" rows="3" maxlength="500" placeholder="Who follows you, what you sell, past work"></textarea></label>
+      <label>Link to your page <input id="plink" type="url" maxlength="200" placeholder="https://"></label>
+      <p class="hint">Media owners' profiles are visible to signed-in users.</p>
+      <button id="updateProfile">Save profile</button>
+      <h3>Your recent activity</h3>
+      <ul id="activity"></ul>
     </section>
     <section id="ordersBox" hidden>
       <h2>Orders</h2>
@@ -65,6 +103,7 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/flow.js"></script>
+  <script src="js/extras.js"></script>
   <script src="js/live.js"></script>
   <script src="js/fx.js"></script>
 </body>
