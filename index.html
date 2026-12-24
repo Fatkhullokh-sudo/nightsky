@@ -3,58 +3,113 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NightSky: advertising in Uzbekistan in one place</title>
+  <title>NightSky: book ads across Tashkent from one website</title>
   <meta name="description" content="Book billboards, bus ads, TV, radio and bloggers in Uzbekistan from one website.">
-  <link rel="stylesheet" href="css/style.css?v=8">
-  <link rel="stylesheet" href="css/site.css?v=8">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+  <link rel="stylesheet" href="css/site.css?v=9">
 </head>
-<body class="site">
-  <div class="topbar">
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="bar" id="bar">
     <a class="brand" href="index.html">NightSky</a>
-    <a href="#channels">Ad types</a>
-    <a href="#how">How it works</a>
-    <a href="#partners">For media owners</a>
-    <a class="cta" href="live.html">Log in or sign up</a>
-  </div>
-
-  <header class="hero">
-    <h1>We will make you a star</h1>
-    <p>One website to book billboards, bus ads, TV, radio and bloggers in Uzbekistan.</p>
-    <a class="cta" href="live.html">Start a campaign</a>
-    <p class="note">Test version: no real payments are taken.</p>
+    <button type="button" id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
+    <nav id="menu" aria-label="Main">
+      <a href="#types">Ad types</a>
+      <a href="#how">How it works</a>
+      <a href="#price">Fees</a>
+      <a href="#faq">Questions</a>
+      <a class="btn small" href="live.html">Log in or sign up</a>
+    </nav>
   </header>
 
-  <main>
-    <h2 id="channels">Ad types</h2>
-    <div class="grid">
-      <article><h3>Billboards</h3><p>Static banners and video screens, booked by the day.</p></article>
-      <article><h3>Bus advertising</h3><p>Full wraps, side and rear banners, posters and screens inside.</p></article>
-      <article><h3>TV and radio</h3><p>Spots, minutes and sponsored segments, with the on-air hours shown.</p></article>
-      <article><h3>Instagram bloggers</h3><p>Stories, photo posts, carousels and reels.</p></article>
-      <article><h3>Telegram</h3><p>Posts, video posts and pinned posts.</p></article>
-      <article><h3>YouTube and TikTok</h3><p>Mentions, dedicated videos, shorts and live streams.</p></article>
+  <section class="hero">
+    <div class="hero-copy">
+      <h1>Put your name up in lights</h1>
+      <p>Book billboards, bus ads, TV, radio and bloggers in Uzbekistan from one website.</p>
+      <label for="headline">Try your headline on the street</label>
+      <input id="headline" maxlength="34" value="Fresh coffee on Navoi street" autocomplete="off">
+      <div class="chips" id="spots" role="group" aria-label="Show a placement">
+        <button type="button" data-spot="billboard" aria-pressed="true">Billboard</button>
+        <button type="button" data-spot="bus" aria-pressed="false">Bus</button>
+        <button type="button" data-spot="phone" aria-pressed="false">Blogger story</button>
+        <button type="button" data-spot="tv" aria-pressed="false">TV</button>
+      </div>
+      <p><a class="btn" href="live.html">Start a campaign</a></p>
+      <p class="small-print">Test version. No real payments are taken.</p>
     </div>
 
-    <h2 id="how">How it works</h2>
-    <ol class="grid">
-      <li><h3>Choose</h3><p>Compare placements and view the owner's profile and channels.</p></li>
-      <li><h3>Agree</h3><p>Chat, send your text or script and get it reviewed.</p></li>
-      <li><h3>Book</h3><p>Approve the order. Payment is simulated for now.</p></li>
-      <li><h3>Check</h3><p>Get proof that the ad ran, then see views and leads.</p></li>
-    </ol>
+    <div class="street" id="street" data-active="billboard" role="img" aria-label="A night street showing your headline on a billboard, a bus, a phone and a television">
+      <div class="moon"></div>
+      <div class="skyline"></div>
+      <div class="spot billboard"><span class="ad"></span></div>
+      <div class="spot tv"><span class="ad"></span></div>
+      <div class="spot phone"><i></i><span class="ad"></span></div>
+      <div class="road"></div>
+      <div class="spot bus"><div class="windows"></div><span class="ad"></span><b></b><b></b></div>
+    </div>
+  </section>
 
-    <h2>Small budget?</h2>
-    <p>Post what you can spend and who you want to reach. Approved media owners can send you an offer.</p>
+  <main id="main">
+    <section id="types" class="block">
+      <h2>Choose where people will see you</h2>
+      <div class="explorer">
+        <div class="tabs" role="tablist" aria-label="Ad types" id="tabs"></div>
+        <div class="panel" role="tabpanel" id="panel"></div>
+      </div>
+    </section>
 
-    <h2 id="partners">For media owners and bloggers</h2>
-    <p>Add all your channels to one profile, set a price for each format and answer requests. New accounts are approved by hand.</p>
-    <p><a class="cta" href="live.html">Join as a media owner</a></p>
+    <section id="how" class="block light">
+      <div>
+        <h2>From idea to proof</h2>
+        <div class="switch" role="group" aria-label="Who are you" id="who">
+          <button type="button" data-who="advertiser" aria-pressed="true">I want to advertise</button>
+          <button type="button" data-who="owner" aria-pressed="false">I own media</button>
+        </div>
+        <ol class="journey" id="journey"></ol>
+        <p class="step-detail" id="stepDetail" aria-live="polite"></p>
+      </div>
+    </section>
+
+    <section id="price" class="block">
+      <h2>See the fees before you book</h2>
+      <p>Enter the price a media owner quoted. NightSky adds 5% for the advertiser and takes 5% from the owner.</p>
+      <div class="calc">
+        <div>
+          <label for="unitPrice">Price for one, USD</label>
+          <input id="unitPrice" type="number" min="0" value="50">
+          <label for="count">How many <output id="countOut">4</output></label>
+          <input id="count" type="range" min="1" max="30" value="4">
+        </div>
+        <dl aria-live="polite">
+          <div><dt>Advertiser pays</dt><dd id="pays"></dd></div>
+          <div><dt>Media owner receives</dt><dd id="gets"></dd></div>
+          <div><dt>NightSky keeps</dt><dd id="keeps"></dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="faq" class="block narrow">
+      <h2>Questions</h2>
+      <details><summary>Do I pay real money now?</summary><p>No. This is a test version and the pay button only simulates a payment.</p></details>
+      <details><summary>Can I advertise with a small budget?</summary><p>Yes. Post a request with your budget and who you want to reach. Approved media owners can reply with an offer.</p></details>
+      <details><summary>I run channels on several platforms. Do I need several accounts?</summary><p>No. Add your Instagram, Telegram, YouTube and TikTok channels to one profile.</p></details>
+      <details><summary>Who checks the ad?</summary><p>The site flags certain words, and the media owner reviews your text before you pay. Neither is legal advice.</p></details>
+      <details><summary>What language must the ad be in?</summary><p>An Uzbek text is required. You can add a Russian translation.</p></details>
+    </section>
+
+    <section class="block closing">
+      <h2>Your audience is already outside</h2>
+      <p><a class="btn" href="live.html">Create a free account</a></p>
+    </section>
   </main>
 
   <footer>
-    <p>NightSky, Tashkent. An early prototype.</p>
-    <p><a href="tools.html">Planning calculators</a></p>
+    <span>NightSky, Tashkent</span>
+    <a href="tools.html">Planning calculators</a>
+    <a href="live.html">Log in</a>
   </footer>
-  <script src="js/fx.js?v=8"></script>
+  <script src="js/core.js?v=9"></script>
+  <script src="js/site.js?v=9"></script>
 </body>
 </html>
