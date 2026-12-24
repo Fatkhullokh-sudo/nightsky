@@ -10,7 +10,7 @@
   };
 
   const { url, key } = window.NIGHTSKY_CONFIG;
-  if (!url || !key) return say("Not connected yet. Add your Supabase URL and publishable key to js/config.js.");
+  if (!url || !key) { $("boot").hidden = true; return say("Not connected yet. Add your Supabase URL and publishable key to js/config.js."); }
 
   /* Refuse to run with a secret key, which would bypass every access rule. */
   function isSecret(k) {
@@ -18,7 +18,7 @@
     try { return JSON.parse(atob(k.split(".")[1])).role === "service_role"; } catch (e) { return false; }
   }
   if (isSecret(key)) return say("This is a SECRET key. Remove it now and reset it in Supabase. Use the publishable key.");
-  if (!window.supabase) return say("Could not load the Supabase library. Check your connection.");
+  if (!window.supabase) { $("boot").hidden = true; return say("Could not load the Supabase library. Check your connection."); }
 
   /* Read the address before the library clears it: did the person come from a reset email? */
   const arrived = new URLSearchParams(location.hash.slice(1));
@@ -48,6 +48,7 @@
   }
 
   function show(ids) {
+    $("boot").hidden = true;
     ["auth", "reset", "setup", "waiting", "home", "channelBox", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox", "analyticsBox", "advisorBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
     $("logout").hidden = !user;
     $("public").hidden = Boolean(user);
