@@ -20,7 +20,15 @@
   if (isSecret(key)) return say("This is a SECRET key. Remove it now and reset it in Supabase. Use the publishable key.");
   if (!window.supabase) return say("Could not load the Supabase library. Check your connection.");
 
+  /* Read the address before the library clears it: did the person come from a reset email? */
+  const arrived = new URLSearchParams(location.hash.slice(1));
+  let recovering = arrived.get("type") === "recovery";
   const db = window.supabase.createClient(url, key);
+  db.auth.onAuthStateChange((event) => {
+    if (event !== "PASSWORD_RECOVERY") return;
+    recovering = true;
+    setTimeout(start, 0); /* calling Supabase directly inside this callback can hang */
+  });
   let user = null;
   let profile = null;
   let listings = [];
@@ -39,7 +47,7 @@
   }
 
   function show(ids) {
-    ["auth", "setup", "waiting", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
+    ["auth", "reset", "setup", "waiting", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
     $("logout").hidden = !user;
   }
 
@@ -53,6 +61,7 @@
     $("who").textContent = "";
     $("list").replaceChildren();
     if (!user) return show(["auth"]);
+    if (recovering) return show(["reset"]);
     $("loading").hidden = false;
     try {
       profile = await run(db.from("profiles").select("*").eq("id", user.id).maybeSingle());
@@ -166,7 +175,7 @@
 
   /* Check for changes from the other side, without wiping anything being typed. */
   async function poll() {
-    if (!user || !profile || document.hidden) return;
+    if (!user || !profile || recovering || document.hidden) return;
     if (profile.role === "partner" && !profile.approved) {
       const { data } = await db.from("profiles").select("*").eq("id", user.id).maybeSingle();
       if (data && data.approved) await start();
@@ -241,6 +250,27 @@
     if (!data.session) return say("Check your email to confirm, then log in here.");
     await start();
   };
+  $("forgot").onclick = async () => {
+    const email = $("email").value.trim();
+    if (!email) return say("Type your email above, then press Forgot password.");
+    $("forgot").disabled = true;
+    try {
+      await run(db.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname }));
+      say("If that email has an account, a reset link is on its way. Check spam too.");
+    } finally {
+      $("forgot").disabled = false;
+    }
+  };
+  $("savePassword").onclick = async () => {
+    const password = $("newPassword").value;
+    if (password.length < 6) return say("Use at least 6 characters.");
+    if (password !== $("repeatPassword").value) return say("The two passwords do not match.");
+    await run(db.auth.updateUser({ password }));
+    recovering = false;
+    $("newPassword").value = $("repeatPassword").value = "";
+    await start();
+    say("Password changed. You are logged in.");
+  };
   $("logout").onclick = async () => { await db.auth.signOut(); await start(); };
   $("refresh").onclick = loadOrders;
   $("saveProfile").onclick = async () => {
@@ -271,5 +301,7 @@
 
   ["qty", "textUz", "textRu"].forEach((id) => $(id).addEventListener("input", preview));
   setInterval(poll, 8000);
-  start();
+  start().then(() => {
+    if (arrived.get("error_description")) say(`${arrived.get("error_description")}. Ask for a new link.`);
+  });
 })();

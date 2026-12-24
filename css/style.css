@@ -59,3 +59,5 @@ button.tile.on { border-color: #ff6ad5; box-shadow: 0 0 0 2px #ff6ad5; }
 .msg small { display: block; color: #bdb6ee; }
 #requests li { overflow-wrap: anywhere; }
 .card { background: #1a1058; border-radius: 12px; padding: 1rem; margin: .75rem 0; overflow-wrap: anywhere; }
+button.linklike { background: none; color: #ff6ad5; padding: 0; margin: 0; text-decoration: underline; font-weight: 400; }
+button.linklike:hover { box-shadow: none; }

@@ -7,7 +7,8 @@ The project in `js/config.js` already has both SQL files applied. Steps 1 to 4 a
 3. Note the **Project URL** and the **publishable (anon) key**. These are made to be public.
 4. Put both in `js/config.js`. In **Authentication > URL Configuration**, set the Site URL to your `live.html` address.
 5. To approve a partner, open **Table Editor > profiles** and set `approved` to true.
-6. Never share or commit the **secret / service_role key** or the database password.
+6. For password reset, add the `live.html` address under **Authentication > URL Configuration > Redirect URLs**.
+7. Never share or commit the **secret / service_role key** or the database password.
 
 ## What the database enforces
 - Each side can only make its own workflow steps
