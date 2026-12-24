@@ -3,80 +3,58 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NightSky: digital and physical ads in one place</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <title>NightSky: advertising in Uzbekistan in one place</title>
+  <meta name="description" content="Book billboards, bus ads, TV, radio and bloggers in Uzbekistan from one website.">
+  <link rel="stylesheet" href="css/style.css?v=8">
+  <link rel="stylesheet" href="css/site.css?v=8">
 </head>
-<body>
-  <header>
-    <h1>NightSky</h1>
-    <p>"We will make you a star."</p>
-    <p class="note">Prototype. No real ads are bought and all data is made up.</p>
-    <p><a href="app.html">Open the two-sided app demo</a></p>
+<body class="site">
+  <div class="topbar">
+    <a class="brand" href="index.html">NightSky</a>
+    <a href="#channels">Ad types</a>
+    <a href="#how">How it works</a>
+    <a href="#partners">For media owners</a>
+    <a class="cta" href="live.html">Log in or sign up</a>
+  </div>
+
+  <header class="hero">
+    <h1>We will make you a star</h1>
+    <p>One website to book billboards, bus ads, TV, radio and bloggers in Uzbekistan.</p>
+    <a class="cta" href="live.html">Start a campaign</a>
+    <p class="note">Test version: no real payments are taken.</p>
   </header>
+
   <main>
-    <section>
-      <h2>1. Campaign planner</h2>
-      <label>Media budget (USD) <input id="budget" type="number" min="0" value="5000"></label>
-      <div class="row">
-        <label>Digital <input class="w" data-name="Digital" type="number" min="0" value="50"></label>
-        <label>TV and radio <input class="w" data-name="TV and radio" type="number" min="0" value="20"></label>
-        <label>Billboards (DOOH) <input class="w" data-name="Billboards" type="number" min="0" value="30"></label>
-      </div>
-      <p class="hint">The three numbers are relative weights.</p>
-      <ul id="plan"></ul>
-    </section>
+    <h2 id="channels">Ad types</h2>
+    <div class="grid">
+      <article><h3>Billboards</h3><p>Static banners and video screens, booked by the day.</p></article>
+      <article><h3>Bus advertising</h3><p>Full wraps, side and rear banners, posters and screens inside.</p></article>
+      <article><h3>TV and radio</h3><p>Spots, minutes and sponsored segments, with the on-air hours shown.</p></article>
+      <article><h3>Instagram bloggers</h3><p>Stories, photo posts, carousels and reels.</p></article>
+      <article><h3>Telegram</h3><p>Posts, video posts and pinned posts.</p></article>
+      <article><h3>YouTube and TikTok</h3><p>Mentions, dedicated videos, shorts and live streams.</p></article>
+    </div>
 
-    <section>
-      <h2>2. StarScore checklist</h2>
-      <label>Headline <input id="headline" value="Fresh coffee, two minutes away"></label>
-      <label>Call to action <input id="cta" value="Order now"></label>
-      <div class="row">
-        <label>Text colour <input id="textColor" type="color" value="#ffffff"></label>
-        <label>Background <input id="bgColor" type="color" value="#120a4b"></label>
-        <label>Channel
-          <select id="channel"><option value="dooh">Billboard</option><option value="digital">Digital</option></select>
-        </label>
-      </div>
-      <div id="preview"></div>
-      <p id="score"></p>
-      <ul id="tips"></ul>
-    </section>
+    <h2 id="how">How it works</h2>
+    <ol class="grid">
+      <li><h3>Choose</h3><p>Compare placements and view the owner's profile and channels.</p></li>
+      <li><h3>Agree</h3><p>Chat, send your text or script and get it reviewed.</p></li>
+      <li><h3>Book</h3><p>Approve the order. Payment is simulated for now.</p></li>
+      <li><h3>Check</h3><p>Get proof that the ad ran, then see views and leads.</p></li>
+    </ol>
 
-    <section>
-      <h2>3. Billboard lift</h2>
-      <div class="row">
-        <label>Passed the screen <input id="eu" type="number" min="0" value="4000"></label>
-        <label>Of them, converted <input id="ec" type="number" min="0" value="180"></label>
-        <label>Control group <input id="cu" type="number" min="0" value="4000"></label>
-        <label>Of them, converted <input id="cc" type="number" min="0" value="120"></label>
-      </div>
-      <p id="lift"></p>
-    </section>
+    <h2>Small budget?</h2>
+    <p>Post what you can spend and who you want to reach. Approved media owners can send you an offer.</p>
 
-    <section>
-      <h2>4. Saved campaigns</h2>
-      <label>Campaign name <input id="name" placeholder="Spring launch"></label>
-      <button id="save">Save current plan</button>
-      <ul id="campaigns"></ul>
-    </section>
-
-    <section>
-      <h2>5. Billboard marketplace</h2>
-      <p class="hint">Example listings. These screens, owners and prices are invented.</p>
-      <label>Days <input id="days" type="number" min="1" step="1" value="7"></label>
-      <ul id="screens"></ul>
-    </section>
-
-    <section>
-      <h2>6. Orders</h2>
-      <p class="hint">A simulation: nothing is sent to anyone. Saved in this browser only.</p>
-      <ul id="orders"></ul>
-    </section>
+    <h2 id="partners">For media owners and bloggers</h2>
+    <p>Add all your channels to one profile, set a price for each format and answer requests. New accounts are approved by hand.</p>
+    <p><a class="cta" href="live.html">Join as a media owner</a></p>
   </main>
-  <script src="js/core.js?v=7"></script>
-  <script src="js/data.js?v=7"></script>
-  <script src="js/app.js?v=7"></script>
-  <script src="js/market.js?v=7"></script>
-  <script src="js/fx.js?v=7"></script>
+
+  <footer>
+    <p>NightSky, Tashkent. An early prototype.</p>
+    <p><a href="tools.html">Planning calculators</a></p>
+  </footer>
+  <script src="js/fx.js?v=8"></script>
 </body>
 </html>

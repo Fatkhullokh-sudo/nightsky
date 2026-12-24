@@ -5,18 +5,50 @@
   const el = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text || "" }, props);
   const money = (n) => "$" + Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
 
-  /* channel -> format -> what one unit is */
+  /* channel -> format -> what one unit is. Bloggers also depend on the platform. */
   const FORMATS = {
-    Blogger: { "Story": "story", "Stories series": "series", "Photo post": "post", "Carousel": "post", "Video": "video" },
+    Blogger: {
+      Instagram: { "Story": "story", "Stories series": "series", "Photo post": "post", "Carousel": "post", "Reel": "video" },
+      Telegram: { "Post": "post", "Photo post": "post", "Video post": "post", "Pinned post": "day" },
+      YouTube: { "Integrated mention": "video", "Dedicated video": "video", "Short": "video" },
+      TikTok: { "Video": "video", "Live mention": "stream" },
+    },
     Telegram: { "Post": "post", "Photo post": "post", "Video post": "post", "Pinned post": "day" },
     TV: { "30-second spot": "airing", "Per minute": "minute", "Sponsored segment": "segment" },
     Radio: { "30-second spot": "airing", "Per minute": "minute" },
     Billboard: { "Static banner": "day", "Video on screen": "day" },
+    Bus: { "Full wrap": "month", "Side banner": "month", "Rear banner": "month", "Inside poster": "month", "Inside screen video": "day" },
+  };
+  const formatsNow = () => {
+    const f = FORMATS[$("lchannel").value];
+    return $("lchannel").value === "Blogger" ? f[$("lplatform").value] : f;
   };
 
-  const describe = (l) => [l.name, l.channel, l.format, l.time_slot,
+  const describe = (l) => [l.name, l.channel, l.platform, l.format, l.time_slot,
     l.audience ? `about ${Number(l.audience).toLocaleString("en-US")} viewers (owner's figure)` : "",
     `per ${l.unit}`].filter(Boolean).join(", ");
+
+  /* A list of someone's social channels; remove buttons only on your own. */
+  function channelItems(channels, onRemove) {
+    return channels.map((c) => {
+      const li = el("li", `${c.platform}, ${Number(c.followers).toLocaleString("en-US")} followers (their figure) `);
+      if (/^https?:\/\//i.test(c.link)) li.append(el("a", "Open", { href: c.link, target: "_blank", rel: "noopener" }));
+      if (onRemove) li.append(el("button", "Remove", { onclick: () => onRemove(c) }));
+      return li;
+    });
+  }
+
+  async function loadSocials() {
+    const partner = ctx.profile.role === "partner";
+    $("socialBox").hidden = !partner;
+    if (!partner) return;
+    const mine = await ctx.run(ctx.db.from("social_channels").select("*").eq("partner_id", ctx.user.id).order("id"));
+    const rows = channelItems(mine, async (c) => {
+      await ctx.run(ctx.db.from("social_channels").delete().eq("id", c.id));
+      await loadSocials();
+    });
+    $("socials").replaceChildren(...(rows.length ? rows : [el("li", "No channels added yet.")]));
+  }
 
   let ctx = null;
   let listings = [];
@@ -26,7 +58,8 @@
   let board = []; /* last loaded requests */
 
   function fillFormats() {
-    const formats = FORMATS[$("lchannel").value];
+    $("platformBox").hidden = $("lchannel").value !== "Blogger";
+    const formats = formatsNow();
     $("lformat").replaceChildren(...Object.keys(formats).map((f) => el("option", f)));
     $("lunit").value = formats[$("lformat").value];
     $("slotBox").hidden = !["TV", "Radio"].includes($("lchannel").value);
@@ -37,6 +70,7 @@
     const from = $("lfrom").value;
     const to = $("lto").value;
     return {
+      platform: $("lchannel").value === "Blogger" ? $("lplatform").value : "",
       format: $("lformat").value,
       time_slot: timed && from && to ? `${from} to ${to}` : "",
       audience: Math.max(0, Math.floor(+$("laudience").value || 0)),
@@ -145,6 +179,12 @@
     if (!p) return;
     card.replaceChildren(el("strong", p.name), el("p", p.city), el("p", p.bio || "No description yet."));
     if (/^https?:\/\//i.test(p.link)) card.append(el("a", "Visit page", { href: p.link, target: "_blank", rel: "noopener" }));
+    const channels = await ctx.run(ctx.db.from("social_channels").select("*").eq("partner_id", l.partner_id).order("id"));
+    if (channels.length) {
+      const ul = el("ul");
+      ul.append(...channelItems(channels));
+      card.append(ul);
+    }
   };
 
   function renderRequests(requests) {
@@ -180,7 +220,18 @@
   }
 
   $("lchannel").addEventListener("change", fillFormats);
-  $("lformat").addEventListener("change", () => ($("lunit").value = FORMATS[$("lchannel").value][$("lformat").value]));
+  $("lformat").addEventListener("change", () => ($("lunit").value = formatsNow()[$("lformat").value]));
+  $("lplatform").addEventListener("change", fillFormats);
+  $("addSocial").onclick = async () => {
+    const link = $("slink").value.trim();
+    if (!/^https?:\/\//i.test(link)) return ctx.say("Paste the full link, starting with https://");
+    await ctx.run(ctx.db.from("social_channels").insert({
+      partner_id: ctx.user.id, platform: $("splatform").value, link,
+      followers: Math.max(0, Math.floor(+$("sfollowers").value || 0)),
+    }));
+    $("slink").value = $("sfollowers").value = "";
+    await loadSocials();
+  };
   $("send").onclick = send;
   $("chatText").addEventListener("keydown", (e) => { if (e.key === "Enter") send(); });
   $("askOwner").onclick = () => {
@@ -208,6 +259,7 @@
       ctx = context;
       listings = list;
       fillProfile();
+      await loadSocials();
       $("ownerCard").hidden = true;
       await load();
     },

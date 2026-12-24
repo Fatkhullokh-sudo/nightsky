@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky: digital and physical ads in one place</title>
+  <link rel="stylesheet" href="css/style.css?v=8">
+</head>
+<body>
+  <header>
+    <h1>NightSky</h1>
+    <p>"We will make you a star."</p>
+    <p class="note">Prototype. No real ads are bought and all data is made up.</p>
+    <p><a href="index.html">Back to the website</a> · <a href="app.html">Open the two-sided app demo</a></p>
+  </header>
+  <main>
+    <section>
+      <h2>1. Campaign planner</h2>
+      <label>Media budget (USD) <input id="budget" type="number" min="0" value="5000"></label>
+      <div class="row">
+        <label>Digital <input class="w" data-name="Digital" type="number" min="0" value="50"></label>
+        <label>TV and radio <input class="w" data-name="TV and radio" type="number" min="0" value="20"></label>
+        <label>Billboards (DOOH) <input class="w" data-name="Billboards" type="number" min="0" value="30"></label>
+      </div>
+      <p class="hint">The three numbers are relative weights.</p>
+      <ul id="plan"></ul>
+    </section>
+
+    <section>
+      <h2>2. StarScore checklist</h2>
+      <label>Headline <input id="headline" value="Fresh coffee, two minutes away"></label>
+      <label>Call to action <input id="cta" value="Order now"></label>
+      <div class="row">
+        <label>Text colour <input id="textColor" type="color" value="#ffffff"></label>
+        <label>Background <input id="bgColor" type="color" value="#120a4b"></label>
+        <label>Channel
+          <select id="channel"><option value="dooh">Billboard</option><option value="digital">Digital</option></select>
+        </label>
+      </div>
+      <div id="preview"></div>
+      <p id="score"></p>
+      <ul id="tips"></ul>
+    </section>
+
+    <section>
+      <h2>3. Billboard lift</h2>
+      <div class="row">
+        <label>Passed the screen <input id="eu" type="number" min="0" value="4000"></label>
+        <label>Of them, converted <input id="ec" type="number" min="0" value="180"></label>
+        <label>Control group <input id="cu" type="number" min="0" value="4000"></label>
+        <label>Of them, converted <input id="cc" type="number" min="0" value="120"></label>
+      </div>
+      <p id="lift"></p>
+    </section>
+
+    <section>
+      <h2>4. Saved campaigns</h2>
+      <label>Campaign name <input id="name" placeholder="Spring launch"></label>
+      <button id="save">Save current plan</button>
+      <ul id="campaigns"></ul>
+    </section>
+
+    <section>
+      <h2>5. Billboard marketplace</h2>
+      <p class="hint">Example listings. These screens, owners and prices are invented.</p>
+      <label>Days <input id="days" type="number" min="1" step="1" value="7"></label>
+      <ul id="screens"></ul>
+    </section>
+
+    <section>
+      <h2>6. Orders</h2>
+      <p class="hint">A simulation: nothing is sent to anyone. Saved in this browser only.</p>
+      <ul id="orders"></ul>
+    </section>
+  </main>
+  <script src="js/core.js?v=8"></script>
+  <script src="js/data.js?v=8"></script>
+  <script src="js/app.js?v=8"></script>
+  <script src="js/market.js?v=8"></script>
+  <script src="js/fx.js?v=8"></script>
+</body>
+</html>

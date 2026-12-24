@@ -3,7 +3,7 @@
 The project in `js/config.js` already has both SQL files applied. Steps 1 to 4 are only for a new project.
 
 1. Create a free project at https://supabase.com.
-2. Open **SQL Editor**, paste all of `supabase/schema.sql` and run it once. Then do the same with `002_partner_approval.sql`, `003_formats_chat_requests.sql` and `004_profiles.sql`.
+2. Open **SQL Editor**, paste all of `supabase/schema.sql` and run it once. Then do the same with `002_partner_approval.sql`, `003_formats_chat_requests.sql`, `004_profiles.sql` and `005_platforms_bus.sql`.
 3. Note the **Project URL** and the **publishable (anon) key**. These are made to be public.
 4. Put both in `js/config.js`. In **Authentication > URL Configuration**, set the Site URL to your `live.html` address.
 5. To approve a partner, open **Table Editor > profiles** and set `approved` to true.

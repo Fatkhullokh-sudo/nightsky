@@ -1,0 +1,10 @@
+.hero { max-width: 960px; margin: 0 auto; padding: 4rem 1rem; text-align: center; }
+.hero h1 { font-size: clamp(2.4rem, 7vw, 4.5rem); }
+.hero p { font-size: 1.2rem; }
+.site main { max-width: 1040px; }
+.site h2 { margin-top: 3rem; scroll-margin-top: 4rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 1rem; padding: 0; list-style-position: inside; }
+.grid > * { background: rgba(35, 24, 110, .82); border: 1px solid rgba(255,255,255,.12); border-radius: 12px; padding: 1.25rem; transition: transform .2s; }
+.grid > *:hover { transform: translateY(-4px); }
+.grid h3 { display: inline; }
+footer { text-align: center; padding: 2rem 1rem; border-top: 1px solid rgba(255,255,255,.12); margin-top: 3rem; }

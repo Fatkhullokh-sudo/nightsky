@@ -3,12 +3,15 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NightSky (accounts)</title>
-  <link rel="stylesheet" href="css/style.css?v=7">
+  <title>NightSky: your account</title>
+  <link rel="stylesheet" href="css/style.css?v=8">
 </head>
 <body>
+  <div class="topbar">
+    <a class="brand" href="index.html">NightSky</a>
+    <a href="index.html">Website home</a>
+  </div>
   <header class="wide">
-    <h1>NightSky</h1>
     <p class="note">Test version. Payment is only a button; no money moves.</p>
     <p id="who"></p>
     <button id="logout" hidden>Log out</button>
@@ -65,7 +68,8 @@
     <section id="newListing" hidden>
       <h2>Add a listing</h2>
       <label>Name <input id="lname"></label>
-      <label>Channel <select id="lchannel"><option>Billboard</option><option>Telegram</option><option>Blogger</option><option>TV</option><option>Radio</option></select></label>
+      <label>Channel <select id="lchannel"><option>Billboard</option><option>Bus</option><option>Telegram</option><option>Blogger</option><option>TV</option><option>Radio</option></select></label>
+      <label id="platformBox" hidden>Platform <select id="lplatform"><option>Instagram</option><option>Telegram</option><option>YouTube</option><option>TikTok</option></select></label>
       <label>Format <select id="lformat"></select></label>
       <div id="slotBox" class="row" hidden>
         <label>On air from <input id="lfrom" type="time"></label>
@@ -80,6 +84,7 @@
     <section id="create" hidden>
       <h2>New order</h2>
       <p>1. Pick a placement</p>
+      <label>Show <select id="filter"><option value="">All types</option></select></label>
       <div id="picker" class="tiles"></div>
       <button id="askOwner" type="button">Chat with the owner</button> <button id="viewOwner" type="button">View owner profile</button>
       <div id="ownerCard" class="card" hidden></div>
@@ -118,6 +123,14 @@
       <label>Link to your page <input id="plink" type="url" maxlength="200" placeholder="https://"></label>
       <p class="hint">Media owners' profiles are visible to signed-in users.</p>
       <button id="updateProfile">Save profile</button>
+      <div id="socialBox" hidden>
+        <h3>Your social channels</h3>
+        <ul id="socials"></ul>
+        <label>Platform <select id="splatform"><option>Instagram</option><option>Telegram</option><option>YouTube</option><option>TikTok</option></select></label>
+        <label>Channel link <input id="slink" type="url" maxlength="200" placeholder="https://"></label>
+        <label>Followers <input id="sfollowers" type="number" min="0"></label>
+        <button id="addSocial">Add channel</button>
+      </div>
       <h3>Your recent activity</h3>
       <ul id="activity"></ul>
     </section>
@@ -128,11 +141,11 @@
     </section>
   </main>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="js/config.js?v=7"></script>
-  <script src="js/flow.js?v=7"></script>
-  <script src="js/extras.js?v=7"></script>
-  <script src="js/tabs.js?v=7"></script>
-  <script src="js/live.js?v=7"></script>
-  <script src="js/fx.js?v=7"></script>
+  <script src="js/config.js?v=8"></script>
+  <script src="js/flow.js?v=8"></script>
+  <script src="js/extras.js?v=8"></script>
+  <script src="js/tabs.js?v=8"></script>
+  <script src="js/live.js?v=8"></script>
+  <script src="js/fx.js?v=8"></script>
 </body>
 </html>

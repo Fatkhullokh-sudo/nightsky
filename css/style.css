@@ -67,3 +67,10 @@ button.linklike:hover { box-shadow: none; }
 #nav button[aria-current="page"] { background: #ff6ad5; color: #120a4b; }
 #nav button[data-count]::after { content: attr(data-count); margin-left: .4rem; padding: 0 .4rem; border-radius: 999px; background: #8ad8ff; color: #120a4b; font-size: .8rem; }
 .off { display: none !important; }
+
+/* Website top bar */
+.topbar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; padding: .9rem 1.25rem; background: rgba(11, 6, 51, .92); }
+.topbar .brand { font-size: 1.4rem; font-weight: 800; margin-right: auto; color: #fff; text-decoration: none; }
+.topbar a { text-decoration: none; }
+a.cta { display: inline-block; background: #ff6ad5; color: #120a4b; padding: .55rem 1.1rem; border-radius: 8px; font-weight: 700; }
+@media (min-width: 900px) { .wide { max-width: 1100px; } }

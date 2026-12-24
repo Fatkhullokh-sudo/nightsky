@@ -32,7 +32,7 @@ See the [product plan](docs/product-plan.md).
 `live.html` has sign-up, login and shared orders on Supabase. See [backend setup](docs/backend-setup.md). Payment is simulated.
 
 ## Run it
-Open `index.html` in a browser. No installation needed.
+`index.html` is the website, `live.html` is the signed-in area and `tools.html` has the planning calculators. No installation needed.
 
 Tests (Node 18+): `node --test`
 

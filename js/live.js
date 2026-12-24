@@ -100,8 +100,18 @@
         : [el("p", "No listings yet. Add your first one below.")]));
       return;
     }
-    if (!listings.some((l) => l.id === picked)) picked = listings.length ? listings[0].id : null;
-    $("picker").replaceChildren(...(listings.length ? listings.map((l) => {
+    const kinds = [...new Set(listings.map((l) => l.channel))];
+    const chosen = kinds.includes($("filter").value) ? $("filter").value : "";
+    $("filter").replaceChildren(el("option", "All types", { value: "" }), ...kinds.map((k) => el("option", k, { value: k })));
+    $("filter").value = chosen;
+    renderPicker();
+  }
+
+  function renderPicker() {
+    const shown = listings.filter((l) => !$("filter").value || l.channel === $("filter").value);
+    if (!shown.some((l) => l.id === picked)) picked = shown.length ? shown[0].id : null;
+    $("ownerCard").hidden = true;
+    $("picker").replaceChildren(...(shown.length ? shown.map((l) => {
       const t = tile(Extras.describe(l), money(l.price), "button");
       t.type = "button";
       t.classList.toggle("on", l.id === picked);
@@ -327,6 +337,7 @@
     say("Draft saved. Send it for review.");
   };
 
+  $("filter").addEventListener("change", renderPicker);
   ["qty", "textUz", "textRu"].forEach((id) => $(id).addEventListener("input", preview));
   setInterval(poll, 8000);
   start().then(() => {
