@@ -6,6 +6,7 @@
     home: ["stats", "home"],
     statistics: ["analyticsBox", "chartBox", "channelBox"],
     advisor: ["advisorBox"],
+    referrals: ["referralBox"],
     market: ["create", "mine", "newListing"],
     orders: ["ordersBox"],
     requests: ["requestForm", "requestsBox"],

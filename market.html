@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>try{var t=localStorage.getItem("ns-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky placements: billboards, buses, TV, radio and bloggers</title>
+  <meta name="description" content="Browse, compare and book ad placements in Uzbekistan.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+  <link rel="stylesheet" href="css/shop.css?v=16">
+</head>
+<body>
+  <p class="announce">Test version: payment is simulated and no money moves.</p>
+  <header class="top">
+    <a class="brand" href="index.html">NightSky</a>
+    <input id="search" type="search" placeholder="Search placements" aria-label="Search placements">
+    <nav aria-label="Main">
+      <a href="#saved">Saved <b id="wishCount"></b></a>
+      <button type="button" id="basketBtn">Basket <b id="basketCount"></b></button>
+      <a href="live.html">Account</a>
+      <button type="button" id="settingsBtn" aria-expanded="false">Settings</button>
+    </nav>
+  </header>
+  <main id="main">
+    <section id="hero">
+      <div class="hero-text">
+        <h1>Pick where Tashkent will see you</h1>
+        <p>Compare screens, buses, airtime and creators side by side, then send one ad to all of them.</p>
+        <a class="btn primary" href="#" onclick="document.getElementById('catalog').scrollIntoView({behavior:'smooth'});return false">Browse placements</a>
+      </div>
+      <div class="hero-art playing" data-art="Bus"></div>
+      <div class="collections">
+        <button type="button" data-channel="Billboard"><span data-art="Billboard" data-view="0"></span>Billboards</button>
+        <button type="button" data-channel="Bus"><span data-art="Bus" data-view="2"></span>Buses</button>
+        <button type="button" data-channel="TV"><span data-art="TV" data-view="1"></span>TV</button>
+        <button type="button" data-channel="Radio"><span data-art="Radio" data-view="2"></span>Radio</button>
+        <button type="button" data-channel="Telegram"><span data-art="Telegram" data-view="0"></span>Telegram</button>
+        <button type="button" data-channel="Blogger"><span data-art="Blogger" data-view="1"></span>Bloggers</button>
+      </div>
+    </section>
+    <section id="catalog">
+      <p id="exampleNote" class="tag">These are example placements. Log in to see placements from real media owners.</p>
+      <h2 id="gridTitle">All placements</h2>
+      <div class="filters">
+        <label>Channel <select id="fChannel"><option value="">All types</option><option>Billboard</option><option>Bus</option><option>TV</option><option>Radio</option><option>Telegram</option><option>Blogger</option></select></label>
+        <label>Highest price, USD <input id="fMax" type="number" min="0"></label>
+        <label>Sort <select id="fSort"><option value="new">Newest first</option><option value="audience">Most viewers</option><option value="low">Lowest price</option><option value="high">Highest cost</option></select></label>
+        <p><b id="found"></b> <span>found</span></p>
+        <button type="button" id="compareBtn" class="primary" hidden>Compare <b id="compareCount"></b></button>
+      </div>
+      <ul id="grid" class="grid"></ul>
+      <button type="button" id="more">Load more</button>
+    </section>
+    <section id="detail" hidden></section>
+    <section id="basket" hidden></section>
+  </main>
+  <footer>
+    <div><strong>NightSky</strong><p>Book ads in Uzbekistan from one website. Test version.</p></div>
+    <nav aria-label="Footer"><a href="market.html">Placements</a><a href="live.html#signup">Sell your space</a></nav>
+    <nav aria-label="Help"><a href="info.html#about">About us</a><a href="info.html#contact">Contact us</a><a href="info.html#faq">Questions</a><a href="info.html#delivery">Delivery and refunds</a><a href="info.html#privacy">Privacy policy</a><a href="info.html#terms">Terms and conditions</a></nav>
+  </footer>
+  <dialog id="quick"><button type="button" class="close" aria-label="Close">×</button><div id="quickBody"></div></dialog>
+  <dialog id="drawer"><button type="button" class="close" aria-label="Close">×</button><h2>Your basket</h2><div id="drawerBody"></div></dialog>
+  <p id="toast" role="status"></p>
+  <script src="js/vendor/supabase.js?v=12"></script>
+  <script src="js/config.js?v=15"></script>
+  <script src="js/i18n.js?v=15"></script>
+  <script src="js/settings.js?v=16"></script>
+  <script src="js/core.js?v=15"></script>
+  <script src="js/flow.js?v=15"></script>
+  <script src="js/media.js?v=16"></script>
+  <script src="js/shop.js?v=15"></script>
+</body>
+</html>

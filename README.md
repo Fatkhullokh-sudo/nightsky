@@ -43,3 +43,10 @@ Fatkhullokh Xabibullaev
 - **AI advisor** runs in `supabase/functions/advisor`. To switch it on, add a secret named `ANTHROPIC_API_KEY` in the Supabase dashboard under Edge Functions, Secrets. It is a paid service. Never put the key in this repository. Without it, the page shows a simple calculation from listed prices.
 
 Database changes: `supabase/006_contacts_analytics.sql`.
+
+## Placements page and referral links
+
+- `market.html`: browse, filter, sort, compare, save and add placements to a basket, then send one ad for review. Visitors see example placements; signed-in people see real listings.
+- Pictures are drawn by `js/media.js`. Add your own photo or video paths there.
+- `info.html` holds About, Contact, Questions, Delivery, Privacy and Terms. The privacy policy and terms are drafts for a lawyer to check.
+- **Referrals** (account menu): media owners create links that go through `go.html`; visits are counted. Database: `supabase/007_referrals.sql`. Counts can be inflated by anyone who opens a link repeatedly from different browsers, so do not use them for payment without more checks.

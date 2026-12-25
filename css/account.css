@@ -113,3 +113,5 @@ th:first-child, td:first-child { text-align: left; }
   .top .brand { font-size: 1rem; }
   .head-btn, .menu-btn { font-size: .8rem; padding: .3rem .6rem; }
 }
+
+.reflink { font-weight: 700; overflow-wrap: anywhere; }

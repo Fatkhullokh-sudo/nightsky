@@ -94,6 +94,8 @@
   const button = document.getElementById("settingsBtn");
   const toggle = (open) => {
     panel.hidden = !open;
+    /* Open under the button, which may sit on a second header row on phones. */
+    if (open) panel.style.top = `${Math.max(8, button.getBoundingClientRect().bottom + 8)}px`;
     button.setAttribute("aria-expanded", String(open));
   };
   button.onclick = () => toggle(panel.hidden);
