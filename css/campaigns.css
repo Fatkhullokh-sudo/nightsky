@@ -40,3 +40,5 @@
 .campaign th:first-child, .campaign td:first-child { text-align: left; }
 .error { color: var(--ink); border-left: 4px solid #d03b3b; padding-left: .6rem; }
 @media (max-width: 760px) { .charts, .form { grid-template-columns: 1fr; } .compare li { grid-template-columns: 1fr auto; } .compare .track { grid-column: 1 / -1; order: 3; } }
+.answer { white-space: pre-wrap; overflow-wrap: anywhere; }
+#aiForm input { min-width: min(22rem, 70vw); }

@@ -45,6 +45,15 @@ See [docs/roadmap.md](docs/roadmap.md).
 ## Founder
 Fatkhullokh Xabibullaev
 
+## Connect your own AI
+
+Press **Connect AI** on any page. Choose Google Gemini, ChatGPT (OpenAI), Claude, Ollama, LM Studio or any OpenAI-compatible server. The browser calls that AI directly; the key stays in the browser and is not sent to NightSky. The AI is used on the campaigns page and in the AI advisor.
+
+- Cloud AIs need an API key. A chat app subscription is not an API key.
+- Ollama: start it with `OLLAMA_ORIGINS=https://fatkhullokh-sudo.github.io`.
+- LM Studio: start the local server and switch on CORS.
+- Chrome and Edge ask for local network access before a website can reach your computer. Safari and iPhones block it.
+
 ## Contacts, notifications, settings, analytics and AI advisor
 
 - Profiles have a phone number and Telegram username. Each person chooses under **Settings** whether others see them.

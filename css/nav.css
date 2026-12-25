@@ -8,3 +8,20 @@
 .film video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 18px; display: block; }
 #catalog { scroll-margin-top: 5rem; }
 @media (max-width: 760px) { #catalog { scroll-margin-top: 10rem; } }
+.sitenav .ai-connect { flex: none; margin: 0; width: auto; min-height: 0; padding: .4rem .8rem; border-radius: 999px; border: 1px solid #ffc857; background: transparent; color: #ffc857; font: 700 .9rem/1.4 inherit; font-family: inherit; white-space: nowrap; cursor: pointer; }
+.myai { width: min(30rem, calc(100% - 2rem)); max-height: calc(100vh - 2rem); overflow-y: auto; border: 1px solid #4a3fa0; border-radius: 18px; padding: 1.25rem; background: #17104a; color: #fff; }
+.myai::backdrop { background: rgba(5,3,25,.7); }
+.myai h2 { margin: 0 0 .5rem; font-size: 1.25rem; color: #fff; }
+.myai p { margin: .4rem 0; font-size: .9rem; color: #d9d6ff; }
+.myai label { display: block; margin: .6rem 0; color: #fff; }
+.myai label[hidden] { display: none; }
+.myai label.check { display: flex; gap: .5rem; align-items: center; font-size: .9rem; }
+.myai input:not([type=checkbox]), .myai select { display: block; width: 100%; box-sizing: border-box; margin-top: .25rem; padding: .55rem .7rem; border-radius: 10px; border: 1px solid #6a5fc0; background: #fff; color: #0e0a3a; font: inherit; }
+.myai input[type=checkbox] { width: auto; margin: 0; }
+.myai code { display: block; padding: .5rem .7rem; border-radius: 8px; background: #0e0a3a; overflow-wrap: anywhere; user-select: all; }
+.myai .status { min-height: 1.3em; color: #ffc857; }
+.myai .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.myai .actions button { width: auto; margin: 0; padding: .55rem 1rem; border-radius: 999px; border: 1px solid #8a7fe0; background: transparent; color: #fff; font: inherit; cursor: pointer; }
+.myai .actions button.go { background: #ff6ad5; border-color: #ff6ad5; color: #0e0a3a; font-weight: 700; }
+.myai .actions button[hidden] { display: none; }
+.myai .actions button:disabled { opacity: .5; }

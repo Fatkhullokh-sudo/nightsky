@@ -7,9 +7,9 @@
   <meta name="description" content="Practice running ad campaigns on several platforms from one screen.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
-  <link rel="stylesheet" href="css/shop.css?v=18">
-  <link rel="stylesheet" href="css/nav.css?v=18">
-  <link rel="stylesheet" href="css/campaigns.css?v=18">
+  <link rel="stylesheet" href="css/shop.css?v=19">
+  <link rel="stylesheet" href="css/nav.css?v=19">
+  <link rel="stylesheet" href="css/campaigns.css?v=19">
 </head>
 <body>
   <p class="announce">Practice mode: platforms and numbers are simulated. Nothing is sent to any ad company and no money is spent.</p>
@@ -51,6 +51,17 @@
 
     <section class="panel"><h2>Cost per conversion by platform</h2><p class="soft">Shorter is cheaper.</p><ul id="compare" class="compare"></ul></section>
 
+    <section class="panel" id="askAi">
+      <h2>Ask your AI about these campaigns</h2>
+      <p class="soft">Connect your own AI, then ask. It receives your practice campaign names and their simulated numbers.</p>
+      <form id="aiForm" class="form">
+        <label>Your question <input id="aiQ" maxlength="800" placeholder="Where should I move my budget?"></label>
+        <button class="primary" id="aiSend">Ask</button>
+        <button type="button" id="aiSetup">Connect AI</button>
+      </form>
+      <p id="aiOut" class="answer" aria-live="polite" hidden></p>
+    </section>
+
     <section class="panel"><h2>Your campaigns</h2><div id="campaigns"></div></section>
   </main>
   <footer>
@@ -58,11 +69,12 @@
     <nav aria-label="Footer"><a href="index.html">Home</a><a href="market.html">Placements</a></nav>
     <nav aria-label="Help"><a href="info.html#about">About us</a><a href="https://github.com/Fatkhullokh-sudo/nightsky">Code on GitHub</a></nav>
   </footer>
-  <script src="js/nav.js?v=18"></script>
-  <script src="js/i18n.js?v=18"></script>
-  <script src="js/settings.js?v=18"></script>
-  <script src="js/core.js?v=18"></script>
-  <script src="js/ads.js?v=18"></script>
-  <script src="js/campaigns.js?v=18"></script>
+  <script src="js/nav.js?v=19"></script>
+  <script src="js/i18n.js?v=19"></script>
+  <script src="js/settings.js?v=19"></script>
+  <script src="js/myai.js?v=19"></script>
+  <script src="js/core.js?v=19"></script>
+  <script src="js/ads.js?v=19"></script>
+  <script src="js/campaigns.js?v=19"></script>
 </body>
 </html>
