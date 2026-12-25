@@ -1,10 +1,22 @@
 # NightSky
 
-> "We will make you a star."
+One screen to run ad campaigns across several platforms, plus a marketplace for billboards, buses, TV, radio and bloggers in Uzbekistan. A portfolio project.
 
-A website for booking ads in Uzbekistan: billboards, buses, TV, radio and bloggers.
+**[Try the campaign manager](https://fatkhullokh-sudo.github.io/nightsky/campaigns.html)** (no account needed) · [Home page](https://fatkhullokh-sudo.github.io/nightsky/)
 
-**Status: early test version.** Accounts and orders are real records in a database, payment is simulated and no ad platform is connected.
+## Campaign manager
+- Connect platforms, split one daily budget across them, pause and resume
+- Compare spend, click rate, cost per click and cost per conversion
+- A rule-based suggestion for moving budget
+
+**Google Ads, Meta Ads, Telegram Ads and Yandex Direct are simulated.** Nothing is sent to them and the numbers are made up for practice. The logic is in [js/ads.js](js/ads.js).
+
+## What it shows
+- Front end in plain HTML, CSS and JavaScript, with English, Uzbek and Russian and a night mode
+- Supabase: sign-in, Postgres row-level security and an Edge Function that can use several AI services
+- Unit tests with `node --test`
+
+**Status:** accounts and orders are real database records, payment is simulated.
 
 ## Problem
 - One campaign can involve many separate vendors

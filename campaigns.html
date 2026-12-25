@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky: all your campaigns</title>
+  <meta name="description" content="Practice running ad campaigns on several platforms from one screen.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+  <link rel="stylesheet" href="css/shop.css?v=18">
+  <link rel="stylesheet" href="css/nav.css?v=18">
+  <link rel="stylesheet" href="css/campaigns.css?v=18">
+</head>
+<body>
+  <p class="announce">Practice mode: platforms and numbers are simulated. Nothing is sent to any ad company and no money is spent.</p>
+  <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Main"><a href="market.html">Placements</a><a href="live.html">Account</a><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
+  <main id="main">
+    <h1>All your campaigns in one place</h1>
+    <p class="lede">Connect platforms, launch one campaign across them, compare the results and move budget where it works better.</p>
+
+    <ul id="connections" class="connections" aria-label="Platforms"></ul>
+
+    <section class="panel">
+      <h2>New campaign</h2>
+      <form id="newCampaign" class="form">
+        <label>Campaign name <input id="cName" maxlength="60" autocomplete="off"></label>
+        <label>Daily budget, USD <input id="cBudget" type="number" min="1" max="100000" value="40"></label>
+        <fieldset id="choices" aria-label="Platforms"></fieldset>
+        <button class="primary">Launch campaign</button>
+      </form>
+      <p id="formError" class="error" role="alert" hidden>Add a name, pick at least one platform and give each at least $1 a day.</p>
+    </section>
+
+    <div class="controls">
+      <p><span>Practice day</span> <span id="dayNo"></span></p>
+      <button type="button" id="run1" class="primary">Run one day</button>
+      <button type="button" id="run7">Run 7 days</button>
+      <button type="button" id="pauseAll">Pause all</button>
+      <button type="button" id="resumeAll">Resume all</button>
+      <button type="button" id="resetDemo" class="link">Reset to sample</button>
+    </div>
+
+    <ul id="totals" class="totals-row"></ul>
+
+    <section class="panel" id="suggestion" hidden></section>
+
+    <div class="charts">
+      <section class="panel" id="spendChart"><span class="peak"></span><h2>Spent per day</h2><div class="body"></div></section>
+      <section class="panel" id="clickChart"><span class="peak"></span><h2>Clicks per day</h2><div class="body"></div></section>
+    </div>
+
+    <section class="panel"><h2>Cost per conversion by platform</h2><p class="soft">Shorter is cheaper.</p><ul id="compare" class="compare"></ul></section>
+
+    <section class="panel"><h2>Your campaigns</h2><div id="campaigns"></div></section>
+  </main>
+  <footer>
+    <div><strong>NightSky</strong><p>A portfolio project from Tashkent.</p></div>
+    <nav aria-label="Footer"><a href="index.html">Home</a><a href="market.html">Placements</a></nav>
+    <nav aria-label="Help"><a href="info.html#about">About us</a><a href="https://github.com/Fatkhullokh-sudo/nightsky">Code on GitHub</a></nav>
+  </footer>
+  <script src="js/nav.js?v=18"></script>
+  <script src="js/i18n.js?v=18"></script>
+  <script src="js/settings.js?v=18"></script>
+  <script src="js/core.js?v=18"></script>
+  <script src="js/ads.js?v=18"></script>
+  <script src="js/campaigns.js?v=18"></script>
+</body>
+</html>

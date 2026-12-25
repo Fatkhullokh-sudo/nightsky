@@ -1,7 +1,7 @@
 /* One row of links to every screen, shown under the header on each page. */
 (function () {
   "use strict";
-  const PAGES = [["index.html", "Home"], ["market.html", "Placements"], ["market.html#saved", "Saved"], ["market.html#basket", "Basket"],
+  const PAGES = [["index.html", "Home"], ["campaigns.html", "Campaigns"], ["market.html", "Placements"], ["market.html#saved", "Saved"], ["market.html#basket", "Basket"],
     ["live.html#orders", "Orders"], ["live.html#requests", "Requests"], ["live.html#chat", "Chat"], ["live.html#referrals", "Referrals"],
     ["live.html#statistics", "Analytics"], ["live.html#advisor", "AI advisor"], ["live.html#profile", "Profile"], ["info.html#faq", "Questions"]];
   const header = document.querySelector("header");
