@@ -8,7 +8,8 @@
   <meta name="description" content="Book billboards, bus ads, TV, radio and bloggers in Uzbekistan from one website.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=12">
+  <link rel="stylesheet" href="css/site.css?v=17">
+  <link rel="stylesheet" href="css/nav.css?v=17">
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -39,7 +40,7 @@
         <button type="button" data-spot="phone" aria-pressed="false">Blogger story</button>
         <button type="button" data-spot="tv" aria-pressed="false">TV</button>
       </div>
-      <p><a class="btn" href="live.html">Start a campaign</a></p>
+      <p><a class="btn" href="live.html">Start a campaign</a> <a id="spotLink" href="market.html#c/Billboard">See these placements</a></p>
       <p class="small-print">Test version. No real payments are taken.</p>
     </div>
 
@@ -55,6 +56,7 @@
   </section>
 
   <main id="main">
+    <section id="film" class="film" hidden><video muted loop playsinline controls preload="metadata" aria-label="NightSky film"></video></section>
     <section id="types" class="block">
       <h2>Choose where people will see you</h2>
       <div class="explorer">
@@ -112,9 +114,11 @@
     <span>NightSky, Tashkent</span>
     <a href="live.html#login">Log in</a>
    <a href="info.html#about">About us</a> <a href="info.html#privacy">Privacy policy</a> <a href="info.html#terms">Terms and conditions</a></footer>
-  <script src="js/i18n.js?v=15"></script>
-  <script src="js/settings.js?v=16"></script>
-  <script src="js/core.js?v=12"></script>
-  <script src="js/site.js?v=12"></script>
+  <script src="js/nav.js?v=17"></script>
+  <script src="js/i18n.js?v=17"></script>
+  <script src="js/settings.js?v=17"></script>
+  <script src="js/core.js?v=17"></script>
+  <script src="js/media.js?v=17"></script>
+  <script src="js/site.js?v=17"></script>
 </body>
 </html>

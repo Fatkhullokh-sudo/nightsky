@@ -40,7 +40,16 @@ Fatkhullokh Xabibullaev
 - Orders and requests can be searched and filtered.
 - **Settings** switches between English, Uzbek and Russian, and between night and light mode. The translations in `js/i18n.js` need a native speaker's check.
 - **Analytics** combines paid NightSky orders with CSV reports from Google Ads, Meta Ads, Yandex Direct, Google Analytics and Yandex Metrica, and builds tracking links. It does not connect to those services directly.
-- **AI advisor** runs in `supabase/functions/advisor`. To switch it on, add a secret named `ANTHROPIC_API_KEY` in the Supabase dashboard under Edge Functions, Secrets. It is a paid service. Never put the key in this repository. Without it, the page shows a simple calculation from listed prices.
+- **AI advisor** runs in `supabase/functions/advisor` and can use different AI services. To switch it on, add secrets in the Supabase dashboard under Edge Functions, Secrets, then ask a question while signed in. No code change is needed.
+
+  | Service | `AI_PROVIDER` | `AI_API_KEY` | `AI_MODEL` | `AI_BASE_URL` |
+  | --- | --- | --- | --- | --- |
+  | Google Gemini | `gemini` | your key | optional, default `gemini-3.8-flash` | not used |
+  | Anthropic | `anthropic` | your key | optional, default `claude-haiku-5-5` | not used |
+  | OpenAI | `openai` | your key | required | not used |
+  | Any OpenAI-style service | `custom` | your key | required | required, starts with `https://` |
+
+  Each signed-in person gets 20 questions a day. Questions and listing details are sent to the service you choose; free plans may use them for training. Never put a key in this repository, the website files or a chat. Without a key, the page shows a simple calculation from listed prices.
 
 Database changes: `supabase/006_contacts_analytics.sql`.
 

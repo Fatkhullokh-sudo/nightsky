@@ -321,7 +321,13 @@
   }
 
   function route() {
-    const hash = location.hash.slice(1);
+    let hash = location.hash.slice(1);
+    if (hash.startsWith("c/")) { /* a link to one channel: set the filter, then tidy the address */
+      $("fChannel").value = hash.slice(2);
+      history.replaceState(null, "", location.pathname);
+      hash = "";
+      setTimeout(() => $("catalog").scrollIntoView());
+    }
     const item = hash.startsWith("p/") ? byId(hash.slice(2)) : null;
     const view = item ? "detail" : hash === "basket" ? "basket" : "catalog";
     ["catalog", "detail", "basket"].forEach((id) => ($(id).hidden = id !== view));
@@ -360,6 +366,11 @@
     $("catalog").scrollIntoView({ behavior: "smooth" });
   }));
   document.querySelectorAll("[data-art]").forEach((s) => (s.innerHTML = Media.art(s.dataset.art, +s.dataset.view || 0)));
+  if (Media.config.hero.video) {
+    const film = el("video", "", { src: Media.config.hero.video, poster: Media.config.hero.poster || "", muted: true, loop: true, playsInline: true, controls: true });
+    document.querySelector(".hero-art").replaceChildren(film);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) film.play().catch(() => {});
+  }
   window.addEventListener("hashchange", () => { window.scrollTo(0, 0); route(); });
 
   counts();

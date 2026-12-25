@@ -1,9 +1,10 @@
 /* All pictures and videos of the placements page. To use your own, list file paths under
    photos or video for a channel, for example photos: { Bus: ["media/bus-1.jpg"] }.
+   The order is night, close up, sunset. hero takes { video: "media/hero.mp4", poster: "media/hero.jpg" }.
    Without them the page draws the illustrations below. */
 (function () {
   "use strict";
-  const config = { photos: {}, video: {} };
+  const config = { photos: {}, video: {}, hero: {} };
 
   const SKY = [["#0e0a3a", "#2a1b7a"], ["#2a1b7a", "#8a3a8f"], ["#f4a261", "#ffd6a5"]];
   const rect = (x, y, w, h, fill, r = 0, extra = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" ${extra}/>`;
@@ -32,6 +33,8 @@
 
   /* view 0: the street at night, 1: close up, 2: at sunset */
   function art(channel, view = 0) {
+    const photo = (config.photos[channel] || [])[view];
+    if (photo) return `<img src="${photo}" alt="" loading="lazy">`; /* path written by us above */
     const [top, bottom] = SKY[view];
     const id = `sky${++drawn}`; /* unique: a hidden drawing must not own another's colours */
     const scene = (SCENES[channel] || SCENES.Billboard)();

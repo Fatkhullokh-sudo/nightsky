@@ -35,6 +35,7 @@
   const choose = (name) => {
     $("street").dataset.active = name;
     pressed($("spots"), $("spots").querySelector(`[data-spot="${name}"]`));
+    $("spotLink").href = `market.html#c/${{ billboard: "Billboard", bus: "Bus", phone: "Blogger", tv: "TV" }[name]}`;
   };
   $("spots").addEventListener("click", (e) => { if (e.target.dataset.spot) choose(e.target.dataset.spot); });
   $("street").addEventListener("click", (e) => {
@@ -45,12 +46,12 @@
 
   /* Ad type explorer */
   const TYPES = [
-    ["Billboards", "Static banners and video screens on the street.", ["Static banner, per day", "Video on screen, per day"]],
-    ["Buses", "Your ad travels the whole route.", ["Full wrap, per month", "Side or rear banner, per month", "Inside poster, per month", "Inside screen video, per day"]],
-    ["TV and radio", "Owners show the hours their slot is on air.", ["30-second spot", "Per minute", "Sponsored segment on TV"]],
-    ["Instagram", "Reach the followers of a blogger people already watch.", ["Story or stories series", "Photo post or carousel", "Reel"]],
-    ["Telegram", "Posts in channels and blogger pages.", ["Post, photo or video", "Pinned post, per day"]],
-    ["YouTube and TikTok", "Video that shows your product in use.", ["Mention or dedicated video", "YouTube Short", "TikTok video or live mention"]],
+    ["Billboards", "Static banners and video screens on the street.", ["Static banner, per day", "Video on screen, per day"], "Billboard"],
+    ["Buses", "Your ad travels the whole route.", ["Full wrap, per month", "Side or rear banner, per month", "Inside poster, per month", "Inside screen video, per day"], "Bus"],
+    ["TV and radio", "Owners show the hours their slot is on air.", ["30-second spot", "Per minute", "Sponsored segment on TV"], "TV"],
+    ["Instagram", "Reach the followers of a blogger people already watch.", ["Story or stories series", "Photo post or carousel", "Reel"], "Blogger"],
+    ["Telegram", "Posts in channels and blogger pages.", ["Post, photo or video", "Pinned post, per day"], "Telegram"],
+    ["YouTube and TikTok", "Video that shows your product in use.", ["Mention or dedicated video", "YouTube Short", "TikTok video or live mention"], "Blogger"],
   ];
   function openTab(i, focus) {
     [...$("tabs").children].forEach((t, n) => {
@@ -58,11 +59,11 @@
       t.tabIndex = n === i ? 0 : -1;
       if (n === i && focus) t.focus();
     });
-    const [name, about, formats] = TYPES[i];
+    const [name, about, formats, channel] = TYPES[i];
     const list = el("ul");
     list.append(...formats.map((f) => el("li", f)));
     $("panel").setAttribute("aria-labelledby", `tab${i}`);
-    $("panel").replaceChildren(el("h3", name), el("p", about), list, el("a", `Find ${name} offers`, { href: "live.html", className: "btn small" }));
+    $("panel").replaceChildren(el("h3", name), el("p", about), list, el("a", `Find ${name} offers`, { href: `market.html#c/${channel}`, className: "btn small" }));
   }
   TYPES.forEach(([name], i) => {
     const t = el("button", name, { type: "button", id: `tab${i}` });
@@ -107,6 +108,16 @@
     showJourney(e.target.dataset.who);
   });
   showJourney("advertiser");
+
+  /* Your own film, when a file is listed in js/media.js */
+  const hero = window.Media && Media.config.hero.video;
+  if (hero) {
+    const video = $("film").querySelector("video");
+    video.src = hero;
+    if (Media.config.hero.poster) video.poster = Media.config.hero.poster;
+    $("film").hidden = false;
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches) video.play().catch(() => {});
+  }
 
   /* Fees, using the same function as the rest of the site */
   const money = (n) => "$" + n.toLocaleString("en-US", { maximumFractionDigits: 2 });
