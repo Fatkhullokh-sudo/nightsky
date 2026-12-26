@@ -16,6 +16,7 @@
 - [x] Add a private credential table with RLS enabled and no browser-client policies.
 - [x] Add an account page for account balance and up to 50 ads.
 - [x] Add unit tests for response normalization.
+- [x] Test the Edge Function code and page error states against stand-ins (no real Telegram call).
 - [ ] Apply migration 006 and deploy the Edge Function in the Supabase project.
 - [ ] Configure the stable `TELEGRAM_ADS_ENCRYPTION_KEY` secret.
 - [ ] Verify a real eligible Telegram advertiser token and successful account + ads API responses.

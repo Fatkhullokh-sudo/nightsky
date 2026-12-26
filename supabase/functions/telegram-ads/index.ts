@@ -35,7 +35,7 @@ function fromBase64(value: string) {
 }
 async function encryptionKey() {
   const encoded = Deno.env.get("TELEGRAM_ADS_ENCRYPTION_KEY") || "";
-  let raw: Uint8Array;
+  let raw: Uint8Array<ArrayBuffer>;
   try { raw = fromBase64(encoded); } catch { throw new Error("server_not_configured"); }
   if (raw.length !== 32) throw new Error("server_not_configured");
   return crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["encrypt", "decrypt"]);
@@ -69,38 +69,43 @@ async function telegramCall(token: string, method: "getCurrentAccount" | "getAds
   // Telegram Ads API reports application errors in JSON, including when HTTP status is 200.
   if (!response.ok || payload?.ok !== true) {
     const code = String(payload?.error || "");
-    if (code === "ACCESS_TOKEN_INVALID" || response.status === 401 || response.status === 403) {
+    if (code.startsWith("ACCESS_TOKEN_") || response.status === 401 || response.status === 403) {
       throw new Error("telegram_invalid_token");
     }
+    if (code.startsWith("FLOOD_WAIT_") || response.status === 429) throw new Error("telegram_rate_limited");
     throw new Error("telegram_api_error");
   }
   return payload.result;
 }
+// A value Telegram did not send stays null; it must never be shown as 0.
+const num = (value: unknown) => value === null || value === undefined || value === "" || !Number.isFinite(Number(value)) ? null : Number(value);
+
 function accountView(account: any) {
   if (!account || typeof account !== "object" || !account.account_id) throw new Error("telegram_bad_response");
   return {
     account_id: String(account.account_id),
     title: String(account.title || "Telegram Ads account").slice(0, 120),
     currency: String(account.currency || "").slice(0, 8),
-    spent_budget: Number.isFinite(Number(account.spent_budget)) ? Number(account.spent_budget) : null,
-    remaining_budget: Number.isFinite(Number(account.remaining_budget)) ? Number(account.remaining_budget) : null,
-    ads_budget: Number.isFinite(Number(account.ads_budget)) ? Number(account.ads_budget) : null,
+    spent_budget: num(account.spent_budget),
+    remaining_budget: num(account.remaining_budget),
+    ads_budget: num(account.ads_budget),
   };
 }
 function adsView(result: any) {
   const rows = Array.isArray(result?.ads) ? result.ads : Array.isArray(result) ? result : null;
   if (!rows) throw new Error("telegram_bad_response");
-  return rows.slice(0, MAX_ADS).map((ad: any) => ({
+  const ads = rows.slice(0, MAX_ADS).map((ad: any) => ({
     ad_id: String(ad.ad_id ?? ""),
     title: String(ad.title || "(untitled ad)").slice(0, 160),
     status: String(ad.status || "unknown").slice(0, 40),
     placement: String(ad.placement || "").slice(0, 40),
-    views: Number.isFinite(Number(ad.views)) ? Number(ad.views) : null,
-    clicks: Number.isFinite(Number(ad.clicks)) ? Number(ad.clicks) : null,
-    actions: Number.isFinite(Number(ad.actions)) ? Number(ad.actions) : null,
-    spent_budget: Number.isFinite(Number(ad.spent_budget)) ? Number(ad.spent_budget) : null,
+    views: num(ad.views),
+    clicks: num(ad.clicks),
+    actions: num(ad.actions),
+    spent_budget: num(ad.spent_budget),
     currency: String(ad.currency || "").slice(0, 8),
   }));
+  return { ads, total_count: Math.max(num(result?.total_count) ?? ads.length, ads.length) };
 }
 
 Deno.serve(async (req) => {
@@ -171,14 +176,20 @@ Deno.serve(async (req) => {
     if (readError) return reply({ error: "storage_error" }, 500, origin);
     if (!saved) return reply({ error: "not_connected", connected: false }, 404, origin);
 
-    const token = await decryptToken(saved.token_ciphertext, saved.token_iv);
+    let token: string;
+    try {
+      token = await decryptToken(saved.token_ciphertext, saved.token_iv);
+    } catch (error) {
+      if (error instanceof Error && error.message === "server_not_configured") throw error;
+      throw new Error("reconnect_required"); // the encryption secret changed or the row is damaged
+    }
     // This function deliberately exposes only read methods; no caller-supplied method name is accepted.
     const [accountRaw, adsRaw] = await Promise.all([
       telegramCall(token, "getCurrentAccount"),
-      telegramCall(token, "getAdsList", { offset: 0, limit: MAX_ADS }),
+      telegramCall(token, "getAdsList", { limit: MAX_ADS }),
     ]);
     const account = accountView(accountRaw);
-    const ads = adsView(adsRaw);
+    const { ads, total_count } = adsView(adsRaw);
     await admin.from("telegram_ads_connections").update({
       account_id: account.account_id,
       account_title: account.title,
@@ -186,11 +197,13 @@ Deno.serve(async (req) => {
       verified_at: new Date().toISOString(),
       updated_at: new Date().toISOString(),
     }).eq("user_id", userId);
-    return reply({ connected: true, account, ads, fetched_at: new Date().toISOString(), read_only: true }, 200, origin);
+    return reply({ connected: true, account, ads, total_count, fetched_at: new Date().toISOString(), read_only: true }, 200, origin);
   } catch (error) {
     const code = error instanceof Error ? error.message : "telegram_api_error";
-    const safe = new Set(["telegram_invalid_token", "telegram_unavailable", "telegram_bad_response", "telegram_api_error", "server_not_configured"]);
-    const status = code === "telegram_invalid_token" ? 401 : code === "server_not_configured" ? 503 : 502;
+    const safe = new Set(["telegram_invalid_token", "telegram_unavailable", "telegram_bad_response", "telegram_api_error", "telegram_rate_limited", "reconnect_required", "server_not_configured"]);
+    // 422, not 401: 401 is kept for the NightSky sign-in.
+    const status = code === "telegram_invalid_token" ? 422 : code === "telegram_rate_limited" ? 429
+      : code === "reconnect_required" ? 409 : code === "server_not_configured" ? 503 : 502;
     return reply({ error: safe.has(code) ? code : "telegram_api_error" }, status, origin);
   }
 });

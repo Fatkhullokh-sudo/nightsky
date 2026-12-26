@@ -33,6 +33,7 @@
         <div class="form-actions"><button class="primary" id="telegramConnect" type="submit">Verify and connect</button><span class="soft">Never paste your Telegram login code or password here.</span></div>
       </form>
       <div id="telegramAuthNotice" class="notice" role="status" aria-live="polite">Checking your NightSky sign-in…</div>
+      <button type="button" id="telegramReset" class="quiet" hidden>Remove saved connection</button>
     </section>
 
     <section id="telegramDashboard" hidden>
@@ -50,7 +51,7 @@
             <tbody id="telegramAdsRows"><tr><td colspan="6">No data loaded yet.</td></tr></tbody>
           </table>
         </div>
-        <p id="telegramAdsEmpty" class="soft" hidden>No ads were returned for this account.</p>
+        <p id="telegramAdsMore" class="soft"></p>
       </section>
     </section>
 
@@ -72,6 +73,6 @@
   <script src="js/nav.js?v=20"></script>
   <script src="js/i18n.js?v=20"></script>
   <script src="js/settings.js?v=20"></script>
-  <script src="js/telegram.js?v=1"></script>
+  <script src="js/telegram.js?v=2"></script>
 </body>
 </html>

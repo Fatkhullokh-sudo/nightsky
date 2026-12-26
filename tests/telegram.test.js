@@ -45,3 +45,17 @@ test("Edge Function exposes only the two Telegram read methods", () => {
   assert.match(source, /"getCurrentAccount" \| "getAdsList"/);
   assert.doesNotMatch(source, /\b(createAd|editAd|deleteAd|pauseAd|resumeAd|increaseAdBudget|decreaseAdBudget)\b/);
 });
+
+test("failed calls map to a message, including expired sessions and a missing function", () => {
+  assert.equal(Telegram.errorCode(401, { message: "Invalid JWT" }), "signin_required");
+  assert.equal(Telegram.errorCode(422, { error: "telegram_invalid_token" }), "telegram_invalid_token");
+  assert.equal(Telegram.errorCode(404, { error: "not_connected" }), "not_connected");
+  assert.equal(Telegram.errorCode(404, { code: "NOT_FOUND" }), "not_deployed");
+  assert.equal(Telegram.errorCode(undefined, null), "not_deployed");
+  assert.equal(Telegram.errorCode(500, null), "");
+});
+
+test("ad statuses are readable and unknown ones are shown as sent", () => {
+  assert.equal(Telegram.statusLabel("ready_for_review"), "Not submitted");
+  assert.equal(Telegram.statusLabel("constructor"), "constructor");
+});
