@@ -108,7 +108,7 @@
         .sort((a, b) => b.t.spend - a.t.spend);
     }
     return state.campaigns.map((c) => {
-      const running = c.ads.some((a) => a.on);
+      const running = D.campaignState(c, state.connected).status === "Active";
       return { campaign: c, name: c.name, platform: c.ads.map((a) => Ads.PLATFORMS[a.platform].name.replace(/ (Ads|Direct|placements)$/, "")).join(", "),
         status: running ? ["Active", "ok"] : ["Paused", ""], budget: c.ads.reduce((s, a) => s + a.budget, 0), t: D.totals(inPeriod.get(c.id) || []) };
     });

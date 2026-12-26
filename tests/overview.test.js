@@ -42,3 +42,16 @@ test("campaign rows are filtered together and sorted with empty values last", ()
   assert.deepEqual(names({ sort: "name", down: false }), ["Cofe 2", "Coffee", "Tea shop"]);
   assert.equal(rows[0].name, "Coffee");
 });
+
+test("campaign status always agrees with its platform statuses", () => {
+  const campaign = { ads: [{ platform: "google", on: true }, { platform: "meta", on: false }] };
+  assert.deepEqual(D.campaignState(campaign, ["google", "meta"]), { status: "Active", running: 1, total: 2 });
+  assert.deepEqual(D.campaignState(campaign, ["meta"]), { status: "Paused", running: 0, total: 2 });
+  assert.equal(D.adState(campaign.ads[0], []), "Disconnected");
+  assert.equal(D.adState(campaign.ads[1], ["meta"]), "Paused");
+});
+
+test("cost per conversion is empty without conversions", () => {
+  assert.equal(D.totals([row(1, 10)]).cpa, null);
+  assert.equal(D.totals([{ ...row(1, 10), conversions: 4 }]).cpa, 2.5);
+});

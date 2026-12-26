@@ -42,6 +42,7 @@
     t.spend = Math.round(t.spend * 100) / 100;
     t.ctr = t.impressions ? (t.clicks / t.impressions) * 100 : null;
     t.cpc = t.clicks ? t.spend / t.clicks : null;
+    t.cpa = t.conversions ? t.spend / t.conversions : null;
     return t;
   }
 
@@ -64,6 +65,14 @@
     return a && b !== null ? ((b - a) / a) * 100 : null;
   }
 
+  /* The state of one platform inside a practice campaign. */
+  const adState = (ad, connected) => (!connected.includes(ad.platform) ? "Disconnected" : ad.on ? "Running" : "Paused");
+  /* A campaign is Active while at least one of its platforms is running. */
+  function campaignState(campaign, connected) {
+    const running = campaign.ads.filter((a) => adState(a, connected) === "Running").length;
+    return { status: running ? "Active" : "Paused", running, total: campaign.ads.length };
+  }
+
   /* Filters campaign table rows and sorts them. Empty filters match everything; empty values sort last. */
   function arrange(rows, { q = "", platform = "", status = "", sort = "spend", down = true } = {}) {
     const needle = q.trim().toLowerCase();
@@ -79,7 +88,7 @@
     });
   }
 
-  const api = { practiceRows, importedRows, period, totals, group, change, arrange };
+  const api = { practiceRows, importedRows, period, totals, group, change, arrange, adState, campaignState };
   if (typeof module !== "undefined") module.exports = api;
   else root.OverviewData = api;
 })(this);

@@ -19,7 +19,7 @@
   }
   let state = load();
   function save() {
-    try { localStorage.setItem("ns-ads", JSON.stringify(state)); } catch (e) { /* storage blocked */ }
+    PracticeStore.save(state);
     draw();
   }
 

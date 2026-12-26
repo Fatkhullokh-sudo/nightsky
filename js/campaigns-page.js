@@ -36,7 +36,7 @@
     return state.campaigns.map((c) => {
       const rows = by.get(c.id) || [];
       return { key: c.id, campaign: c, name: c.name, platforms: c.ads.map((a) => platformName(a.platform)),
-        status: c.ads.some((a) => a.on) ? "Active" : "Paused", budget: c.ads.reduce((s, a) => s + a.budget, 0), t: D.totals(rows), rows };
+        ...D.campaignState(c, state.connected), budget: c.ads.reduce((s, a) => s + a.budget, 0), t: D.totals(rows), rows };
     });
   }
   const filters = () => ({ q: $("q").value, platform: $("platform").value, status: $("status").value, sort: view.sort, down: view.down });
@@ -78,8 +78,37 @@
     select.value = values.includes(kept) ? kept : "";
   }
 
-  const COLUMNS = [["name", "Campaign"], ["platform", "Platform"], ["status", "Status"], ["budget", "Budget / day"], ["spend", "Spend"],
-    ["impressions", "Impressions"], ["clicks", "Clicks"], ["ctr", "CTR"]];
+  /* key, heading, cell text. The campaign column is always shown. */
+  const COLUMNS = [["name", "Campaign"], ["platform", "Platform"], ["status", "Status"], ["budget", "Budget / day", (r) => (r.budget === null ? "—" : usd(r.budget))],
+    ["spend", "Spend", (r) => money(r.t.spend)], ["impressions", "Impressions", (r) => num(r.t.impressions)], ["clicks", "Clicks", (r) => num(r.t.clicks)],
+    ["ctr", "CTR", (r) => pct(r.t.ctr)], ["conversions", "Conversions", (r) => num(r.t.conversions)], ["cpa", "Cost / conv.", (r) => money(r.t.cpa)]];
+  let hidden = new Set();
+  try { hidden = new Set(JSON.parse(localStorage.getItem("ns-columns")) || []); } catch (e) { /* storage blocked or old value */ }
+  const shown = () => COLUMNS.filter(([key]) => key === "name" || !hidden.has(key));
+
+  function drawColumnMenu() {
+    $("columnList").replaceChildren(...COLUMNS.slice(1).map(([key, label]) => {
+      const row = el("label");
+      const box = el("input", "", { type: "checkbox", checked: !hidden.has(key) });
+      box.onchange = () => {
+        if (box.checked) hidden.delete(key);
+        else hidden.add(key);
+        if (hidden.has(view.sort)) { view.sort = "name"; view.down = false; }
+        try { localStorage.setItem("ns-columns", JSON.stringify([...hidden])); } catch (e) { /* storage blocked */ }
+        drawTable();
+      };
+      row.append(box, el("span", label));
+      return row;
+    }));
+  }
+
+  /* Says when there is more table to the side, and fades the edge that has more. */
+  function scrollHint() {
+    const wrap = $("table").querySelector(".table-wrap");
+    const more = !!wrap && wrap.scrollWidth > wrap.clientWidth + 1;
+    $("scrollHint").hidden = !more;
+    $("table").classList.toggle("more-right", more && wrap.scrollLeft + wrap.clientWidth < wrap.scrollWidth - 1);
+  }
 
   function drawTable() {
     const rows = campaignRows();
@@ -105,6 +134,7 @@
       return box;
     }));
 
+    scrollHint(); /* hidden again when there is no table */
     if (account.loading && !simulated()) {
       const box = el("div", "", { className: "empty" });
       box.append(el("i", "", { className: "skeleton" }), el("i", "", { className: "skeleton" }));
@@ -119,7 +149,7 @@
 
     const table = el("table");
     const head = el("tr");
-    COLUMNS.forEach(([key, label]) => {
+    shown().forEach(([key, label]) => {
       const th = el("th", "", { scope: "col" });
       const active = view.sort === key;
       if (active) th.setAttribute("aria-sort", view.down ? "descending" : "ascending");
@@ -144,9 +174,21 @@
       const first = el("td");
       const name = el("button", r.name, { type: "button", className: "name", title: r.name, onclick: () => openDetails(r.key) });
       name.dataset.key = r.key;
-      first.append(name, el("span", simulated() ? "Simulated" : "Imported file", { className: "sim" }));
-      const status = el("td");
-      status.append(el("span", r.status, { className: `badge ${{ Active: "ok", Imported: "info" }[r.status] || ""}` }));
+      const view = el("button", "View details", { type: "button", className: "btn small view", onclick: () => openDetails(r.key) });
+      view.setAttribute("aria-label", `View details of ${r.name}`);
+      first.append(name, el("span", simulated() ? "Simulated" : "Imported file", { className: "sim" }), view);
+      const cells = shown().slice(1).map(([key, , text]) => {
+        if (key === "status") {
+          const cell = el("td");
+          cell.append(el("span", r.status, { className: `badge ${{ Active: "ok", Imported: "info" }[r.status] || ""}` }));
+          return cell;
+        }
+        if (key === "platform") {
+          const names = r.platforms.map((p) => p.replace(/ (Ads|Direct|placements)$/, "")).join(", ");
+          return el("td", names, { className: "platforms", title: names });
+        }
+        return el("td", text(r));
+      });
       const actions = el("td");
       if (r.campaign) {
         const on = r.status === "Active";
@@ -159,10 +201,8 @@
         };
         actions.append(toggle);
       }
-      actions.append(el("button", "Details", { type: "button", className: "btn small quiet", onclick: () => openDetails(r.key) }));
-      tr.append(first, el("td", r.platforms.map((p) => p.replace(/ (Ads|Direct|placements)$/, "")).join(", ")), status,
-        el("td", r.budget === null ? "—" : usd(r.budget)), el("td", money(r.t.spend)), el("td", num(r.t.impressions)),
-        el("td", num(r.t.clicks)), el("td", pct(r.t.ctr)), actions);
+      actions.append(el("button", "Details", { type: "button", className: "btn small quiet in-row", onclick: () => openDetails(r.key) }));
+      tr.append(first, ...cells, actions);
       return tr;
     }));
     table.append(thead, body);
@@ -174,6 +214,8 @@
     wrap.append(table);
     $("table").replaceChildren(wrap);
     wrap.scrollLeft = left;
+    wrap.onscroll = scrollHint;
+    scrollHint();
   }
 
   function facts(t) {
@@ -188,6 +230,24 @@
   }
   const line = (t) => `${money(t.spend)} spent · ${num(t.clicks)} clicks · CTR ${pct(t.ctr)} · ${num(t.conversions)} conversions · ${money(t.conversions ? t.spend / t.conversions : null)} per conversion`;
 
+  const when = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
+  const MISSING = "Not recorded";
+
+  /* Only what is really stored. Anything else says that it is missing. */
+  function information(r) {
+    const every = allRows().filter((x) => (r.campaign ? x.campaignId === r.key : x.campaign === r.key)).map((x) => x.day).sort((a, b) => (a > b ? 1 : -1));
+    const span = every.length ? `${dayLabel(every[0])} to ${dayLabel(every[every.length - 1])}` : null;
+    if (!r.campaign) {
+      return [["Objective", "Not in the imported file"], ["Schedule", "Not in the imported file"], ["Days with data", span || "None"],
+        ["Budget", "Not in the imported file"], ["Remaining budget", "Not in the imported file"], ["Targeting", "Not in the imported file"],
+        ["Account", `CSV import: ${r.platforms.join(", ")}`], ["Approval status", "Not in the imported file"], ["Last updated", MISSING]];
+    }
+    return [["Objective", MISSING], ["Schedule", "No start or end date set"], ["Practice days with results", span || "None yet"],
+      ["Daily budget", `${usd(r.budget)} (simulated)`], ["Total budget", "Not set"], ["Remaining budget", "Unknown without a total budget"],
+      ["Targeting", MISSING], ["Account", "Practice simulator. No ad account."], ["Approval status", "None. Practice campaigns are not sent for approval."],
+      ["Last updated", r.campaign.updatedAt ? when(r.campaign.updatedAt) : MISSING]];
+  }
+
   function drawDetails() {
     const r = campaignRows().find((x) => x.key === openRow);
     if (!r) return $("details").close();
@@ -195,22 +255,30 @@
     $("detailsTags").replaceChildren(el("span", simulated() ? "Simulated campaign" : "Imported file", { className: "badge info" }), " ",
       el("span", r.status, { className: `badge ${r.status === "Active" ? "ok" : ""}` }));
     const range = $("range").selectedOptions[0].textContent;
-    const parts = [el("p", simulated() ? `Practice results, ${range.toLowerCase()}. Not a live ad account.` : `Your imported files, ${range.toLowerCase()}.`, { className: "soft" }), facts(r.t),
-      el("h3", "By platform")];
+    const info = el("dl", "", { className: "record" });
+    information(r).forEach(([k, v]) => info.append(el("dt", k), el("dd", v)));
+    const results = facts(r.t);
+    const cost = el("div");
+    cost.append(el("dt", "Cost per conversion"), el("dd", money(r.t.cpa)));
+    results.append(cost);
+    const parts = [el("h3", "Campaign information"), info, el("h3", `Results, ${range.toLowerCase()}`),
+      el("p", simulated() ? "Simulated numbers, not from a live ad account." : "From your imported files.", { className: "soft" }), results,
+      el("h3", r.campaign ? `By platform (${r.running} of ${r.total} running)` : "By platform")];
     if (r.campaign) {
       r.campaign.ads.forEach((a) => {
         const name = platformName(a.platform);
         const box = el("section", "", { className: "ad" });
         const head = el("header");
+        const now = D.adState(a, state.connected);
         const label = el("label", "", { className: "switch" });
-        const on = el("input", "", { type: "checkbox", checked: a.on, disabled: !state.connected.includes(a.platform) });
+        const on = el("input", "", { type: "checkbox", checked: now === "Running", disabled: now === "Disconnected" });
         on.setAttribute("aria-label", `${name} running`);
         on.onchange = () => {
           a.on = on.checked;
           change(`${name} ${a.on ? "resumed" : "paused"} (practice).`);
           $("detailsBody").querySelector(`[aria-label="${name} running"]`)?.focus({ preventScroll: true });
         };
-        label.append(on, el("span", on.disabled ? "Platform disconnected" : "Running"));
+        label.append(on, el("span", now, { className: `badge ${now === "Running" ? "ok" : ""}` }));
         head.append(el("span", name), label);
         box.append(head, el("p", `Budget ${usd(a.budget)} a day`), el("p", line(D.totals(r.rows.filter((x) => x.channel === name)))));
         parts.push(box);
@@ -397,6 +465,9 @@
   $("q").oninput = $("platform").onchange = $("status").onchange = () => { view.page = 1; drawTable(); };
   $("range").onchange = () => { view.page = 1; draw(); };
   $("clear").onclick = clearFilters;
+  document.addEventListener("click", (e) => { if (!$("columns").contains(e.target)) $("columns").open = false; });
+  $("columns").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("columns").open = false; $("columns").querySelector("summary").focus(); } });
+  drawColumnMenu();
   $("prev").onclick = () => { view.page -= 1; drawTable(); };
   $("next").onclick = () => { view.page += 1; drawTable(); };
   $("retry").onclick = loadAccount;
