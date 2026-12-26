@@ -9,9 +9,15 @@ One screen to run ad campaigns across several platforms, plus a marketplace for 
 - Compare spend, click rate, cost per click and cost per conversion
 - A rule-based suggestion for moving budget
 
-**The multi-platform campaign simulator remains simulated for Google Ads, Meta Ads, Telegram Ads and Yandex Direct.** Nothing is sent to those networks from `campaigns.html`; its numbers are made up for practice. The separate [Telegram Ads connection page](https://fatkhullokh-sudo.github.io/nightsky/telegram.html) is being added for authenticated, read-only account data after its Supabase function and secrets are deployed. It is not considered live until Telegram accepts a real account token.
+**The multi-platform campaign simulator remains simulated for Google Ads, Meta Ads, Telegram Ads and Yandex Direct.** Nothing is sent to those networks from `campaigns.html`; its numbers are made up for practice. The separate [Telegram Ads connection page](https://fatkhullokh-sudo.github.io/nightsky/telegram.html) is included in this branch. It requires the Supabase migration, Edge Function deployment, encryption secret and real credential validation before release. It is not considered live until Telegram accepts a real account token.
 
-## Telegram Ads read-only integration\n\n- `telegram.html` is a separate account connection page. It verifies the advertiser API token with Telegram, stores it encrypted server-side, and reads the current account plus up to 50 ads.\n- The Edge Function accepts only `getCurrentAccount` and `getAdsList`; it has no write, budget, create, pause or delete actions.\n- The integration requires the SQL migration and Edge Function deployment described in [backend setup](docs/backend-setup.md). A successful real API round-trip is still required before describing a user account as connected.\n\n## What it shows
+## Telegram Ads read-only integration
+
+- `telegram.html` is a separate account connection page. It verifies the advertiser API token with Telegram, stores it encrypted server-side, and reads the current account plus up to 50 ads.
+- The Edge Function accepts only `getCurrentAccount` and `getAdsList`; it has no write, budget, create, pause or delete actions.
+- The integration requires the SQL migration and Edge Function deployment described in [backend setup](docs/backend-setup.md). A successful real API round-trip is still required before describing a user account as connected.
+
+## What it shows
 - Front end in plain HTML, CSS and JavaScript, with English, Uzbek and Russian and a night mode
 - Supabase: sign-in, Postgres row-level security and an Edge Function that can use several AI services
 - Unit tests with `node --test`
