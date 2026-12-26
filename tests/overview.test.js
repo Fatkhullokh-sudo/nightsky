@@ -30,3 +30,15 @@ test("change is shown only against a complete earlier period", () => {
   assert.equal(D.change(rows, [2, 3, 4], "spend"), null);
   assert.equal(D.change([row(1, 0), row(2, 5)], [2], "spend"), null);
 });
+
+test("campaign rows are filtered together and sorted with empty values last", () => {
+  const r = (name, platforms, status, budget, spend) => ({ name, platforms, status, budget, t: { spend } });
+  const rows = [r("Coffee", ["Google Ads", "Meta Ads"], "Active", 60, 5), r("Tea shop", ["Meta Ads"], "Paused", null, 9), r("Cofe 2", ["Google Ads"], "Active", 10, 1)];
+  const names = (o) => D.arrange(rows, o).map((x) => x.name);
+  assert.deepEqual(names(), ["Tea shop", "Coffee", "Cofe 2"]);
+  assert.deepEqual(names({ q: " COF ", platform: "Meta Ads", status: "Active" }), ["Coffee"]);
+  assert.deepEqual(names({ sort: "budget", down: false }), ["Cofe 2", "Coffee", "Tea shop"]);
+  assert.deepEqual(names({ sort: "budget", down: true }), ["Coffee", "Cofe 2", "Tea shop"]);
+  assert.deepEqual(names({ sort: "name", down: false }), ["Cofe 2", "Coffee", "Tea shop"]);
+  assert.equal(rows[0].name, "Coffee");
+});

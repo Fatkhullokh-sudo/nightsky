@@ -64,7 +64,22 @@
     return a && b !== null ? ((b - a) / a) * 100 : null;
   }
 
-  const api = { practiceRows, importedRows, period, totals, group, change };
+  /* Filters campaign table rows and sorts them. Empty filters match everything; empty values sort last. */
+  function arrange(rows, { q = "", platform = "", status = "", sort = "spend", down = true } = {}) {
+    const needle = q.trim().toLowerCase();
+    const found = rows.filter((r) => (!needle || r.name.toLowerCase().includes(needle))
+      && (!platform || r.platforms.includes(platform)) && (!status || r.status === status));
+    const value = (r) => (sort === "name" || sort === "status" ? r[sort] : sort === "platform" ? r.platforms.join(", ")
+      : sort === "budget" ? r.budget : r.t[sort]);
+    if (sort === "created") return found;
+    return found.sort((a, b) => {
+      const x = value(a), y = value(b);
+      if (x === null || y === null) return (x === null) - (y === null);
+      return (typeof x === "string" ? x.localeCompare(y) : x - y) * (down ? -1 : 1);
+    });
+  }
+
+  const api = { practiceRows, importedRows, period, totals, group, change, arrange };
   if (typeof module !== "undefined") module.exports = api;
   else root.OverviewData = api;
 })(this);

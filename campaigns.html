@@ -3,78 +3,123 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NightSky: all your campaigns</title>
+  <title>Campaigns · NightSky</title>
   <meta name="description" content="Practice running ad campaigns on several platforms from one screen.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
-  <link rel="stylesheet" href="css/shop.css?v=19">
-  <link rel="stylesheet" href="css/nav.css?v=19">
-  <link rel="stylesheet" href="css/campaigns.css?v=19">
+  <link rel="stylesheet" href="css/design-tokens.css?v=21">
+  <link rel="stylesheet" href="css/layout.css?v=21">
+  <link rel="stylesheet" href="css/components.css?v=21">
+  <link rel="stylesheet" href="css/dashboard.css?v=21">
+  <link rel="stylesheet" href="css/campaigns-v2.css?v=22">
 </head>
 <body>
-  <p class="announce">Practice mode: platforms and numbers are simulated. Nothing is sent to any ad company and no money is spent.</p>
-  <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
-  <main id="main">
-    <h1>All your campaigns in one place</h1>
-    <p class="lede">Connect platforms, launch one campaign across them, compare the results and move budget where it works better.</p>
-
-    <ul id="connections" class="connections" aria-label="Platforms"></ul>
-
-    <section class="panel">
-      <h2>New campaign</h2>
-      <form id="newCampaign" class="form">
-        <label>Campaign name <input id="cName" maxlength="60" autocomplete="off"></label>
-        <label>Daily budget, USD <input id="cBudget" type="number" min="1" max="100000" value="40"></label>
-        <fieldset id="choices" aria-label="Platforms"></fieldset>
-        <button class="primary">Launch campaign</button>
-      </form>
-      <p id="formError" class="error" role="alert" hidden>Add a name, pick at least one platform and give each at least $1 a day.</p>
+  <main id="main" class="content">
+    <div class="page-head">
+      <div><h1>Campaigns</h1><p>Find a campaign, compare results and open its details.</p></div>
+      <div class="actions"><button type="button" class="btn primary" id="newButton" data-icon="plus">New campaign</button></div>
+    </div>
+    <div class="sourcebar">
+      <div class="tabs" id="source" role="group" aria-label="Which campaigns to show">
+        <button type="button" value="practice" aria-pressed="true">Practice</button>
+        <button type="button" value="mine" aria-pressed="false">My data</button>
+      </div>
+      <span id="sourceNote"></span>
+    </div>
+    <div class="error-box" id="error" role="alert" hidden><span id="errorText"></span><button type="button" class="btn small" id="retry">Try again</button></div>
+    <section class="panel" id="campaigns" aria-labelledby="tableTitle">
+      <h2 id="tableTitle" class="sr">All campaigns</h2>
+      <div class="filters">
+        <input type="search" id="q" placeholder="Search by campaign name" aria-label="Search by campaign name" autocomplete="off">
+        <select id="platform" aria-label="Platform"></select>
+        <select id="status" aria-label="Status"></select>
+        <select id="range" aria-label="Date range">
+          <option value="7">Last 7 days</option>
+          <option value="14">Last 14 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="0" selected>All time</option>
+        </select>
+        <button type="button" class="btn quiet" id="clear" hidden>Clear filters</button>
+      </div>
+      <div id="table"></div>
+      <div class="table-foot">
+        <span id="count" aria-live="polite"></span>
+        <div class="pager" id="pager"><button type="button" class="btn small" id="prev">Previous</button><span id="pageNo"></span><button type="button" class="btn small" id="next">Next</button></div>
+      </div>
+      <dl class="summary" id="summary"></dl>
+        <div class="actions simulator" id="practiceControls" role="group" aria-label="Simulator controls">
+          <span class="day" id="dayNo"></span>
+          <button type="button" class="btn small" id="run1">Run 1 day</button>
+          <button type="button" class="btn small" id="run7">Run 7 days</button>
+          <button type="button" class="btn small" id="pauseAll">Pause all</button>
+          <button type="button" class="btn small" id="resumeAll">Resume all</button>
+          <button type="button" class="btn small quiet" id="resetDemo">Reset to sample</button>
+        </div>
     </section>
 
-    <div class="controls">
-      <p><span>Practice day</span> <span id="dayNo"></span></p>
-      <button type="button" id="run1" class="primary">Run one day</button>
-      <button type="button" id="run7">Run 7 days</button>
-      <button type="button" id="pauseAll">Pause all</button>
-      <button type="button" id="resumeAll">Resume all</button>
-      <button type="button" id="resetDemo" class="link">Reset to sample</button>
+    <div class="attention" id="suggestion" data-icon="alert" hidden><p id="suggestionText"></p><button type="button" class="btn small" id="applySuggestion">Apply</button></div>
+
+    <div class="grid three insights">
+      <section class="panel"><div class="panel-head"><h2>Spent per day</h2></div><div class="panel-body" id="spendChart"></div></section>
+      <section class="panel"><div class="panel-head"><h2>Clicks per day</h2></div><div class="panel-body" id="clickChart"></div></section>
+      <section class="panel"><div class="panel-head"><h2>Cost per conversion</h2></div><div class="panel-body" id="compare"></div></section>
     </div>
 
-    <ul id="totals" class="totals-row"></ul>
-
-    <section class="panel" id="suggestion" hidden></section>
-
-    <div class="charts">
-      <section class="panel" id="spendChart"><span class="peak"></span><h2>Spent per day</h2><div class="body"></div></section>
-      <section class="panel" id="clickChart"><span class="peak"></span><h2>Clicks per day</h2><div class="body"></div></section>
+    <div class="grid two">
+      <section class="panel" id="connections"><div class="panel-head"><h2>Practice platforms</h2><span class="badge info">Simulator only</span></div><div id="platformList"></div></section>
+      <section class="panel" id="askAi">
+        <div class="panel-head"><h2>Ask your AI about these campaigns</h2></div>
+        <div class="panel-body">
+          <p class="soft">It receives your practice campaign names and their simulated numbers.</p>
+          <form id="aiForm">
+            <input id="aiQ" maxlength="800" placeholder="Where should I move my budget?" aria-label="Your question">
+            <button class="btn primary" id="aiSend">Ask</button>
+            <button type="button" class="btn" id="aiSetup">Connect AI</button>
+          </form>
+          <p id="aiOut" class="answer" aria-live="polite" hidden></p>
+        </div>
+      </section>
     </div>
+    <p class="classic">Need Uzbek, Russian or light mode? Use the <a href="campaigns-classic.html">classic Campaigns page</a>.</p>
 
-    <section class="panel"><h2>Cost per conversion by platform</h2><p class="soft">Shorter is cheaper.</p><ul id="compare" class="compare"></ul></section>
+    <dialog class="drawer" id="details" aria-labelledby="detailsTitle">
+      <div class="drawer-head"><div><h2 id="detailsTitle"></h2><div id="detailsTags"></div></div><button type="button" class="btn quiet icon-only" data-close data-icon="close" aria-label="Close details"></button></div>
+      <div class="drawer-body" id="detailsBody"></div>
+      <div class="drawer-foot" id="detailsFoot"></div>
+    </dialog>
 
-    <section class="panel" id="askAi">
-      <h2>Ask your AI about these campaigns</h2>
-      <p class="soft">Connect your own AI, then ask. It receives your practice campaign names and their simulated numbers.</p>
-      <form id="aiForm" class="form">
-        <label>Your question <input id="aiQ" maxlength="800" placeholder="Where should I move my budget?"></label>
-        <button class="primary" id="aiSend">Ask</button>
-        <button type="button" id="aiSetup">Connect AI</button>
+    <dialog class="drawer" id="newCampaign" aria-labelledby="newTitle">
+      <form id="newForm" novalidate>
+        <div class="drawer-head"><div><h2 id="newTitle">New practice campaign</h2><span class="badge info">Simulated</span></div><button type="button" class="btn quiet icon-only" data-close data-icon="close" aria-label="Close"></button></div>
+        <div class="drawer-body">
+          <label class="field">Campaign name <input id="cName" maxlength="60" autocomplete="off"></label>
+          <label class="field">Daily budget, USD <input id="cBudget" type="number" min="1" max="100000" value="40"></label>
+          <fieldset id="choices"><legend>Platforms</legend></fieldset>
+          <p id="formError" class="form-error" role="alert" hidden>Add a name, pick at least one platform and give each at least $1 a day.</p>
+        </div>
+        <div class="drawer-foot"><button class="btn primary">Create practice campaign</button><button type="button" class="btn" data-close>Cancel</button></div>
       </form>
-      <p id="aiOut" class="answer" aria-live="polite" hidden></p>
-    </section>
+    </dialog>
 
-    <section class="panel"><h2>Your campaigns</h2><div id="campaigns"></div></section>
+    <dialog class="confirm" id="confirm" aria-labelledby="confirmText">
+      <p id="confirmText"></p>
+      <form method="dialog"><button class="btn" value="no">Cancel</button><button class="btn danger" value="yes" id="confirmYes">Confirm</button></form>
+    </dialog>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <noscript><p>This page needs JavaScript.</p></noscript>
   </main>
-  <footer>
-    <div><strong>NightSky</strong><p>A portfolio project from Tashkent.</p></div>
-    <nav aria-label="Footer"><a href="index.html">Home</a><a href="market.html">Placements</a></nav>
-    <nav aria-label="Help"><a href="info.html#about">About us</a><a href="https://github.com/Fatkhullokh-sudo/nightsky">Code on GitHub</a></nav>
-  </footer>
-  <script src="js/nav.js?v=20"></script>
-  <script src="js/i18n.js?v=19"></script>
-  <script src="js/settings.js?v=19"></script>
-  <script src="js/myai.js?v=19"></script>
-  <script src="js/core.js?v=19"></script>
+  <script src="js/vendor/supabase.js?v=20"></script>
+  <script src="js/config.js?v=20"></script>
+  <script src="js/core.js?v=20"></script>
   <script src="js/ads.js?v=20"></script>
-  <script src="js/campaigns.js?v=20"></script>
+  <script src="js/services/overview-data.js?v=21"></script>
+  <script src="js/services/practice-store.js?v=21"></script>
+  <script src="js/components/icons.js?v=20"></script>
+  <script src="js/components/trend-chart.js?v=21"></script>
+  <script src="js/app-shell.js?v=20"></script>
+  <script src="js/campaigns-page.js?v=21"></script>
+  <script src="js/myai.js?v=20"></script>
+  <script>
+    /* Connect AI needs the sidebar, so it is wired after myai.js has loaded. */
+    MyAI.onChange((c) => (document.getElementById("aiSetup").textContent = c ? "Change AI" : "Connect AI"));
+  </script>
 </body>
 </html>

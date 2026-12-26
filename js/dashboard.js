@@ -13,15 +13,7 @@
   const account = { user: null, stats: [], orders: [], loading: false, error: "" };
   let db = null;
 
-  function practice() {
-    try {
-      const s = JSON.parse(localStorage.getItem("ns-ads"));
-      if (s && Array.isArray(s.campaigns) && Array.isArray(s.connected) &&
-        s.campaigns.every((c) => c.ads.every((a) => Ads.PLATFORMS[a.platform]))) return s;
-    } catch (e) { /* nothing saved, or storage blocked */ }
-    return Ads.sample();
-  }
-  let state = practice();
+  let state = PracticeStore.load();
 
   const simulated = () => source === "practice";
   const money = (n) => (simulated() ? usd(n) : num(n)); /* imported files do not say their currency */
@@ -43,7 +35,7 @@
   };
 
   function savePractice(message) {
-    try { localStorage.setItem("ns-ads", JSON.stringify(state)); } catch (e) { /* storage blocked */ }
+    PracticeStore.save(state);
     draw();
     toast(message);
   }
@@ -80,62 +72,12 @@
     }));
   }
 
-  const NS = "http://www.w3.org/2000/svg";
-  const svg = (tag, attrs, text) => {
-    const node = document.createElementNS(NS, tag);
-    Object.entries(attrs).forEach(([k, v]) => node.setAttribute(k, v));
-    if (text !== undefined) node.textContent = text;
-    return node;
-  };
-
-  /* One daily series. Pointer or arrow keys show the value of a day. */
   function drawTrend(list, dayList) {
-    const box = $("trend");
-    if (!list.length) return box.replaceChildren(noData());
+    if (!list.length) return $("trend").replaceChildren(noData());
     const metric = document.querySelector("#metric [aria-pressed=true]").value;
-    const format = metric === "spend" ? money : num;
     const by = new Map(D.group(list, "day"));
-    const values = dayList.map((d) => D.totals(by.get(d) || [])[metric]);
-    const chart = el("div", "", { className: "chart", tabIndex: 0 });
-    box.replaceChildren(chart);
-    const W = chart.clientWidth, H = chart.clientHeight, left = 48, bottom = 22, top = 10;
-    const peak = Math.max(...values) || 1;
-    const unit = 10 ** Math.floor(Math.log10(peak));
-    const max = [1, 2, 2.5, 4, 5, 10].map((m) => m * unit).find((m) => m >= peak);
-    const x = (i) => left + (values.length === 1 ? (W - left) / 2 : (i * (W - left - 8)) / (values.length - 1));
-    const y = (v) => top + (1 - v / max) * (H - top - bottom);
-    const root = svg("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": `Daily ${metric}, ${dayLabel(dayList[0])} to ${dayLabel(dayList[dayList.length - 1])}. Highest ${format(Math.max(...values))}.` });
-    [0, 0.5, 1].forEach((f) => root.append(svg("line", { class: "grid-line", x1: left, x2: W, y1: y(max * f), y2: y(max * f) }),
-      svg("text", { x: left - 8, y: y(max * f) + 4, "text-anchor": "end" }, num(max * f))));
-    const every = Math.ceil(values.length / Math.max(2, Math.floor((W - left) / 64)));
-    dayList.forEach((d, i) => {
-      if ((values.length - 1 - i) % every) return;
-      root.append(svg("text", { x: x(i), y: H - 4, "text-anchor": i === values.length - 1 && i ? "end" : "middle" }, dayLabel(d)));
-    });
-    const line = values.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join("");
-    const hair = svg("line", { class: "hair", y1: top, y2: y(0), visibility: "hidden" });
-    const mark = svg("circle", { class: "dot-mark", r: 4, cx: x(values.length - 1), cy: y(values[values.length - 1]) });
-    root.append(svg("path", { class: "area", d: `${line}L${x(values.length - 1)},${y(0)}L${x(0)},${y(0)}Z` }), svg("path", { class: "line", d: line }), hair, mark);
-    const tip = el("div", "", { className: "tip", hidden: true });
-    tip.setAttribute("aria-live", "polite");
-    chart.append(root, tip);
-    let at = values.length - 1;
-    const point = (i) => {
-      at = Math.max(0, Math.min(values.length - 1, i));
-      hair.setAttribute("x1", x(at)); hair.setAttribute("x2", x(at)); hair.setAttribute("visibility", "visible");
-      mark.setAttribute("cx", x(at)); mark.setAttribute("cy", y(values[at]));
-      tip.textContent = `${dayLabel(dayList[at])}: ${format(values[at])}`;
-      tip.hidden = false;
-      tip.style.left = `${Math.max(tip.offsetWidth / 2, Math.min(W - tip.offsetWidth / 2, x(at)))}px`;
-    };
-    const hide = () => { tip.hidden = true; hair.setAttribute("visibility", "hidden"); };
-    chart.onpointermove = chart.onpointerdown = (e) => point(Math.round(((e.clientX - chart.getBoundingClientRect().left - left) / (W - left - 8)) * (values.length - 1)));
-    chart.onpointerleave = chart.onblur = hide;
-    chart.onfocus = () => point(at);
-    chart.onkeydown = (e) => {
-      const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
-      if (step) { e.preventDefault(); point(at + step); }
-    };
+    TrendChart.draw($("trend"), { labels: dayList.map(dayLabel), values: dayList.map((d) => D.totals(by.get(d) || [])[metric]),
+      format: metric === "spend" ? money : num, tick: num, name: metric });
   }
 
   function drawByPlatform(list) {
@@ -333,7 +275,7 @@
   $("range").onchange = draw;
   $("refresh").onclick = async () => {
     $("refresh").disabled = true;
-    state = practice();
+    state = PracticeStore.load();
     await loadAccount();
     draw();
     $("refresh").disabled = false;
@@ -342,7 +284,7 @@
   document.querySelectorAll("[data-icon]").forEach((n) => n.prepend(Icons.icon(n.dataset.icon)));
   let width = innerWidth;
   addEventListener("resize", () => { if (innerWidth !== width) { width = innerWidth; draw(); } });
-  addEventListener("storage", (e) => { if (e.key === "ns-ads") { state = practice(); draw(); } });
+  addEventListener("storage", (e) => { if (e.key === "ns-ads") { state = PracticeStore.load(); draw(); } });
 
   draw();
   const config = window.NIGHTSKY_CONFIG;
