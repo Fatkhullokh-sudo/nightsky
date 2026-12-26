@@ -30,3 +30,18 @@ test("money formatting preserves the account currency label", () => {
   assert.equal(Telegram.formatMoney(12.5, "TON"), "12.5 TON");
   assert.equal(Telegram.formatMoney(null, "EUR"), "—");
 });
+
+test("browser code does not persist Telegram tokens", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const source = fs.readFileSync(path.join(__dirname, "../js/telegram.js"), "utf8");
+  assert.doesNotMatch(source, /localStorage|sessionStorage/);
+});
+
+test("Edge Function exposes only the two Telegram read methods", () => {
+  const fs = require("node:fs");
+  const path = require("node:path");
+  const source = fs.readFileSync(path.join(__dirname, "../supabase/functions/telegram-ads/index.ts"), "utf8");
+  assert.match(source, /"getCurrentAccount" \| "getAdsList"/);
+  assert.doesNotMatch(source, /\b(createAd|editAd|deleteAd|pauseAd|resumeAd|increaseAdBudget|decreaseAdBudget)\b/);
+});
