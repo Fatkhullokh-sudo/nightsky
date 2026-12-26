@@ -1,0 +1,19 @@
+/* NightSky frontend v2: every colour, size and space used by the new interface. */
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02BA, U+02BD-02C5, U+1E00-1EFF, U+20A0-20AB, U+2C60-2C7F; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-cyrillic-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+:root {
+  color-scheme: dark;
+  --bg: #0B1020; --sidebar: #101729; --surface: #151E32; --elevated: #1B263D; --border: #29354D;
+  --accent: #6366F1; --accent-fill: #5558E6; /* a shade darker so white button text stays readable */
+  --accent-text: #A5B4FC; --info: #38BDF8;
+  --text: #F1F5F9; --muted: #94A3B8;
+  --success: #22C55E; --warning: #F59E0B; --danger: #EF4444;
+
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-title: 26px; --fs-section: 18px; --fs-card: 14px; --fs-body: 14px; --fs-small: 12px; --fs-kpi: 28px;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 20px; --s6: 24px; --s8: 32px;
+  --r-control: 6px; --r-panel: 8px;
+  --side-w: 236px; --top-h: 56px;
+}

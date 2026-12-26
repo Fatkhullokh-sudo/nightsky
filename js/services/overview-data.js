@@ -1,0 +1,70 @@
+/* Turns practice campaigns or imported rows into what the Overview shows. No page code here.
+   Both kinds become rows of { day, campaign, channel, spend, impressions, clicks, conversions }.
+   For practice rows `day` is the practice day number; for imported rows it is a date. */
+(function (root) {
+  "use strict";
+  const KEYS = ["spend", "impressions", "clicks", "conversions"];
+
+  function practiceRows(state, platforms) {
+    return state.campaigns.flatMap((c) => c.ads.flatMap((a) => a.days.map((d) => ({
+      day: d.day, campaignId: c.id, campaign: c.name, channel: platforms[a.platform].name,
+      spend: d.spend, impressions: d.views, clicks: d.clicks, conversions: d.conversions,
+    }))));
+  }
+
+  function importedRows(list) {
+    return list.map((r) => ({
+      day: r.day, campaign: r.campaign || "(no campaign name)", channel: r.source,
+      spend: Number(r.spend) || 0, impressions: Number(r.impressions) || 0,
+      clicks: Number(r.clicks) || 0, conversions: Number(r.conversions) || 0,
+    }));
+  }
+
+  /* The days of the chosen period, oldest first. `length` 0 means everything.
+     `end` is the last day: a practice day number, or a date string. */
+  function period(rows, end, length) {
+    if (typeof end === "number") {
+      const first = length ? Math.max(1, end - length + 1) : 1;
+      return Array.from({ length: Math.max(0, end - first + 1) }, (_, i) => first + i);
+    }
+    const last = Date.parse(`${end}T00:00:00Z`);
+    const dates = rows.map((r) => Date.parse(`${r.day}T00:00:00Z`));
+    const first = length ? last - (length - 1) * 864e5 : Math.min(last, ...dates);
+    const days = [];
+    for (let t = first; t <= last; t += 864e5) days.push(new Date(t).toISOString().slice(0, 10));
+    return days;
+  }
+
+  /* Sums and rates. A rate with nothing to divide by is null, never zero. */
+  function totals(rows) {
+    const t = { spend: 0, impressions: 0, clicks: 0, conversions: 0 };
+    rows.forEach((r) => KEYS.forEach((k) => (t[k] += r[k])));
+    t.spend = Math.round(t.spend * 100) / 100;
+    t.ctr = t.impressions ? (t.clicks / t.impressions) * 100 : null;
+    t.cpc = t.clicks ? t.spend / t.clicks : null;
+    return t;
+  }
+
+  function group(rows, key) {
+    const by = new Map();
+    rows.forEach((r) => by.set(r[key], (by.get(r[key]) || []).concat(r)));
+    return [...by];
+  }
+
+  /* Percent change against the period just before, or null if that period is not complete. */
+  function change(rows, days, key) {
+    if (!days.length) return null;
+    const step = (day, back) => (typeof day === "number" ? day - back
+      : new Date(Date.parse(`${day}T00:00:00Z`) - back * 864e5).toISOString().slice(0, 10));
+    const before = new Set(days.map((d) => step(d, days.length)));
+    const earlier = rows.filter((r) => before.has(r.day));
+    if (new Set(earlier.map((r) => r.day)).size < days.length) return null;
+    const now = new Set(days);
+    const a = totals(earlier)[key], b = totals(rows.filter((r) => now.has(r.day)))[key];
+    return a && b !== null ? ((b - a) / a) * 100 : null;
+  }
+
+  const api = { practiceRows, importedRows, period, totals, group, change };
+  if (typeof module !== "undefined") module.exports = api;
+  else root.OverviewData = api;
+})(this);
