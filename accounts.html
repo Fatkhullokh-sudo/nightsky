@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>try{var t=localStorage.getItem("ns-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky ad accounts</title>
+  <meta name="description" content="Practice accounts for several ad platforms.">
+  <link rel="stylesheet" href="css/tokens.css?v=20">
+  <link rel="stylesheet" href="css/shop.css?v=20">
+  <link rel="stylesheet" href="css/nav.css?v=20">
+  <link rel="stylesheet" href="css/app.css?v=20">
+</head>
+<body>
+  <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
+  <main id="main" tabindex="-1">
+    <h1>Advertising accounts</h1>
+    <section class="panel">
+      <h2>Practice accounts (simulated)</h2>
+      <p class="soft">Add as many as you like per platform. Nothing is sent to the platform and no password is asked.</p>
+      <form id="addAccount" class="filters">
+        <label>Platform <select id="acPlatform"></select></label>
+        <label>Account name <input id="acName" maxlength="60" autocomplete="off"></label>
+        <button class="primary">Add account</button>
+      </form>
+      <p id="acError" class="error" role="alert" hidden>Enter an account name.</p>
+      <ul id="accounts" class="rows"></ul>
+    </section>
+    <section class="panel">
+      <h2>Real provider connections</h2>
+      <p>None are built. Each would need the provider's official sign-in, a registered developer app and in most cases an approval review, with tokens kept on the server.</p>
+      <ul class="rows">
+        <li><b>Google Ads</b><span class="state">Not connected: not built</span></li>
+        <li><b>Meta Ads</b><span class="state">Not connected: not built</span></li>
+        <li><b>TikTok Ads</b><span class="state">Not connected: not built</span></li>
+        <li><b>Yandex Direct</b><span class="state">Not connected: not built</span></li>
+        <li><b>Telegram Ads</b><span class="state">Not connected: not built</span></li>
+      </ul>
+      <p class="soft">To see real numbers today, export a CSV from the platform and import it under Analytics.</p>
+    </section>
+  </main>
+  <script src="js/workspace.js?v=20"></script>
+  <script src="js/nav.js?v=20"></script>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/settings.js?v=20"></script>
+  <script src="js/ui.js?v=20"></script>
+  <script src="js/core.js?v=20"></script>
+  <script src="js/ads.js?v=20"></script>
+  <script src="js/accounts.js?v=20"></script>
+</body>
+</html>

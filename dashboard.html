@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>try{var t=localStorage.getItem("ns-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky analytics</title>
+  <meta name="description" content="Spend, clicks, conversions and more across channels.">
+  <link rel="stylesheet" href="css/tokens.css?v=20">
+  <link rel="stylesheet" href="css/shop.css?v=20">
+  <link rel="stylesheet" href="css/nav.css?v=20">
+  <link rel="stylesheet" href="css/app.css?v=20">
+  <link rel="stylesheet" href="css/campaigns.css?v=20">
+</head>
+<body>
+  <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
+  <main id="main" tabindex="-1">
+    <h1>Analytics</h1>
+    <p class="soft">Simulated rows come from your practice campaigns. Imported rows come from files you upload. NightSky has no live connection to any ad platform.</p>
+    <p id="iKind" aria-live="polite"></p>
+    <div class="filters">
+      <label>From <input id="iFrom" type="date"></label>
+      <label>To <input id="iTo" type="date"></label>
+      <label>Channel <select id="iChannel"></select></label>
+      <label>Campaign <select id="iCampaign"></select></label>
+      <label>Data <select id="iData"><option value="">All</option><option>Simulated</option><option>Imported</option></select></label>
+      <button type="button" id="iExport">Export CSV</button>
+    </div>
+    <ul id="iKpis" class="totals-row"></ul>
+    <section class="panel">
+      <h2>Trend</h2>
+      <label class="narrow">Chart shows <select id="iMetric"><option value="spend">Spend</option><option value="impressions">Impressions</option><option value="clicks">Clicks</option><option value="conversions">Conversions</option></select></label>
+      <div id="iTrend" class="trend" aria-hidden="true"></div>
+      <p id="iSummary" class="soft"></p>
+      <details><summary>Daily values</summary><div class="scroll" tabindex="0" role="region" aria-label="Daily values"><table id="iDaily"></table></div></details>
+    </section>
+    <section class="panel"><h2>Channel comparison</h2><div class="scroll" tabindex="0" role="region" aria-label="Channel comparison"><table id="iTable"></table></div></section>
+    <section class="panel"><h2>By campaign</h2><div class="scroll" tabindex="0" role="region" aria-label="By campaign"><table id="iByCampaign"></table></div></section>
+    <section class="panel">
+      <h2>Import a report</h2>
+      <p class="soft">A CSV file with one row per day. Costs and revenue are read as US dollars. ROAS appears only when the file has a revenue or conversion value column.</p>
+      <div class="filters">
+        <label>From <select id="iSource"><option>Google Ads</option><option>Meta Ads</option><option>TikTok Ads</option><option>Yandex Direct</option><option>Telegram Ads</option><option>Other</option></select></label>
+        <label>CSV file <input id="iFile" type="file" accept=".csv,.tsv,.txt"></label>
+        <button type="button" id="iImport" class="primary">Import</button>
+        <button type="button" id="iClear">Delete imports</button>
+      </div>
+      <p id="iMsg" role="status"></p>
+    </section>
+  </main>
+  <script src="js/vendor/supabase.js?v=20"></script>
+  <script src="js/config.js?v=20"></script>
+  <script src="js/workspace.js?v=20"></script>
+  <script src="js/nav.js?v=20"></script>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/settings.js?v=20"></script>
+  <script src="js/ui.js?v=20"></script>
+  <script src="js/core.js?v=20"></script>
+  <script src="js/ads.js?v=20"></script>
+  <script src="js/reports.js?v=20"></script>
+  <script src="js/insights.js?v=20"></script>
+</body>
+</html>

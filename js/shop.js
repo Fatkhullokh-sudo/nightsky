@@ -75,7 +75,9 @@
   function card(l) {
     const li = el("li", "", { className: "product" });
     const media = el("a", "", { href: `#p/${l.id}`, className: "media" });
-    media.setAttribute("aria-label", l.name);
+    /* The picture repeats the title link below, so keyboard and screen reader users skip it. */
+    media.setAttribute("aria-hidden", "true");
+    media.tabIndex = -1;
     media.append(picture(l, 0), picture(l, 2));
     const heart = button(wish.includes(String(l.id)) ? "♥" : "♡", "heart", () => {
       toggleWish(l.id);
@@ -96,7 +98,9 @@
     price.append(el("b", money(l.price)), el("span", ` / ${l.unit}`));
     const actions = el("div", "", { className: "actions" });
     actions.append(button("Add to basket", "primary", () => add(String(l.id))), button("Quick view", "", () => quickView(l)));
-    li.append(media, heart, own(el("h3", l.name)), el("p", [l.channel, l.platform, l.format].filter(Boolean).join(" · "), { className: "soft" }), price);
+    const title = own(el("h3"));
+    title.append(el("a", l.name, { href: `#p/${l.id}` }));
+    li.append(media, heart, title, el("p", [l.channel, l.platform, l.format].filter(Boolean).join(" · "), { className: "soft" }), price);
     if (l.example) li.append(el("p", "Example", { className: "tag" }));
     li.append(actions, label);
     return li;

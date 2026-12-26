@@ -4,83 +4,58 @@
   <meta charset="utf-8">
   <script>try{var t=localStorage.getItem("ns-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>NightSky: book ads across Tashkent from one website</title>
+  <title>NightSky: plan and track ads in one workspace</title>
   <meta name="description" content="Book billboards, bus ads, TV, radio and bloggers in Uzbekistan from one website.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
-  <link rel="stylesheet" href="css/site.css?v=19">
-  <link rel="stylesheet" href="css/nav.css?v=19">
-</head>
+  <link rel="stylesheet" href="css/tokens.css?v=20">
+  <link rel="stylesheet" href="css/site.css?v=20">
+  </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
-  <header class="bar" id="bar">
+  <header class="bar">
     <a class="brand" href="index.html">NightSky</a>
     <button type="button" id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
-    <button type="button" id="settingsBtn" class="head-btn" aria-expanded="false">Settings</button>
     <nav id="menu" aria-label="Main">
-      <a href="campaigns.html">Campaigns</a>
       <a href="market.html">Placements</a>
       <a href="map.html">Map</a>
-      <a href="studio.html">Creative studio</a>
-      <a href="#types">Ad types</a>
-      <a href="#how">How it works</a>
       <a href="#price">Fees</a>
       <a href="#faq">Questions</a>
       <a href="live.html#login" id="loginLink">Log in</a>
-      <a class="btn small" href="live.html#signup" id="signupLink">Sign up</a>
+      <a href="live.html#signup" id="signupLink">Sign up</a>
     </nav>
+    <button type="button" id="settingsBtn" class="head-btn" aria-expanded="false">Settings</button>
   </header>
 
-  <section class="hero">
-    <div class="hero-copy">
-      <h1>Put your name up in lights</h1>
-      <p>Book billboards, bus ads, TV, radio and bloggers in Uzbekistan from one website.</p>
-      <label for="headline">Try your headline on the street</label>
-      <input id="headline" maxlength="34" value="Fresh coffee on Navoi street" autocomplete="off">
-      <div class="chips" id="spots" role="group" aria-label="Show a placement">
-        <button type="button" data-spot="billboard" aria-pressed="true">Billboard</button>
-        <button type="button" data-spot="bus" aria-pressed="false">Bus</button>
-        <button type="button" data-spot="phone" aria-pressed="false">Blogger story</button>
-        <button type="button" data-spot="tv" aria-pressed="false">TV</button>
-      </div>
-      <p><a class="btn" href="campaigns.html">Start a campaign</a> <a id="spotLink" href="market.html#c/Billboard">See these placements</a></p>
-      <p class="small-print">Test version. No real payments are taken.</p>
-    </div>
-
-    <div class="street" id="street" data-active="billboard" role="img" aria-label="A night street showing your headline on a billboard, a bus, a phone and a television">
-      <div class="moon"></div>
-      <div class="skyline"></div>
-      <div class="spot billboard"><span class="ad"></span></div>
-      <div class="spot tv"><span class="ad"></span></div>
-      <div class="spot phone"><i></i><span class="ad"></span></div>
-      <div class="road"></div>
-      <div class="spot bus"><div class="windows"></div><span class="ad"></span><b></b><b></b></div>
-    </div>
-  </section>
-
-  <main id="main">
-    <section id="film" class="film" hidden><video muted loop playsinline controls preload="metadata" aria-label="NightSky film"></video></section>
-    <section id="types" class="block">
-      <h2>Choose where people will see you</h2>
-      <div class="explorer">
-        <div class="tabs" role="tablist" aria-label="Ad types" id="tabs"></div>
-        <div class="panel" role="tabpanel" id="panel"></div>
-      </div>
-    </section>
-
-    <section id="how" class="block light">
+  <main id="main" tabindex="-1">
+    <section class="hero">
       <div>
-        <h2>From idea to proof</h2>
-        <div class="switch" role="group" aria-label="Who are you" id="who">
-          <button type="button" data-who="advertiser" aria-pressed="true">I want to advertise</button>
-          <button type="button" data-who="owner" aria-pressed="false">I own media</button>
-        </div>
-        <ol class="journey" id="journey"></ol>
-        <p class="step-detail" id="stepDetail" aria-live="polite"></p>
+        <h1>Plan and track your advertising in one place</h1>
+        <p class="lede">Find billboards, buses, airtime and creators in Uzbekistan, and practise running online campaigns beside them.</p>
+        <p class="ctas"><a class="btn primary" href="campaigns.html">Open workspace</a> <a class="btn" href="market.html">Explore marketplace</a></p>
+        <p class="demo">Demo project. Placements and platform results are sample data, payments are simulated and no ad is published.</p>
       </div>
+      <figure class="preview" aria-label="Example of the analytics screen">
+        <figcaption>Product preview with sample data</figcaption>
+        <dl><div><dt>Spend</dt><dd>$412</dd></div><div><dt>Clicks</dt><dd>2,940</dd></div><div><dt>Conversions</dt><dd>96</dd></div></dl>
+        <div class="bars" aria-hidden="true"><i style="height:38%"></i><i style="height:52%"></i><i style="height:47%"></i><i style="height:66%"></i><i style="height:58%"></i><i style="height:74%"></i><i style="height:70%"></i><i style="height:88%"></i><i style="height:81%"></i><i style="height:96%"></i></div>
+      </figure>
+    </section>
+    <section id="film" class="block" hidden><video muted loop playsinline controls preload="metadata" aria-label="NightSky film"></video></section>
+
+    <section class="block" id="types">
+      <h2>Supported channels</h2>
+      <ul class="cards"><li><h3><a href="market.html#c/Billboard">Billboards and screens</a></h3><p>Outdoor places by city, on a list and a map.</p></li><li><h3><a href="market.html#c/Bus">Buses</a></h3><p>Full wraps, side and inside posters.</p></li><li><h3><a href="market.html#c/TV">TV and radio</a></h3><p>Spots and minutes with air times.</p></li><li><h3><a href="market.html#c/Telegram">Telegram and bloggers</a></h3><p>Posts, stories and video mentions.</p></li><li><h3><a href="campaigns.html">Online ad platforms</a></h3><p>Google, Meta, TikTok, Yandex and Telegram Ads, simulated for practice.</p></li></ul>
     </section>
 
-    <section id="price" class="block">
+    <section class="block" id="how">
+      <h2>What you can do</h2>
+      <ul class="cards">
+        <li><h3><a href="dashboard.html">Compare results</a></h3><p>Spend, clicks, conversions and cost per result by channel and campaign.</p></li>
+        <li><h3><a href="studio.html">Preview the ad</a></h3><p>See your design on a billboard, bus, screen or post before you book.</p></li>
+        <li><h3><a href="ai.html">Use your own AI</a></h3><p>Connect a provider or a local model. It suggests; you decide.</p></li>
+      </ul>
+    </section>
+
+    <section class="block" id="price">
       <h2>See the fees before you book</h2>
       <p>Enter the price a media owner quoted. NightSky adds 5% for the advertiser and takes 5% from the owner.</p>
       <div class="calc">
@@ -97,8 +72,7 @@
         </dl>
       </div>
     </section>
-
-    <section id="faq" class="block narrow">
+    <section id="faq" class="block">
       <h2>Questions</h2>
       <details><summary>Do I pay real money now?</summary><p>No. This is a test version and the pay button only simulates a payment.</p></details>
       <details><summary>Can I advertise with a small budget?</summary><p>Yes. Post a request with your budget and who you want to reach. Approved media owners can reply with an offer.</p></details>
@@ -107,21 +81,16 @@
       <details><summary>What language must the ad be in?</summary><p>An Uzbek text is required. You can add a Russian translation.</p></details>
     </section>
 
-    <section class="block closing">
-      <h2>Your audience is already outside</h2>
-      <p><a class="btn" href="live.html">Create a free account</a></p>
-    </section>
   </main>
 
   <footer>
     <span>NightSky, Tashkent</span>
-    <a href="live.html#login">Log in</a>
-   <a href="info.html#about">About us</a> <a href="info.html#privacy">Privacy policy</a> <a href="info.html#terms">Terms and conditions</a></footer>
-  <script src="js/i18n.js?v=19"></script>
-  <script src="js/settings.js?v=19"></script>
-  <script src="js/myai.js?v=19"></script>
-  <script src="js/core.js?v=19"></script>
-  <script src="js/media.js?v=19"></script>
-  <script src="js/site.js?v=19"></script>
+    <a href="info.html#about">About us</a> <a href="info.html#privacy">Privacy policy</a> <a href="info.html#terms">Terms and conditions</a>
+  </footer>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/settings.js?v=20"></script>
+  <script src="js/core.js?v=20"></script>
+  <script src="js/media.js?v=20"></script>
+  <script src="js/site.js?v=20"></script>
 </body>
 </html>

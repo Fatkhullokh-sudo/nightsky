@@ -5,19 +5,20 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NightSky: all your campaigns</title>
   <meta name="description" content="Practice running ad campaigns on several platforms from one screen.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
-  <link rel="stylesheet" href="css/shop.css?v=19">
-  <link rel="stylesheet" href="css/nav.css?v=19">
-  <link rel="stylesheet" href="css/campaigns.css?v=19">
+  <link rel="stylesheet" href="css/tokens.css?v=20">
+  <link rel="stylesheet" href="css/shop.css?v=20">
+  <link rel="stylesheet" href="css/nav.css?v=20">
+  <link rel="stylesheet" href="css/app.css?v=20">
+  <link rel="stylesheet" href="css/campaigns.css?v=20">
 </head>
 <body>
   <p class="announce">Practice mode: platforms and numbers are simulated. Nothing is sent to any ad company and no money is spent.</p>
   <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <h1>All your campaigns in one place</h1>
     <p class="lede">Connect platforms, launch one campaign across them, compare the results and move budget where it works better.</p>
 
+    <p><a class="btn" href="accounts.html">Manage ad accounts</a></p>
     <ul id="connections" class="connections" aria-label="Platforms"></ul>
 
     <section class="panel">
@@ -53,11 +54,11 @@
 
     <section class="panel" id="askAi">
       <h2>Ask your AI about these campaigns</h2>
-      <p class="soft">Connect your own AI, then ask. It receives your practice campaign names and their simulated numbers.</p>
+      <p class="soft">Ask about your practice campaigns. With your own AI connected it receives their names and simulated numbers; without one you get a demo answer.</p>
       <form id="aiForm" class="form">
         <label>Your question <input id="aiQ" maxlength="800" placeholder="Where should I move my budget?"></label>
         <button class="primary" id="aiSend">Ask</button>
-        <button type="button" id="aiSetup">Connect AI</button>
+        <a class="btn" href="ai.html">AI connections</a>
       </form>
       <p id="aiOut" class="answer" aria-live="polite" hidden></p>
     </section>
@@ -69,12 +70,16 @@
     <nav aria-label="Footer"><a href="index.html">Home</a><a href="market.html">Placements</a></nav>
     <nav aria-label="Help"><a href="info.html#about">About us</a><a href="https://github.com/Fatkhullokh-sudo/nightsky">Code on GitHub</a></nav>
   </footer>
-  <script src="js/nav.js?v=19"></script>
-  <script src="js/i18n.js?v=19"></script>
-  <script src="js/settings.js?v=19"></script>
-  <script src="js/myai.js?v=19"></script>
-  <script src="js/core.js?v=19"></script>
-  <script src="js/ads.js?v=19"></script>
-  <script src="js/campaigns.js?v=19"></script>
+  <script src="js/vendor/supabase.js?v=20"></script>
+  <script src="js/config.js?v=20"></script>
+  <script src="js/ui.js?v=20"></script>
+  <script src="js/workspace.js?v=20"></script>
+  <script src="js/nav.js?v=20"></script>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/settings.js?v=20"></script>
+  <script src="js/myai.js?v=20"></script>
+  <script src="js/core.js?v=20"></script>
+  <script src="js/ads.js?v=20"></script>
+  <script src="js/campaigns.js?v=20"></script>
 </body>
 </html>

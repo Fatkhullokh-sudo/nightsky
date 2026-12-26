@@ -10,6 +10,7 @@
     meta: { name: "Meta Ads", cpm: 1.6, ctr: 0.012, cvr: 0.030 },
     telegram: { name: "Telegram Ads", cpm: 1.2, ctr: 0.008, cvr: 0.025 },
     yandex: { name: "Yandex Direct", cpm: 1.9, ctr: 0.021, cvr: 0.033 },
+    tiktok: { name: "TikTok Ads", cpm: 1.4, ctr: 0.010, cvr: 0.018 },
     nightsky: { name: "NightSky placements", cpm: 1.0, ctr: 0.004, cvr: 0.020 },
   };
 
@@ -80,7 +81,38 @@
       : { ...c, ads: c.ads.map((a) => ({ ...a, budget: a.budget + (change[a.platform] || 0) })) }));
   }
 
-  const api = { PLATFORMS, create, runDay, totals, suggest, apply };
+  /* Several accounts per platform. A platform can run ads while it has an active account. */
+  function normalize(state) {
+    const accounts = (Array.isArray(state.accounts) ? state.accounts
+      : state.connected.map((p, i) => ({ id: `a${i + 1}`, platform: p, name: `${PLATFORMS[p].name} practice account`, active: true })))
+      .filter((a) => a && Object.hasOwn(PLATFORMS, a.platform));
+    const campaigns = state.campaigns.map((c) => ({ ...c, ads: c.ads.map((ad) => {
+      const own = accounts.find((a) => a.id === ad.account && a.platform === ad.platform && a.active) || accounts.find((a) => a.platform === ad.platform && a.active);
+      return { ...ad, account: own ? own.id : "", on: ad.on && !!own };
+    }) }));
+    return { ...state, accounts, campaigns, connected: [...new Set(accounts.filter((a) => a.active).map((a) => a.platform))] };
+  }
+
+  function sample() {
+    let campaigns = [create(1, "Coffee shop opening", 60, ["google", "meta", "telegram", "yandex"])];
+    for (let d = 1; d <= 7; d++) campaigns = runDay(campaigns, d);
+    return normalize({ connected: ["google", "meta", "telegram", "yandex"], campaigns, day: 7, next: 2 });
+  }
+
+  const storageKey = () => (root.Workspace ? root.Workspace.key("ns-ads") : "ns-ads");
+  function load() {
+    try {
+      const s = JSON.parse(root.localStorage.getItem(storageKey()));
+      if (s && Array.isArray(s.campaigns) && Array.isArray(s.connected) &&
+        s.campaigns.every((c) => c.ads.every((a) => Object.hasOwn(PLATFORMS, a.platform)))) return normalize(s);
+    } catch (e) { /* nothing saved, or storage blocked */ }
+    return sample();
+  }
+  function store(state) {
+    try { root.localStorage.setItem(storageKey(), JSON.stringify(state)); } catch (e) { /* storage blocked */ }
+  }
+
+  const api = { PLATFORMS, create, runDay, totals, suggest, apply, normalize, sample, load, store };
   if (typeof module !== "undefined") module.exports = api;
   else root.Ads = api;
 })(this);

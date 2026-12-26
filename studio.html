@@ -6,15 +6,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NightSky creative studio</title>
   <meta name="description" content="Design an ad and preview it on a billboard, bus, screen or Telegram.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
-  <link rel="stylesheet" href="css/shop.css?v=19">
-  <link rel="stylesheet" href="css/nav.css?v=19">
-  <link rel="stylesheet" href="css/studio.css?v=19">
+  <link rel="stylesheet" href="css/tokens.css?v=20">
+  <link rel="stylesheet" href="css/shop.css?v=20">
+  <link rel="stylesheet" href="css/nav.css?v=20">
+  <link rel="stylesheet" href="css/app.css?v=20">
+  <link rel="stylesheet" href="css/studio.css?v=20">
 </head>
 <body>
   <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
-  <main id="main">
+  <main id="main" tabindex="-1">
     <h1>Creative studio</h1>
     <p class="soft">Design an ad, see it on the placement, save it and download the picture. Everything stays in this browser.</p>
     <div class="studio">
@@ -47,11 +47,15 @@
       </div>
     </div>
   </main>
-  <script src="js/nav.js?v=19"></script>
-  <script src="js/i18n.js?v=19"></script>
-  <script src="js/settings.js?v=19"></script>
-  <script src="js/myai.js?v=19"></script>
-  <script src="js/core.js?v=19"></script>
-  <script src="js/studio.js?v=19"></script>
+  <script src="js/vendor/supabase.js?v=20"></script>
+  <script src="js/config.js?v=20"></script>
+  <script src="js/ui.js?v=20"></script>
+  <script src="js/workspace.js?v=20"></script>
+  <script src="js/nav.js?v=20"></script>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/settings.js?v=20"></script>
+  <script src="js/myai.js?v=20"></script>
+  <script src="js/core.js?v=20"></script>
+  <script src="js/studio.js?v=20"></script>
 </body>
 </html>

@@ -1,10 +1,10 @@
 .filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin: .75rem 0; }
 .filters p { margin: 0 0 .5rem; }
 .mapwrap { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; }
-#map { height: 70vh; min-height: 360px; border-radius: 14px; border: 1px solid var(--line); background: #dfe3ee; z-index: 0; }
+#map { height: 70vh; min-height: 360px; border-radius: 14px; border: 1px solid var(--line); background: var(--tint); z-index: 0; }
 .maplist { list-style: none; margin: 0; padding: 0; height: 70vh; min-height: 360px; overflow-y: auto; }
 .maplist button { display: block; width: 100%; text-align: left; margin-bottom: .5rem; }
-.maplist button[aria-current=true] { border-color: #e600a8; box-shadow: 0 0 0 2px #e600a8; }
+.maplist button[aria-current=true] { border-color: var(--action); box-shadow: 0 0 0 2px var(--action); }
 .maplist small { display: block; color: var(--soft); }
 .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 1.25rem; margin-top: 1rem; }
 .detail-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 280px); gap: 1.25rem; }
@@ -16,3 +16,6 @@
 .cal .head { border: 0; color: var(--soft); }
 .calnav { display: flex; justify-content: space-between; align-items: center; }
 @media (max-width: 1000px) { .mapwrap { grid-template-columns: 1fr; } .maplist { order: 2; height: auto; max-height: 340px; min-height: 0; } #map { height: 55vh; } .detail-grid { grid-template-columns: 1fr; } }
+.leaflet-control-attribution a, .leaflet-container .leaflet-control-attribution a { text-decoration: underline; color: #1a43bd; }
+.marker-cluster div { background: #2456e6 !important; color: #fff; font-weight: 700; }
+.marker-cluster { background: rgba(36,86,230,.3) !important; }

@@ -6,19 +6,19 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NightSky help and policies</title>
   <meta name="description" content="About NightSky, contact, questions and policies.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
-  <link rel="stylesheet" href="css/shop.css?v=19">
-  <link rel="stylesheet" href="css/nav.css?v=19">
+  <link rel="stylesheet" href="css/tokens.css?v=20">
+  <link rel="stylesheet" href="css/shop.css?v=20">
+  <link rel="stylesheet" href="css/nav.css?v=20">
+  <link rel="stylesheet" href="css/app.css?v=20">
 </head>
 <body>
-  <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Main"><a href="market.html">Placements</a><a href="live.html">Account</a><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
-  <main id="main">
+  <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
+  <main id="main" tabindex="-1">
     <article id="about" class="page" hidden><h1>About us</h1><p>NightSky is a test-stage website from Tashkent for booking advertising: billboards, buses, TV, radio, Telegram channels and bloggers. Advertisers compare placements and send an ad. Media owners review it, run it and send proof.</p><p>It is a prototype. No real payments are taken.</p></article>
     <article id="contact" class="page" hidden><h1>Contact us</h1><p>To ask about a placement, log in and use the chat with its owner.</p><p><a class='btn primary' href='live.html#chat'>Open chat</a></p><p>To report a problem with the website, <a href='https://github.com/Fatkhullokh-sudo/nightsky/issues'>open an issue on GitHub</a>. Issues are public, so leave out personal details.</p></article>
     <article id="faq" class="page" hidden><h1>Questions</h1><details><summary>Do I pay real money now?</summary><p>No. The pay button only simulates a payment.</p></details><details><summary>What does NightSky charge?</summary><p>5% from the advertiser and 5% from the media owner.</p></details><details><summary>Who checks the ad?</summary><p>The site flags certain words and the media owner reviews the text. Neither is legal advice.</p></details><details><summary>What are referral links?</summary><p>A media owner can create a link for a post or video and see how many times it was opened.</p></details></article>
     <article id="delivery" class="page" hidden><h1>Delivery and refunds</h1><p>An ad placement is a service, so nothing is shipped. The media owner publishes your ad after approval and payment, then sends proof.</p><p>You can cancel before paying. Because payment is simulated, there is nothing to refund. Real refund rules must be written before real payments are accepted.</p></article>
-    <article id="privacy" class="page" hidden><h1>Privacy policy</h1><p class='tag'>Draft. Ask a lawyer to check it before real use.</p><p>We store your email, name, role and what you add: profile, contacts, listings, orders, messages and requests. The data is kept with Supabase.</p><p>You choose in Settings whether others see your phone and Telegram.</p><p>Referral links count visits with a random number kept in the visitor's browser. No name or IP address is stored in those counts.</p><p>Questions to the AI advisor are sent, with the listing details, to the AI company chosen for the advisor (such as Anthropic or Google) when it is switched on.</p><p>If you press Connect AI and use your own AI, your questions and the data needed to answer them go from your browser straight to that AI, under its own privacy terms. Your key stays in your browser and is not sent to NightSky.</p><p>Saved placements and your basket stay in your browser.</p></article>
+    <article id="privacy" class="page" hidden><h1>Privacy policy</h1><p class='tag'>Draft. Ask a lawyer to check it before real use.</p><p>We store your email, name, role and what you add: profile, contacts, listings, orders, messages and requests. The data is kept with Supabase.</p><p>You choose in Settings whether others see your phone and Telegram.</p><p>Referral links count visits with a random number kept in the visitor's browser. No name or IP address is stored in those counts.</p><p>Questions to the AI advisor are sent, with listing details, to the AI company set up for the advisor when it is switched on.</p><p>If you save your own AI connection, your API key is stored encrypted on the server and used only to send your requests to that provider. Your question and the data shown with it go to the provider under its terms. Local models run between your browser and your computer.</p><p>Saved placements and your basket stay in your browser.</p></article>
     <article id="terms" class="page" hidden><h1>Terms and conditions</h1><p class='tag'>Draft. Ask a lawyer to check it before real use.</p><p>NightSky is a test version offered without guarantees. Advertisers are responsible for their ad and for following the law on advertising. Media owners are responsible for the accuracy of their listings and proof. Audience numbers are the owners' own figures.</p><p>Accounts that post illegal or misleading content may be removed.</p></article>
   </main>
   <footer>
@@ -26,10 +26,11 @@
     <nav aria-label="Footer"><a href="market.html">Placements</a><a href="live.html#signup">Sell your space</a></nav>
     <nav aria-label="Help"><a href="info.html#about">About us</a><a href="info.html#contact">Contact us</a><a href="info.html#faq">Questions</a><a href="info.html#delivery">Delivery and refunds</a><a href="info.html#privacy">Privacy policy</a><a href="info.html#terms">Terms and conditions</a></nav>
   </footer>
-  <script src="js/nav.js?v=19"></script>
-  <script src="js/i18n.js?v=19"></script>
-  <script src="js/settings.js?v=19"></script>
-  <script src="js/myai.js?v=19"></script>
+  <script src="js/workspace.js?v=20"></script>
+  <script src="js/nav.js?v=20"></script>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/settings.js?v=20"></script>
+  <script src="js/myai.js?v=20"></script>
   <script>
     function pick() {
       var pages = document.querySelectorAll(".page"), id = location.hash.slice(1), found = document.getElementById(id);

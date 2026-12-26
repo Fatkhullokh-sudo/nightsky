@@ -11,9 +11,9 @@
   };
   const GROUPS = [
     ["Explore", [["index.html", "Home", "home"], ["market.html", "Placements", "grid"], ["map.html", "Map", "map"], ["market.html#saved", "Saved", "heart"]]],
-    ["Plan", [["campaigns.html", "Campaigns", "chart"], ["studio.html", "Creative studio", "pen"], ["live.html#advisor", "AI advisor", "spark"]]],
+    ["Plan", [["campaigns.html", "Campaigns", "chart"], ["dashboard.html", "Analytics", "chart"], ["accounts.html", "Ad accounts", "link"], ["ai.html", "AI connections", "spark"], ["studio.html", "Creative studio", "pen"], ["live.html#advisor", "AI advisor", "spark"]]],
     ["My account", [["live.html#home", "Overview", "home"], ["live.html#orders", "Orders", "box"], ["live.html#requests", "Requests", "inbox"], ["live.html#chat", "Chat", "chat"],
-      ["live.html#referrals", "Referrals", "link"], ["live.html#statistics", "Analytics", "chart"], ["live.html#profile", "Profile", "user"]]],
+      ["live.html#referrals", "Referrals", "link"], ["live.html#statistics", "Order results", "chart"], ["live.html#profile", "Profile", "user"]]],
     ["Help", [["info.html#faq", "Questions", "help"]]],
   ];
   const header = document.querySelector("header");
@@ -52,13 +52,39 @@
   const fold = el("button", "side-fold", "Collapse menu");
   fold.type = "button";
   foot.append(fold);
-  side.append(brand, nav, foot);
+  /* Which set of practice data is shown */
+  const spaces = el("div", "side-space");
+  if (window.Workspace) {
+    const label = el("label");
+    const pick = el("select");
+    pick.setAttribute("data-no-i18n", "");
+    pick.append(...Workspace.list().map((w) => Object.assign(el("option", "", w.name), { value: w.id })));
+    pick.value = Workspace.current().id;
+    pick.onchange = () => { Workspace.choose(pick.value); location.reload(); };
+    label.append(el("span", "", "Workspace"), pick);
+    const more = el("details");
+    const form = el("form");
+    const name = el("input");
+    name.maxLength = 40;
+    name.setAttribute("aria-label", "New workspace name");
+    const add = el("button", "", "Add");
+    form.append(name, add);
+    form.onsubmit = (e) => { e.preventDefault(); if (Workspace.add(name.value)) location.reload(); };
+    more.append(el("summary", "", "New workspace"), form);
+    spaces.append(label, more);
+  }
+  side.append(brand, spaces, nav, foot);
 
   const toggle = el("button", "side-toggle", "Menu");
   toggle.type = "button";
   toggle.setAttribute("aria-controls", "side");
   const shade = el("div", "side-shade");
+  const main = document.querySelector("main");
+  const skip = el("a", "skip-link", "Skip to content");
+  skip.href = "#main";
+  skip.onclick = (e) => { e.preventDefault(); main?.focus(); };
   header.prepend(toggle);
+  document.body.prepend(skip);
   document.body.append(side, shade);
   document.body.classList.add("has-side");
 

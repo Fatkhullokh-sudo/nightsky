@@ -82,9 +82,7 @@
   const privacyBox = el("div");
   const languages = select("Language", [["en", "English"], ["uz", "O'zbekcha"], ["ru", "Русский"]], lang, setLanguage);
   languages.querySelector("select").setAttribute("data-no-i18n", "");
-  const home = document.getElementById("bar");
-  const theme = select("Appearance", home ? [["dark", "Night mode"], ["light", "Light mode"]] : [["light", "Light mode"], ["dark", "Night mode"]],
-    document.documentElement.dataset.theme || (home ? "dark" : "light"), (v) => {
+  const theme = select("Appearance", [["light", "Light mode"], ["dark", "Night mode"]], document.documentElement.dataset.theme || "light", (v) => {
       document.documentElement.dataset.theme = v;
       write("ns-theme", v);
     });

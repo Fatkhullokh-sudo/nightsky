@@ -13,7 +13,7 @@
     chat: ["chatBox"],
     profile: ["profileBox"],
   };
-  const TITLES = { home: "Overview", statistics: "Analytics", advisor: "AI advisor", referrals: "Referrals", market: "Market",
+  const TITLES = { home: "Overview", statistics: "Order results", advisor: "AI advisor", referrals: "Referrals", market: "Market",
     orders: "Orders", requests: "Requests", chat: "Chat", profile: "Your profile" };
   let current = "home";
   let signedIn = false;

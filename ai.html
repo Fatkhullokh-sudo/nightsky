@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>try{var t=localStorage.getItem("ns-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky AI connections</title>
+  <meta name="description" content="Connect your own AI providers.">
+  <link rel="stylesheet" href="css/tokens.css?v=20">
+  <link rel="stylesheet" href="css/shop.css?v=20">
+  <link rel="stylesheet" href="css/nav.css?v=20">
+  <link rel="stylesheet" href="css/app.css?v=20">
+</head>
+<body>
+  <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
+  <main id="main" tabindex="-1">
+    <h1>AI connections</h1>
+    <p id="aiMode" class="tag"></p>
+    <p id="aiStatus" role="status"></p>
+    <section class="panel">
+      <h2>API connections</h2>
+      <div id="signedOut" hidden><p>Log in to save API connections. Demo mode works without an account.</p><p><a class="btn primary" href="live.html#login">Log in</a></p></div>
+      <div id="signedIn" hidden>
+        <p id="serverOff" class="error" hidden>Server connections are not switched on yet. Demo mode and local models still work.</p>
+        <ul id="connList" class="rows"></ul>
+        <h3>Add a connection</h3>
+        <form id="addConn" class="filters">
+          <label>Provider <select id="cProvider"></select></label>
+          <label>Name <input id="cLabel" maxlength="60" autocomplete="off"></label>
+          <label>Model <input id="cModel" maxlength="120" autocomplete="off"></label>
+          <label>API key <input id="cKey" type="password" autocomplete="off"></label>
+          <button class="primary">Connect</button>
+        </form>
+        <p class="soft">The key is sent once over HTTPS, stored encrypted and never shown again. Set a spending limit at the provider.</p>
+        <p><button type="button" id="orSignIn">Sign in with OpenRouter</button></p>
+      </div>
+    </section>
+    <section class="panel">
+      <h2>On this computer</h2>
+      <p class="soft">Ollama and LM Studio need no key. Your browser talks to them directly. Safari and iPhones block this.</p>
+      <form id="addLocal" class="filters">
+        <label>Program <select id="lProvider"><option value="ollama">Ollama</option><option value="lmstudio">LM Studio</option></select></label>
+        <label>Model <input id="lModel" maxlength="120" autocomplete="off"></label>
+        <button class="primary">Test and use</button>
+        <button type="button" id="lOff">Disconnect</button>
+      </form>
+      <code id="lHelp" data-no-i18n></code>
+    </section>
+    <section class="panel">
+      <h2>API key or subscription?</h2>
+      <p>A ChatGPT Plus, Claude Pro or Gemini app subscription does not include API access. APIs are set up and billed separately by each provider.</p>
+      <p>OpenRouter offers an official sign-in that creates a key for this site. The other providers here are connected with an API key.</p>
+      <p>An AI here can only answer. It cannot launch campaigns or change budgets.</p>
+    </section>
+  </main>
+  <script src="js/vendor/supabase.js?v=20"></script>
+  <script src="js/config.js?v=20"></script>
+  <script src="js/workspace.js?v=20"></script>
+  <script src="js/nav.js?v=20"></script>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/settings.js?v=20"></script>
+  <script src="js/ui.js?v=20"></script>
+  <script src="js/myai.js?v=20"></script>
+  <script src="js/aihub.js?v=20"></script>
+</body>
+</html>

@@ -31,6 +31,7 @@
     impressions: [/^impr(\.|essions)?$/, /^показы$/, /^views$/, /^pageviews$/, /^просмотры$/],
     clicks: [/^clicks( \(all\))?$/, /^link clicks$/, /^клики$/, /^sessions$/, /^визиты$/],
     spend: [/^cost$/, /^spend$/, /^amount spent( \(.+\))?$/, /^расход/],
+    revenue: [/^(total )?conv(\.|ersions?)? value$/, /^purchases conversion value$/, /^(total )?revenue$/, /^доход/, /^ценность конверси/],
     conversions: [/^conv(\.|ersions)$/, /^results$/, /^key events$/, /^конверсии$/, /^достижения цел/],
   };
 
@@ -74,6 +75,7 @@
       const campaign = at.campaign >= 0 ? String(r[at.campaign] || "").trim().slice(0, 200) : "";
       const key = `${day}|${campaign}`;
       const sum = by.get(key) || { day, campaign, impressions: 0, clicks: 0, spend: 0, conversions: 0 };
+      if (at.revenue >= 0) sum.revenue = (sum.revenue || 0) + number(r[at.revenue]);
       ["impressions", "clicks", "spend", "conversions"].forEach((k) => { if (at[k] >= 0) sum[k] += number(r[at[k]]); });
       by.set(key, sum);
     });
@@ -105,6 +107,9 @@
 
   const api = { parseCSV, mapRows, summarize, utmLink };
   if (typeof module !== "undefined") { module.exports = api; return; }
+
+  /* Other screens use only the file reader and the sums. */
+  if (!document.getElementById("csvImport")) { root.Analytics = api; return; }
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text || "" }, props);
@@ -189,7 +194,7 @@
     if (error) return tell(error);
     const source = $("csvSource").value;
     const result = await db.from("ad_stats").upsert(
-      rows.slice(0, 5000).map((r) => Object.assign({ source }, r)), { onConflict: "user_id,source,day,campaign" });
+      rows.slice(0, 5000).map(({ revenue, ...r }) => Object.assign({ source }, r)), { onConflict: "user_id,source,day,campaign" });
     if (result.error) return tell(result.error.message);
     tell(`Imported ${Math.min(rows.length, 5000)} rows.`);
     $("csvFile").value = "";
