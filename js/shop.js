@@ -7,19 +7,7 @@
   const read = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked */ } };
 
-  const example = (id, name, channel, format, unit, price, audience, more) =>
-    Object.assign({ id, name, channel, format, unit, price, audience, platform: "", time_slot: "", example: true }, more);
-  const EXAMPLES = [
-    example("x1", "Amir Temur square screen", "Billboard", "Video on screen", "day", 90, 40000),
-    example("x2", "Chilanzar roadside banner", "Billboard", "Static banner", "day", 45, 22000),
-    example("x3", "City bus, full wrap", "Bus", "Full wrap", "month", 600, 150000),
-    example("x4", "Bus inside posters", "Bus", "Inside poster", "month", 120, 30000),
-    example("x5", "Evening TV spot", "TV", "30-second spot", "airing", 200, 90000, { time_slot: "19:00 to 22:00" }),
-    example("x6", "Morning radio minute", "Radio", "Per minute", "minute", 40, 25000, { time_slot: "08:00 to 10:00" }),
-    example("x7", "Food channel post", "Telegram", "Post", "post", 70, 18000),
-    example("x8", "Lifestyle story", "Blogger", "Story", "story", 60, 12000, { platform: "Instagram" }),
-    example("x9", "Tech video mention", "Blogger", "Integrated mention", "video", 250, 35000, { platform: "YouTube" }),
-  ];
+  const EXAMPLES = Inventory.items;
 
   let db = null, user = null, listings = EXAMPLES, limit = 6;
   let wish = read("ns-wish", []), basket = read("ns-basket", {}), recent = read("ns-recent", []);

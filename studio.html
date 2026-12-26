@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>try{var t=localStorage.getItem("ns-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NightSky creative studio</title>
+  <meta name="description" content="Design an ad and preview it on a billboard, bus, screen or Telegram.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+  <link rel="stylesheet" href="css/shop.css?v=19">
+  <link rel="stylesheet" href="css/nav.css?v=19">
+  <link rel="stylesheet" href="css/studio.css?v=19">
+</head>
+<body>
+  <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
+  <main id="main">
+    <h1>Creative studio</h1>
+    <p class="soft">Design an ad, see it on the placement, save it and download the picture. Everything stays in this browser.</p>
+    <div class="studio">
+      <section class="panel controls-col">
+        <label>Format <select id="sFormat"><option value="billboard">Billboard</option><option value="bus">Bus side</option><option value="screen">Digital screen</option><option value="telegram">Telegram post</option></select></label>
+        <label>Picture or video <input id="sFile" type="file" accept="image/*,video/*"></label>
+        <label>Picture size <input id="sScale" type="range" min="20" max="300" value="100"></label>
+        <label>Headline <input id="sHead" maxlength="60" value="Fresh coffee on Navoi street"></label>
+        <label>Second line <input id="sSub" maxlength="80" value="Open every day from 8"></label>
+        <label>Button text <input id="sCta" maxlength="30" value="Visit today"></label>
+        <label>Font <select id="sFont"><option value="Unbounded">Unbounded</option><option value="Onest">Onest</option><option value="Georgia">Georgia</option><option value="monospace">Monospace</option></select></label>
+        <label>Text size <input id="sSize" type="range" min="50" max="180" value="100"></label>
+        <div class="row"><label>Background <input id="sBg" type="color" value="#17152f"></label><label>Text <input id="sInk" type="color" value="#ffffff"></label><label>Button <input id="sAccent" type="color" value="#ffb547"></label></div>
+        <fieldset><legend>Dragging moves</legend><label class="check"><input type="radio" name="drag" value="text" checked><span>Text</span></label><label class="check"><input type="radio" name="drag" value="image"><span>Picture</span></label></fieldset>
+        <button type="button" id="sIdeas">Suggest headlines with AI</button>
+        <ul id="sIdeaList"></ul>
+      </section>
+      <div>
+        <section class="panel">
+          <canvas id="sCanvas" aria-label="Preview of your ad"></canvas>
+          <p id="sCheck" class="soft"></p>
+          <p><button type="button" id="sExport" class="primary">Download preview</button> <button type="button" id="sSave">Save draft</button></p>
+          <p id="sMsg" role="status"></p>
+        </section>
+        <section class="panel">
+          <h2>Drafts</h2>
+          <p class="soft">Approval here is a practice run: you play the reviewer yourself. Real orders are approved by the media owner.</p>
+          <ul id="sDrafts" class="drafts"></ul>
+        </section>
+      </div>
+    </div>
+  </main>
+  <script src="js/nav.js?v=19"></script>
+  <script src="js/i18n.js?v=19"></script>
+  <script src="js/settings.js?v=19"></script>
+  <script src="js/myai.js?v=19"></script>
+  <script src="js/core.js?v=19"></script>
+  <script src="js/studio.js?v=19"></script>
+</body>
+</html>

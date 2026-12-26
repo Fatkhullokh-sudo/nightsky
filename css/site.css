@@ -119,3 +119,10 @@ footer { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; p
 [data-theme=light] .calc dl div, [data-theme=light] details { border-color: #d5d0f3; }
 @media (max-width: 860px) { [data-theme=light] #menu { background: var(--paper); box-shadow: 0 12px 30px rgba(14,10,58,.2); } }
 .bar { gap: .75rem; } .bar .brand { margin-right: auto; }
+
+@media (max-width: 1180px) {
+  .menu-btn { display: block; }
+  #menu { display: none; position: absolute; top: 100%; left: 0; right: 0; flex-direction: column; align-items: flex-start; gap: 1rem; padding: 1.25rem; background: var(--night); }
+  #menu.open { display: flex; }
+  [data-theme=light] #menu { background: var(--paper); box-shadow: 0 12px 30px rgba(14,10,58,.2); }
+}

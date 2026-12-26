@@ -226,7 +226,7 @@
   openButton.onclick = open;
 
   document.body.append(dialog);
-  document.querySelector(".sitenav")?.prepend(openButton);
+  (document.querySelector(".side-foot") || document.getElementById("menu"))?.prepend(openButton);
   paint();
 
   root.MyAI = {

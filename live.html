@@ -14,36 +14,14 @@
 <body>
   <header class="top">
     <a class="brand" href="index.html">NightSky</a>
-    <button type="button" id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
     <button type="button" id="bell" class="head-btn" aria-expanded="false" aria-controls="noteBox" hidden>Notifications</button>
     <button type="button" id="settingsBtn" class="head-btn" aria-expanded="false">Settings</button>
-    <div id="menu">
-      <nav id="public" aria-label="Main">
-        <a href="index.html">Home</a>
-        <a href="market.html">Placements</a>
-        <a href="index.html#types">Ad types</a>
-        <a href="index.html#how">How it works</a>
-        <a href="index.html#faq">Questions</a>
-        <a href="live.html#login">Log in</a>
-        <a href="live.html#signup" class="strong">Sign up</a>
-      </nav>
-      <nav id="nav" aria-label="Your account" hidden>
-        <button type="button" data-tab="home">Overview</button>
-        <button type="button" data-tab="market">Market</button>
-        <button type="button" data-tab="orders">Orders</button>
-        <button type="button" data-tab="requests">Requests</button>
-        <button type="button" data-tab="chat">Chat</button>
-        <button type="button" data-tab="referrals">Referrals</button>
-        <button type="button" data-tab="statistics">Analytics</button>
-        <button type="button" data-tab="advisor">AI advisor</button>
-        <button type="button" data-tab="profile">Profile</button>
-      </nav>
-      <button type="button" id="logout" hidden>Log out</button>
-    </div>
+    <button type="button" id="logout" class="head-btn" hidden>Log out</button>
   </header>
   <div id="noteBox" class="panel-drop" hidden><ul id="notes"></ul></div>
   <p class="notice">Test version. Payment is simulated and no money moves. <span id="who"></span></p>
   <main class="wide">
+    <h1 id="pageTitle" hidden></h1>
     <p id="message" role="status"></p>
     <p id="boot" role="alert">Loading...</p>
     <div id="loading" class="spinner" hidden></div>
@@ -54,21 +32,16 @@
       <div class="spinner"></div>
     </section>
     <section id="home" hidden>
-      <h2>What do you want to do?</h2>
+      <h2>Start here</h2>
       <div class="tiles">
         <button type="button" class="tile" data-tab="market"><b>Market</b><span id="homeMarket">Place an ad</span></button>
-        <button type="button" class="tile" data-tab="orders"><b>Orders</b><span>Follow progress</span></button>
-        <button type="button" class="tile" data-tab="requests"><b>Requests</b><span>Small budget offers</span></button>
-        <button type="button" class="tile" data-tab="chat"><b>Chat</b><span>Talk before you book</span></button>
-        <button type="button" class="tile" data-tab="referrals"><b>Referrals</b><span>Count link clicks</span></button>
-        <button type="button" class="tile" data-tab="statistics"><b>Analytics</b><span>See your results</span></button>
-        <button type="button" class="tile" data-tab="advisor"><b>AI advisor</b><span>Ask where to advertise</span></button>
+        <a class="tile" href="map.html"><b>Map</b><span>Find a place by city</span></a>
+        <a class="tile" href="studio.html"><b>Creative studio</b><span>Design your ad</span></a>
       </div>
     </section>
     <section id="channelBox" hidden><h2>Results by channel</h2><p class="hint">Paid orders only. Views and leads are entered by media owners.</p><div id="channels"></div></section>
     <section id="chartBox" hidden><h2>Money by order stage</h2><div id="chart"></div></section>
     <section id="analyticsBox" hidden>
-      <h2>Analytics</h2>
       <p class="hint">Your paid NightSky orders, plus files you export from Google Ads, Meta Ads, Yandex Direct, Google Analytics or Yandex Metrica.</p>
       <div class="row">
         <label>Period <select id="aPeriod"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option></select></label>
@@ -100,7 +73,6 @@
       <button type="button" id="utmCopy">Copy link</button>
     </section>
     <section id="referralBox" hidden>
-      <h2>Referrals</h2>
       <p class="hint">Put a referral link in your post or video. Every visit through it is counted. One person is counted once a day per device, and counts can include your own tests.</p>
       <div id="refForm">
         <label>Link name <input id="refLabel" maxlength="80" placeholder="Instagram story, December"></label>
@@ -112,7 +84,6 @@
       <button type="button" id="refRefresh">Refresh</button>
     </section>
     <section id="advisorBox" hidden>
-      <h2>AI advisor</h2>
       <p class="hint">Suggestions only, not a promise of results. Do not type personal data.</p>
       <div id="aiLog" class="log" aria-live="polite"></div>
       <label>Budget in USD (optional) <input id="aiBudget" type="number" min="1"></label>
@@ -179,14 +150,13 @@
       <label>Details <textarea id="rdetails" rows="2" maxlength="1000"></textarea></label>
       <button id="addRequest">Post request</button>
     </section>
-    <section id="requestsBox" hidden><h2 id="requestsTitle">Requests</h2>
+    <section id="requestsBox" hidden><h2 id="requestsTitle">All requests</h2>
       <div class="row filters">
         <label>Search <input id="rfSearch" type="search"></label>
         <label>Status <select id="rfStatus"><option value="">All</option><option value="open">Open</option><option value="closed">Closed</option></select></label>
         <label>Budget from, USD <input id="rfMin" type="number" min="0"></label>
       </div><ul id="requests" class="cards"></ul></section>
     <section id="chatBox" hidden>
-      <h2>Chat</h2>
       <div id="threads" class="tiles"></div>
       <div id="chat" hidden>
         <div id="chatLog" aria-live="polite"></div>
@@ -195,7 +165,6 @@
       </div>
     </section>
     <section id="profileBox" hidden>
-      <h2>Your profile</h2>
       <label>Name or company <input id="pname" maxlength="80"></label>
       <label>City <input id="pcity" maxlength="80"></label>
       <label>About you <textarea id="pbio" rows="3" maxlength="500" placeholder="Who follows you, what you sell, past work"></textarea></label>
@@ -216,7 +185,6 @@
       <ul id="activity"></ul>
     </section>
     <section id="ordersBox" hidden>
-      <h2>Orders</h2>
       <div class="row filters">
         <label>Search <input id="ofSearch" type="search"></label>
         <label>Status <select id="ofStatus"><option value="">All</option><option value="mine">Waiting for you</option><option value="active">Active</option><option value="completed">Completed</option><option value="cancelled">Cancelled</option></select></label>

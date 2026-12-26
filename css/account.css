@@ -109,9 +109,10 @@ th:first-child, td:first-child { text-align: left; }
 [data-theme=dark] .top a.strong, [data-theme=dark] .top #menu a.strong { color: var(--night); }
 [data-theme=dark] footer a, [data-theme=dark] #menu a:not(.strong) { color: #fff; }
 @media (max-width: 520px) {
-  .top { gap: .4rem; padding-left: .75rem; padding-right: .75rem; }
+  .top { flex-wrap: wrap; gap: .4rem; padding-left: .75rem; padding-right: .75rem; }
   .top .brand { font-size: 1rem; }
   .head-btn, .menu-btn { font-size: .8rem; padding: .3rem .6rem; }
 }
 
 .reflink { font-weight: 700; overflow-wrap: anywhere; }
+a.tile { display: block; text-decoration: none; color: var(--ink); }

@@ -13,14 +13,16 @@
     chat: ["chatBox"],
     profile: ["profileBox"],
   };
+  const TITLES = { home: "Overview", statistics: "Analytics", advisor: "AI advisor", referrals: "Referrals", market: "Market",
+    orders: "Orders", requests: "Requests", chat: "Chat", profile: "Your profile" };
   let current = "home";
+  let signedIn = false;
 
   function go(name) {
     current = TABS[name] ? name : "home";
     Object.entries(TABS).forEach(([tab, ids]) => ids.forEach((id) => $(id).classList.toggle("off", tab !== current)));
-    document.querySelectorAll("[data-tab]").forEach((b) => {
-      if (b.parentElement.id === "nav") b.setAttribute("aria-current", b.dataset.tab === current ? "page" : "false");
-    });
+    $("pageTitle").textContent = TITLES[current];
+    $("pageTitle").hidden = false;
     if (location.hash !== `#${current}`) history.pushState(null, "", `#${current}`);
     if (current === "chat") $("chatLog").scrollTop = $("chatLog").scrollHeight;
     window.scrollTo({ top: 0 });
@@ -31,13 +33,14 @@
     if (b) go(b.dataset.tab);
   });
   /* Back and forward buttons. */
-  window.addEventListener("popstate", () => !$("nav").hidden && go(location.hash.slice(1)));
+  window.addEventListener("popstate", () => signedIn && go(location.hash.slice(1)));
 
   window.Tabs = {
     go,
-    /* Show or hide the menu when the person logs in or out. */
+    /* Open the account screens when the person logs in; clear them on log out. */
     enable(on) {
-      $("nav").hidden = !on;
+      signedIn = on;
+      $("pageTitle").hidden = !on;
       if (on) go(location.hash.slice(1) || current);
       else {
         current = "home";
@@ -45,7 +48,7 @@
       }
     },
     badge(tab, count) {
-      const b = document.querySelector(`#nav [data-tab="${tab}"]`);
+      const b = document.querySelector(`.side a[href="live.html#${tab}"]`);
       if (count) b.dataset.count = count;
       else delete b.dataset.count;
     },

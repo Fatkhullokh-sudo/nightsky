@@ -51,7 +51,6 @@
     $("boot").hidden = true;
     ["auth", "reset", "setup", "waiting", "home", "channelBox", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox", "analyticsBox", "advisorBox", "referralBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
     $("logout").hidden = !user;
-    $("public").hidden = Boolean(user);
     document.body.classList.toggle("signed-out", !user);
     Tabs.enable(ids.includes("ordersBox"));
   }

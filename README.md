@@ -45,6 +45,13 @@ See [docs/roadmap.md](docs/roadmap.md).
 ## Founder
 Fatkhullokh Xabibullaev
 
+## Map and creative studio
+
+- [Map](https://fatkhullokh-sudo.github.io/nightsky/map.html): 30 sample placements in 8 cities, clustered markers, filters, a sample availability calendar and "Add to campaign", which fills the same basket as the marketplace. Built with Leaflet and OpenStreetMap tiles.
+- [Creative studio](https://fatkhullokh-sudo.github.io/nightsky/studio.html): upload a picture or video, edit text, preview on a billboard, bus, screen or Telegram post, download a PNG and keep drafts in the browser. Approval there is a practice run.
+
+All placement names, owners, prices, audiences and availability are invented.
+
 ## Connect your own AI
 
 Press **Connect AI** on any page. Choose Google Gemini, ChatGPT (OpenAI), Claude, Ollama, LM Studio or any OpenAI-compatible server. The browser calls that AI directly; the key stays in the browser and is not sent to NightSky. The AI is used on the campaigns page and in the AI advisor.
