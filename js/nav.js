@@ -11,7 +11,7 @@
   };
   const GROUPS = [
     ["Explore", [["index.html", "Home", "home"], ["market.html", "Placements", "grid"], ["map.html", "Map", "map"], ["market.html#saved", "Saved", "heart"]]],
-    ["Plan", [["campaigns.html", "Campaigns", "chart"], ["studio.html", "Creative studio", "pen"], ["live.html#advisor", "AI advisor", "spark"]]],
+    ["Plan", [["campaigns.html", "Campaigns", "chart"], ["telegram.html", "Telegram Ads", "chart"], ["studio.html", "Creative studio", "pen"], ["live.html#advisor", "AI advisor", "spark"]]],
     ["My account", [["live.html#home", "Overview", "home"], ["live.html#orders", "Orders", "box"], ["live.html#requests", "Requests", "inbox"], ["live.html#chat", "Chat", "chat"],
       ["live.html#referrals", "Referrals", "link"], ["live.html#statistics", "Analytics", "chart"], ["live.html#profile", "Profile", "user"]]],
     ["Help", [["info.html#faq", "Questions", "help"]]],

@@ -1,6 +1,6 @@
 # Backend setup (Supabase)
 
-The project in `js/config.js` already has both SQL files applied. Steps 1 to 4 are only for a new project.
+The existing Supabase project is configured in `js/config.js`. For a new project, apply the schema and migrations in order. The Telegram Ads integration adds migration `006_telegram_ads_connections.sql` and the `telegram-ads` Edge Function.
 
 1. Create a free project at https://supabase.com.
 2. Open **SQL Editor**, paste all of `supabase/schema.sql` and run it once. Then do the same with `002_partner_approval.sql`, `003_formats_chat_requests.sql`, `004_profiles.sql` and `005_platforms_bus.sql`.
@@ -24,3 +24,8 @@ The project in `js/config.js` already has both SQL files applied. Steps 1 to 4 a
 - Chat and requests are not moderated
 - No file uploads; ads use links
 - Partners are approved by hand; there is no admin screen
+
+
+## Telegram Ads read-only connection
+
+Follow [telegram-deploy.md](telegram-deploy.md). The connection is not live until a real account has been tested there.
