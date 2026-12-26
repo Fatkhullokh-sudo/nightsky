@@ -57,6 +57,7 @@
     <section class="panel security-panel">
       <h2>Security and permissions</h2>
       <ul>
+        <li>The token itself may grant full control of your Telegram Ads account if stolen. Use only a token you are comfortable storing with this service, and revoke it immediately if exposed.</li>
         <li>The token is sent only to NightSky's authenticated Supabase Edge Function over HTTPS.</li>
         <li>The server encrypts the token with AES-256-GCM. Database access is restricted to the service role.</li>
         <li>The integration exposes only account lookup and ad-list read methods. No write methods are implemented.</li>
