@@ -10,10 +10,14 @@ reaches the production database.
 | Missing files, cache versions, duplicate ids, server keys | `node scripts/check-site.js` |
 | Edge Function types | `deno check supabase/functions/advisor/index.ts` |
 | Database rules (needs a local PostgreSQL) | `sh supabase/tests/run.sh` |
-| Browser tests | `cd tests/browser && npm ci && npx playwright install chromium && npx playwright test pages flows` |
+| Browser tests | `cd tests/browser && npm ci && npx playwright install chromium && npx playwright test pages flows features` |
+| Lighthouse baseline (report only) | `cd tests/browser && node lighthouse.js` |
+| Layout at 8 screen widths (report only) | `cd tests/browser && node layout.js` |
 | Accessibility | `cd tests/browser && npx playwright test a11y` |
 | Libraries in `js/vendor` | `cd tests/vendor && npm ci --ignore-scripts && node verify.js && npm audit` |
 | Secrets | `gitleaks git --redact --log-opts=--all .` |
+
+The recorded numbers are in [baseline.md](baseline.md).
 
 ## Rules
 - Do not skip a test, switch off an axe rule or add a retry to make a run pass.
