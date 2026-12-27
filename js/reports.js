@@ -80,7 +80,7 @@
     /* Some exports name the currency only in the money heading: "Amount spent (USD)". */
     const headed = at.spend >= 0 ? code((table[headerRow][at.spend].match(/\(([A-Za-z]{3})\)/) || [])[1]) : "";
     const by = new Map();
-    let mixed = false;
+    let mixed = false, rounded = false;
     table.slice(headerRow + 1).forEach((r) => {
       const day = date(r[at.day]);
       if (!day) return; /* totals and blank lines */
@@ -88,13 +88,15 @@
       /* Spreadsheet exports may write IDs as ="123". */
       const id = at.campaignId >= 0 ? String(r[at.campaignId] || "").replace(/^="?|"$/g, "").trim().slice(0, 100) : "";
       const currency = (at.currency >= 0 && code(r[at.currency])) || headed;
-      const key = JSON.stringify([day, id || campaign]);
+      if (/^\d+([.,]\d+)?e\+\d+$/i.test(id)) rounded = true;
+      const key = JSON.stringify([day, !!id, id || campaign]);
       const sum = by.get(key) || { day, campaign, impressions: 0, clicks: 0, spend: 0, conversions: 0,
         ...(id && { campaign_id: id }), ...(currency && { currency }) };
       if ((sum.currency || "") !== currency) mixed = true;
       ["impressions", "clicks", "spend", "conversions"].forEach((k) => { if (at[k] >= 0) sum[k] += number(r[at[k]]); });
       by.set(key, sum);
     });
+    if (rounded) return { rows: [], error: "A spreadsheet rounded the campaign IDs (for example 1.2E+11), so campaigns cannot be told apart. Export the file again and do not resave it." };
     if (mixed) return { rows: [], error: "One campaign has two currencies on the same day, so the amounts cannot be added. Export one currency at a time." };
     const rows = [...by.values()].map((x) => Object.assign(x, {
       impressions: Math.round(x.impressions), clicks: Math.round(x.clicks),
