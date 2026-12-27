@@ -19,8 +19,9 @@
   let openRow = null; /* key of the campaign in the details drawer */
 
   const simulated = () => source === "practice";
-  const money = (n) => (simulated() ? usd(n) : num(n)); /* imported files do not say their currency */
-  const allRows = () => (simulated() ? D.practiceRows(state, Ads.PLATFORMS) : D.importedRows(account.stats));
+  const money = (n, currency) => (simulated() ? usd(n) : Money.imported(n, currency));
+  const everyRow = () => (simulated() ? D.practiceRows(state, Ads.PLATFORMS) : D.importedRows(account.stats));
+  const allRows = () => (simulated() ? everyRow() : Money.filter($("currency"), everyRow()));
   const dayList = () => D.period(allRows(), simulated() ? state.day : new Date().toISOString().slice(0, 10), +$("range").value);
   const inPeriod = () => { const days = new Set(dayList()); return allRows().filter((r) => days.has(r.day)); };
   const dayLabel = (d) => (typeof d === "number" ? `Day ${d}` : new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }));
@@ -29,8 +30,8 @@
   function campaignRows() {
     const list = inPeriod();
     if (!simulated()) {
-      const by = new Map(D.group(list, "campaign"));
-      return [...by].map(([name, rows]) => ({ key: name, name, platforms: [...new Set(rows.map((r) => r.channel))], status: "Imported", budget: null, t: D.totals(rows), rows }));
+      return D.group(list, "campaignKey").map(([key, rows]) => ({ key, name: rows[0].campaign, externalId: rows[0].externalId,
+        platforms: [rows[0].channel], status: "Imported", budget: null, t: D.totals(rows), rows }));
     }
     const by = new Map(D.group(list, "campaignId"));
     return state.campaigns.map((c) => {
@@ -80,8 +81,8 @@
 
   /* key, heading, cell text. The campaign column is always shown. */
   const COLUMNS = [["name", "Campaign"], ["platform", "Platform"], ["status", "Status"], ["budget", "Budget / day", (r) => (r.budget === null ? "—" : usd(r.budget))],
-    ["spend", "Spend", (r) => money(r.t.spend)], ["impressions", "Impressions", (r) => num(r.t.impressions)], ["clicks", "Clicks", (r) => num(r.t.clicks)],
-    ["ctr", "CTR", (r) => pct(r.t.ctr)], ["conversions", "Conversions", (r) => num(r.t.conversions)], ["cpa", "Cost / conv.", (r) => money(r.t.cpa)]];
+    ["spend", "Spend", (r) => money(r.t.spend, r.t.currency)], ["impressions", "Impressions", (r) => num(r.t.impressions)], ["clicks", "Clicks", (r) => num(r.t.clicks)],
+    ["ctr", "CTR", (r) => pct(r.t.ctr)], ["conversions", "Conversions", (r) => num(r.t.conversions)], ["cpa", "Cost / conv.", (r) => money(r.t.cpa, r.t.currency)]];
   let hidden = new Set();
   try { hidden = new Set(JSON.parse(localStorage.getItem("ns-columns")) || []); } catch (e) { /* storage blocked or old value */ }
   const shown = () => COLUMNS.filter(([key]) => key === "name" || !hidden.has(key));
@@ -117,7 +118,7 @@
     const found = D.arrange(rows, filters());
     const pages = Math.max(1, Math.ceil(found.length / PAGE));
     view.page = Math.min(view.page, pages);
-    $("clear").hidden = !($("q").value || $("platform").value || $("status").value);
+    $("clear").hidden = !($("q").value || $("platform").value || $("status").value || $("currency").value);
     $("count").textContent = account.loading && !simulated() ? "Loading" : `${found.length} of ${rows.length} campaign${rows.length === 1 ? "" : "s"}`;
     $("pager").hidden = pages < 2;
     $("pageNo").textContent = `Page ${view.page} of ${pages}`;
@@ -125,10 +126,9 @@
     $("next").disabled = view.page === pages;
 
     const t = D.totals(found.flatMap((r) => r.rows));
-    const conversionCost = t.conversions ? t.spend / t.conversions : null;
     $("summary").hidden = !found.length;
-    $("summary").replaceChildren(...[["Spend", money(t.spend)], ["Impressions", num(t.impressions)], ["Clicks", num(t.clicks)], ["CTR", pct(t.ctr)],
-      ["CPC", money(t.cpc)], ["Conversions", num(t.conversions)], ["Cost per conversion", money(conversionCost)]].map(([k, v]) => {
+    $("summary").replaceChildren(...[["Spend", t.currency === null ? Money.breakdown(D.moneyParts(found.flatMap((r) => r.rows))) : money(t.spend, t.currency)], ["Impressions", num(t.impressions)], ["Clicks", num(t.clicks)], ["CTR", pct(t.ctr)],
+      ["CPC", money(t.cpc, t.currency)], ["Conversions", num(t.conversions)], ["Cost per conversion", money(t.cpa, t.currency)]].map(([k, v]) => {
       const box = el("div");
       box.append(el("dt", k), el("dd", v));
       return box;
@@ -176,7 +176,7 @@
       name.dataset.key = r.key;
       const view = el("button", "View details", { type: "button", className: "btn small view", onclick: () => openDetails(r.key) });
       view.setAttribute("aria-label", `View details of ${r.name}`);
-      first.append(name, el("span", simulated() ? "Simulated" : "Imported file", { className: "sim" }), view);
+      first.append(name, el("span", simulated() ? "Simulated" : `Imported · ${r.platforms[0]}${r.externalId ? ` · ID ${r.externalId}` : ""}`, { className: "sim" }), view);
       const cells = shown().slice(1).map(([key, , text]) => {
         if (key === "status") {
           const cell = el("td");
@@ -220,27 +220,27 @@
 
   function facts(t) {
     const list = el("dl", "", { className: "facts" });
-    [["Spend", money(t.spend)], ["Impressions", num(t.impressions)], ["Clicks", num(t.clicks)], ["CTR", pct(t.ctr)],
-      ["CPC", money(t.cpc)], ["Conversions", num(t.conversions)]].forEach(([k, v]) => {
+    [["Spend", money(t.spend, t.currency)], ["Impressions", num(t.impressions)], ["Clicks", num(t.clicks)], ["CTR", pct(t.ctr)],
+      ["CPC", money(t.cpc, t.currency)], ["Conversions", num(t.conversions)]].forEach(([k, v]) => {
       const box = el("div");
       box.append(el("dt", k), el("dd", v));
       list.append(box);
     });
     return list;
   }
-  const line = (t) => `${money(t.spend)} spent · ${num(t.clicks)} clicks · CTR ${pct(t.ctr)} · ${num(t.conversions)} conversions · ${money(t.conversions ? t.spend / t.conversions : null)} per conversion`;
+  const line = (t) => `${money(t.spend, t.currency)} spent · ${num(t.clicks)} clicks · CTR ${pct(t.ctr)} · ${num(t.conversions)} conversions · ${money(t.cpa, t.currency)} per conversion`;
 
   const when = (iso) => new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
   const MISSING = "Not recorded";
 
   /* Only what is really stored. Anything else says that it is missing. */
   function information(r) {
-    const every = allRows().filter((x) => (r.campaign ? x.campaignId === r.key : x.campaign === r.key)).map((x) => x.day).sort((a, b) => (a > b ? 1 : -1));
+    const every = allRows().filter((x) => (r.campaign ? x.campaignId === r.key : x.campaignKey === r.key)).map((x) => x.day).sort((a, b) => (a > b ? 1 : -1));
     const span = every.length ? `${dayLabel(every[0])} to ${dayLabel(every[every.length - 1])}` : null;
     if (!r.campaign) {
       return [["Objective", "Not in the imported file"], ["Schedule", "Not in the imported file"], ["Days with data", span || "None"],
         ["Budget", "Not in the imported file"], ["Remaining budget", "Not in the imported file"], ["Targeting", "Not in the imported file"],
-        ["Account", `CSV import: ${r.platforms.join(", ")}`], ["Approval status", "Not in the imported file"], ["Last updated", MISSING]];
+        ["Account", `CSV import: ${r.platforms[0]}`], ["Campaign ID", r.externalId || "Not in the imported file"], ["Currency", r.t.currency || (r.t.currency === null ? "Mixed" : "Unknown")], ["Approval status", "Not in the imported file"], ["Last updated", MISSING]];
     }
     return [["Objective", MISSING], ["Schedule", "No start or end date set"], ["Practice days with results", span || "None yet"],
       ["Daily budget", `${usd(r.budget)} (simulated)`], ["Total budget", "Not set"], ["Remaining budget", "Unknown without a total budget"],
@@ -259,7 +259,7 @@
     information(r).forEach(([k, v]) => info.append(el("dt", k), el("dd", v)));
     const results = facts(r.t);
     const cost = el("div");
-    cost.append(el("dt", "Cost per conversion"), el("dd", money(r.t.cpa)));
+    cost.append(el("dt", "Cost per conversion"), el("dd", money(r.t.cpa, r.t.currency)));
     results.append(cost);
     const parts = [el("h3", "Campaign information"), info, el("h3", `Results, ${range.toLowerCase()}`),
       el("p", simulated() ? "Simulated numbers, not from a live ad account." : "From your imported files.", { className: "soft" }), results,
@@ -358,11 +358,15 @@
     const list = inPeriod();
     const days = dayList();
     const by = new Map(D.group(list, "day"));
-    [["spendChart", "spend", money], ["clickChart", "clicks", num]].forEach(([id, key, format]) => {
+    const all = D.totals(list);
+    const apart = () => empty("Currencies can't be added", "Choose one currency above, or open a campaign.");
+    [["spendChart", "spend", (n) => money(n, all.currency)], ["clickChart", "clicks", num]].forEach(([id, key, format]) => {
       if (!list.length) return $(id).replaceChildren(empty("No results", "Nothing in this period."));
+      if (key === "spend" && all.spend === null) return $(id).replaceChildren(apart());
       TrendChart.draw($(id), { labels: days.map(dayLabel), values: days.map((d) => D.totals(by.get(d) || [])[key]), format, tick: num, name: key });
     });
-    const data = D.group(list, "channel").map(([name, rows]) => { const t = D.totals(rows); return [name, t.conversions ? t.spend / t.conversions : null]; })
+    if (list.length && all.spend === null) return $("compare").replaceChildren(apart());
+    const data = D.group(list, "channel").map(([name, rows]) => [name, D.totals(rows).cpa])
       .filter(([, v]) => v !== null).sort((a, b) => a[1] - b[1]);
     if (!data.length) return $("compare").replaceChildren(empty("No conversions yet", "Nothing to compare."));
     const top = Math.max(...data.map(([, v]) => v));
@@ -372,7 +376,7 @@
       const track = el("i");
       track.append(el("span"));
       track.firstChild.style.width = `${top ? (v / top) * 100 : 0}%`;
-      li.append(el("span", name), el("b", money(v)), track);
+      li.append(el("span", name), el("b", money(v, all.currency)), track);
       return li;
     }));
     $("compare").replaceChildren(ul, el("p", "Shorter is cheaper.", { className: "soft" }));
@@ -401,7 +405,8 @@
 
   function draw() {
     $("sourceNote").textContent = simulated() ? "Simulated campaigns. No ad account is connected and no money is spent."
-      : "Read only: statistics from files you imported. Money is in the currency of each file.";
+      : "Read only: statistics from files you imported. (unknown) means the file gave no currency.";
+    $("currency").hidden = simulated() || $("currency").hidden;
     $("error").hidden = simulated() || !account.error;
     $("errorText").textContent = account.error;
     $("practiceControls").hidden = !simulated();
@@ -437,7 +442,7 @@
       account.stats = [];
       shell.setUser(account.user && { email: account.user.email }, async () => { await db.auth.signOut(); await loadAccount(); toast("Logged out."); });
       if (account.user) {
-        const stats = await db.from("ad_stats").select("day, source, campaign, impressions, clicks, spend, conversions").order("day", { ascending: false }).limit(5000);
+        const stats = await db.from("ad_stats").select("*").order("day", { ascending: false }).limit(5000);
         if (stats.error) throw new Error("failed");
         account.stats = stats.data;
       }
@@ -452,18 +457,18 @@
     source = next;
     $("source").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", String(b.value === next)));
     view.page = 1;
-    $("platform").value = $("status").value = $("q").value = "";
+    $("platform").value = $("status").value = $("q").value = $("currency").value = "";
     draw();
   }
   function clearFilters() {
-    $("q").value = $("platform").value = $("status").value = "";
+    $("q").value = $("platform").value = $("status").value = $("currency").value = "";
     view.page = 1;
     drawTable();
   }
 
   $("source").onclick = (e) => { const b = e.target.closest("button"); if (b) setSource(b.value); };
   $("q").oninput = $("platform").onchange = $("status").onchange = () => { view.page = 1; drawTable(); };
-  $("range").onchange = () => { view.page = 1; draw(); };
+  $("range").onchange = $("currency").onchange = () => { view.page = 1; draw(); };
   $("clear").onclick = clearFilters;
   document.addEventListener("click", (e) => { if (!$("columns").contains(e.target)) $("columns").open = false; });
   $("columns").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("columns").open = false; $("columns").querySelector("summary").focus(); } });

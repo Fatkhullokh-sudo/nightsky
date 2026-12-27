@@ -16,8 +16,8 @@
   let state = PracticeStore.load();
 
   const simulated = () => source === "practice";
-  const money = (n) => (simulated() ? usd(n) : num(n)); /* imported files do not say their currency */
-  const rows = () => (simulated() ? D.practiceRows(state, Ads.PLATFORMS) : D.importedRows(account.stats));
+  const money = (n, currency) => (simulated() ? usd(n) : Money.imported(n, currency));
+  const rows = () => (simulated() ? D.practiceRows(state, Ads.PLATFORMS) : Money.filter($("currency"), D.importedRows(account.stats)));
   const days = () => D.period(rows(), simulated() ? state.day : new Date().toISOString().slice(0, 10), +$("range").value);
   const dayLabel = (d) => (typeof d === "number" ? `Day ${d}` : new Date(`${d}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }));
   const waiting = () => account.orders.filter((o) => o.status === "in_review");
@@ -59,13 +59,16 @@
     const all = rows();
     const has = list.length > 0;
     $("kpis").replaceChildren(...[
-      ["Total spend", money(t.spend), "spend", 0], ["Impressions", num(t.impressions), "impressions", 1], ["Clicks", num(t.clicks), "clicks", 1],
-      ["CTR", pct(t.ctr), "ctr", 1], ["CPC", money(t.cpc), "cpc", -1], ["Conversions", num(t.conversions), "conversions", 1],
+      ["Total spend", t.currency === null ? "—" : money(t.spend, t.currency), "spend", 0], ["Impressions", num(t.impressions), "impressions", 1], ["Clicks", num(t.clicks), "clicks", 1],
+      ["CTR", pct(t.ctr), "ctr", 1], ["CPC", money(t.cpc, t.currency), "cpc", -1], ["Conversions", num(t.conversions), "conversions", 1],
     ].map(([label, value, key, good]) => {
       const box = el("div", "", { className: "kpi" });
       const c = D.change(all, dayList, key);
       const flat = c !== null && Math.abs(c) < 0.05;
       const note = el("small", c === null ? (has ? "No earlier period" : "No data") : flat ? "No change" : `${c >= 0 ? "▲" : "▼"} ${Math.abs(c).toFixed(1)}% vs before`);
+      if (t.currency === null && (key === "spend" || key === "cpc")) {
+        note.textContent = key === "spend" ? Money.breakdown(D.moneyParts(list)) : "Currencies differ";
+      }
       if (c !== null && good && !flat) note.className = c * good >= 0 ? "up" : "down";
       box.append(el("span", label), el("b", has ? value : "—", { title: has ? value : "" }), note);
       return box;
@@ -75,14 +78,17 @@
   function drawTrend(list, dayList) {
     if (!list.length) return $("trend").replaceChildren(noData());
     const metric = document.querySelector("#metric [aria-pressed=true]").value;
+    if (metric === "spend" && D.totals(list).spend === null) return $("trend").replaceChildren(empty("Currencies can't be added", "Choose one currency above."));
     const by = new Map(D.group(list, "day"));
     TrendChart.draw($("trend"), { labels: dayList.map(dayLabel), values: dayList.map((d) => D.totals(by.get(d) || [])[metric]),
-      format: metric === "spend" ? money : num, tick: num, name: metric });
+      format: metric === "spend" ? (n) => money(n, D.totals(list).currency) : num, tick: num, name: metric });
   }
 
   function drawByPlatform(list) {
+    if (!list.length) return $("platforms").replaceChildren(noData());
+    const all = D.totals(list);
+    if (all.spend === null) return $("platforms").replaceChildren(empty("Currencies can't be added", Money.breakdown(D.moneyParts(list))));
     const data = D.group(list, "channel").map(([name, l]) => [name, D.totals(l).spend]).sort((a, b) => b[1] - a[1]);
-    if (!data.length) return $("platforms").replaceChildren(noData());
     const sum = data.reduce((s, [, v]) => s + v, 0);
     const ul = el("ul", "", { className: "bars" });
     ul.append(...data.map(([name, value]) => {
@@ -90,7 +96,7 @@
       const track = el("i");
       track.append(el("span"));
       track.firstChild.style.width = `${data[0][1] ? (value / data[0][1]) * 100 : 0}%`;
-      li.append(el("span", name), el("b", `${money(value)}  ·  ${sum ? Math.round((value / sum) * 100) : 0}%`), track);
+      li.append(el("span", name), el("b", `${money(value, all.currency)}  ·  ${sum ? Math.round((value / sum) * 100) : 0}%`), track);
       return li;
     }));
     $("platforms").replaceChildren(ul);
@@ -102,10 +108,11 @@
   }
 
   function campaignRows(list) {
-    const inPeriod = new Map(D.group(list, simulated() ? "campaignId" : "campaign"));
+    const inPeriod = new Map(D.group(list, simulated() ? "campaignId" : "campaignKey"));
     if (!simulated()) {
-      return [...inPeriod].map(([name, l]) => ({ name, platform: [...new Set(l.map((r) => r.channel))].join(", "), status: ["Imported", "info"], budget: null, t: D.totals(l) }))
-        .sort((a, b) => b.t.spend - a.t.spend);
+      const found = [...inPeriod.values()].map((l) => ({ name: l[0].externalId ? `${l[0].campaign} · ID ${l[0].externalId}` : l[0].campaign,
+        platforms: [l[0].channel], platform: l[0].channel, status: ["Imported", "info"], budget: null, t: D.totals(l) }));
+      return D.arrange(found, { sort: "spend" }); /* ranked within each currency, never across */
     }
     return state.campaigns.map((c) => {
       const running = D.campaignState(c, state.connected).status === "Active";
@@ -135,7 +142,7 @@
         actions.append(toggle);
       }
       actions.append(el("a", "Open", { className: "btn small quiet", href: r.campaign ? "campaigns.html#campaigns" : "live.html#statistics" }));
-      tr.append(el("td", r.name), el("td", r.platform), status, el("td", r.budget === null ? "—" : usd(r.budget)), el("td", money(r.t.spend)),
+      tr.append(el("td", r.name), el("td", r.platform), status, el("td", r.budget === null ? "—" : usd(r.budget)), el("td", money(r.t.spend, r.t.currency)),
         el("td", num(r.t.impressions)), el("td", num(r.t.clicks)), el("td", pct(r.t.ctr)), actions);
       return tr;
     }));
@@ -213,7 +220,8 @@
     const dayList = days();
     const wanted = new Set(dayList);
     const list = rows().filter((r) => wanted.has(r.day));
-    $("sourceNote").textContent = simulated() ? "Simulated numbers for practice. No money is spent." : "Files you imported. Money is in the currency of each file.";
+    $("sourceNote").textContent = simulated() ? "Simulated numbers for practice. No money is spent." : "Files you imported. (unknown) means the file gave no currency.";
+    if (simulated()) $("currency").hidden = true;
     $("error").hidden = !account.error;
     $("errorText").textContent = account.error;
     drawAttention();
@@ -247,7 +255,7 @@
       });
       if (account.user) {
         const [stats, orders] = await Promise.all([
-          db.from("ad_stats").select("day, source, campaign, impressions, clicks, spend, conversions").order("day", { ascending: false }).limit(5000),
+          db.from("ad_stats").select("*").order("day", { ascending: false }).limit(5000),
           db.from("orders").select("id, status, cost, listings(name), order_events(status, at)").order("id", { ascending: false }).limit(200),
         ]);
         if (stats.error || orders.error) throw new Error("failed");
@@ -272,7 +280,7 @@
     press($("source"), b);
   };
   $("metric").onclick = (e) => { const b = e.target.closest("button"); if (b) press($("metric"), b); };
-  $("range").onchange = draw;
+  $("range").onchange = $("currency").onchange = draw;
   $("refresh").onclick = async () => {
     $("refresh").disabled = true;
     state = PracticeStore.load();

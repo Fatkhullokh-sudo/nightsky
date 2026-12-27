@@ -55,3 +55,33 @@ test("cost per conversion is empty without conversions", () => {
   assert.equal(D.totals([row(1, 10)]).cpa, null);
   assert.equal(D.totals([{ ...row(1, 10), conversions: 4 }]).cpa, 2.5);
 });
+
+const stat = (source, campaign, extra = {}) => ({ source, day: "2026-12-01", campaign, spend: 10, clicks: 5, impressions: 100, conversions: 1, ...extra });
+
+test("imported campaigns with the same name stay apart when their identity differs", () => {
+  const rows = D.importedRows([stat("Google Ads", "Sale"), stat("Meta Ads", "Sale"), stat("Meta Ads", "Sale", { campaign_id: "1" }), stat("Meta Ads", "Sale", { campaign_id: "2" }), stat("Meta Ads", "Sale renamed", { campaign_id: "2", day: "2026-12-02" })]);
+  assert.equal(D.group(rows, "campaignKey").length, 4);
+});
+
+test("different currencies are never added, converted or compared", () => {
+  const rows = D.importedRows([stat("Google Ads", "A", { currency: "USD" }), stat("Google Ads", "B", { currency: "UZS", spend: 50000 })]);
+  const t = D.totals(rows);
+  assert.deepEqual([t.spend, t.cpc, t.cpa, t.currency, t.clicks], [null, null, null, null, 10]);
+  assert.deepEqual(D.moneyParts(rows), { known: [{ currency: "USD", spend: 10 }, { currency: "UZS", spend: 50000 }], unknown: 0 });
+  const later = rows.map((r) => ({ ...r, day: "2026-12-02" }));
+  assert.equal(D.change(rows.concat(later), ["2026-12-02"], "spend"), null);
+});
+
+test("unknown currency is added within one campaign only", () => {
+  const one = D.importedRows([stat("Google Ads", "A"), stat("Google Ads", "A", { day: "2026-12-02" })]);
+  assert.deepEqual([D.totals(one).spend, D.totals(one).currency], [20, ""]);
+  const two = D.importedRows([stat("Google Ads", "A"), stat("Google Ads", "B")]);
+  assert.equal(D.totals(two).spend, null);
+  assert.equal(D.totals(D.importedRows([stat("Google Ads", "A"), stat("Google Ads", "A", { currency: "USD", day: "2026-12-02" })])).spend, null);
+  assert.equal(D.moneyParts(two).unknown, 2);
+});
+
+test("money is ranked inside each currency only", () => {
+  const r = (name, currency, spend) => ({ name, platforms: ["x"], t: { spend, currency } });
+  assert.deepEqual(D.arrange([r("a", "UZS", 90000), r("b", "USD", 5), r("c", "USD", 9)]).map((x) => x.name), ["c", "b", "a"]);
+});

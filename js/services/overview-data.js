@@ -7,17 +7,31 @@
 
   function practiceRows(state, platforms) {
     return state.campaigns.flatMap((c) => c.ads.flatMap((a) => a.days.map((d) => ({
-      day: d.day, campaignId: c.id, campaign: c.name, channel: platforms[a.platform].name,
+      day: d.day, campaignId: c.id, campaign: c.name, channel: platforms[a.platform].name, currency: "USD",
       spend: d.spend, impressions: d.views, clicks: d.clicks, conversions: d.conversions,
     }))));
   }
 
+  /* One imported campaign is its source plus its own ID, or its name when the file had no ID. */
   function importedRows(list) {
     return list.map((r) => ({
-      day: r.day, campaign: r.campaign || "(no campaign name)", channel: r.source,
+      day: r.day, campaign: r.campaign || "(no campaign name)", channel: r.source, externalId: r.campaign_id || "",
+      campaignKey: JSON.stringify([r.source, r.campaign_id ? "id" : "name", r.campaign_id || r.campaign || ""]),
+      currency: r.currency || "",
       spend: Number(r.spend) || 0, impressions: Number(r.impressions) || 0,
       clicks: Number(r.clicks) || 0, conversions: Number(r.conversions) || 0,
     }));
+  }
+
+  /* Amounts may be added only when they share this. An unknown currency is shared by one campaign only. */
+  const moneyKey = (r) => r.currency || `?${r.campaignKey || ""}`;
+
+  /* Known currencies with their own totals, and how many campaigns have no known currency. */
+  function moneyParts(rows) {
+    const known = group(rows.filter((r) => r.currency), "currency")
+      .map(([currency, l]) => ({ currency, spend: Math.round(l.reduce((s, r) => s + r.spend, 0) * 100) / 100 }))
+      .sort((a, b) => a.currency.localeCompare(b.currency));
+    return { known, unknown: new Set(rows.filter((r) => !r.currency).map(moneyKey)).size };
   }
 
   /* The days of the chosen period, oldest first. `length` 0 means everything.
@@ -35,14 +49,17 @@
     return days;
   }
 
-  /* Sums and rates. A rate with nothing to divide by is null, never zero. */
+  /* Sums and rates. A rate with nothing to divide by is null, never zero.
+     Money is null when the rows cannot be added. `currency` is the code, "" if unknown, or null if mixed. */
   function totals(rows) {
     const t = { spend: 0, impressions: 0, clicks: 0, conversions: 0 };
     rows.forEach((r) => KEYS.forEach((k) => (t[k] += r[k])));
-    t.spend = Math.round(t.spend * 100) / 100;
+    const keys = new Set(rows.map(moneyKey));
+    t.currency = keys.size > 1 ? null : rows.length ? rows[0].currency || "" : "";
+    t.spend = keys.size > 1 ? null : Math.round(t.spend * 100) / 100;
     t.ctr = t.impressions ? (t.clicks / t.impressions) * 100 : null;
-    t.cpc = t.clicks ? t.spend / t.clicks : null;
-    t.cpa = t.conversions ? t.spend / t.conversions : null;
+    t.cpc = t.clicks && t.spend !== null ? t.spend / t.clicks : null;
+    t.cpa = t.conversions && t.spend !== null ? t.spend / t.conversions : null;
     return t;
   }
 
@@ -61,7 +78,10 @@
     const earlier = rows.filter((r) => before.has(r.day));
     if (new Set(earlier.map((r) => r.day)).size < days.length) return null;
     const now = new Set(days);
-    const a = totals(earlier)[key], b = totals(rows.filter((r) => now.has(r.day)))[key];
+    const later = rows.filter((r) => now.has(r.day));
+    /* Money in two periods is compared only if all of it can be added together. */
+    if ((key === "spend" || key === "cpc") && totals(earlier.concat(later)).spend === null) return null;
+    const a = totals(earlier)[key], b = totals(later)[key];
     return a && b !== null ? ((b - a) / a) * 100 : null;
   }
 
@@ -82,13 +102,17 @@
       : sort === "budget" ? r.budget : r.t[sort]);
     if (sort === "created") return found;
     return found.sort((a, b) => {
+      if (sort === "spend" || sort === "cpa") {
+        const byCurrency = String(a.t.currency).localeCompare(String(b.t.currency));
+        if (byCurrency) return byCurrency;
+      }
       const x = value(a), y = value(b);
       if (x === null || y === null) return (x === null) - (y === null);
       return (typeof x === "string" ? x.localeCompare(y) : x - y) * (down ? -1 : 1);
     });
   }
 
-  const api = { practiceRows, importedRows, period, totals, group, change, arrange, adState, campaignState };
+  const api = { practiceRows, importedRows, period, totals, group, change, arrange, moneyParts, adState, campaignState };
   if (typeof module !== "undefined") module.exports = api;
   else root.OverviewData = api;
 })(this);
