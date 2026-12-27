@@ -1,8 +1,12 @@
--- PROPOSAL. Not applied anywhere. Needs 009 first (008 is reserved by another branch).
+-- Needs 009 first (008 is reserved by another branch). Deploy both with deploy/009_010_deploy.sql.
 -- The database refuses what the browser check cannot stop when two imports run at once:
 --   * replacing a stored currency with another one, or with unknown;
 --   * one campaign name in a source being identified both by ID and only by name.
 begin;
+-- Let the guard find "the same name, identified the other way" without reading the whole source.
+-- Without them a large reimport runs past the 8 second limit for signed-in requests.
+create index ad_stats_named_idx on public.ad_stats (user_id, source, campaign) where campaign_id = '';
+create index ad_stats_with_id_idx on public.ad_stats (user_id, source, campaign) where campaign_id <> '';
 create function public.guard_ad_stats() returns trigger
 language plpgsql set search_path = public as $$
 begin
@@ -12,9 +16,13 @@ begin
   if tg_op = 'UPDATE' and old.currency <> '' and new.currency <> old.currency then
     raise exception 'This day is already stored in %. Nothing was imported.', old.currency using errcode = 'check_violation';
   end if;
-  if exists (select 1 from ad_stats s where s.user_id = new.user_id and s.source = new.source
-             and s.campaign = new.campaign and (s.campaign_id = '') <> (new.campaign_id = '')
-             and (tg_op = 'INSERT' or s.id <> old.id)) then
+  -- Two separate queries, so each one can use its own small index.
+  if (new.campaign_id = ''
+        and exists (select 1 from ad_stats s where s.user_id = new.user_id and s.source = new.source and s.campaign = new.campaign
+                    and s.campaign_id <> '' and (tg_op = 'INSERT' or s.id <> old.id)))
+     or (new.campaign_id <> ''
+        and exists (select 1 from ad_stats s where s.user_id = new.user_id and s.source = new.source and s.campaign = new.campaign
+                    and s.campaign_id = '' and (tg_op = 'INSERT' or s.id <> old.id))) then
     raise exception '"%" is stored both with and without a campaign ID. Nothing was imported.', new.campaign using errcode = 'check_violation';
   end if;
   return new;
