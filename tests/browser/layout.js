@@ -1,4 +1,4 @@
-/* Layout report: which pages scroll sideways or cut off controls, at common screen widths, with
+/* Layout report: which pages scroll sideways at common screen widths, with
    the machine's normal font and with a wide fallback font. It reports; it does not fail. */
 "use strict";
 const path = require("node:path");
