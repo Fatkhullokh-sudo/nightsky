@@ -21,6 +21,7 @@ export function settings(env) {
   return { provider, key, model, base };
 }
 
+/** @returns {{ url: string, headers: Record<string, string>, body: object }} */
 export function request(s, system, user) {
   if (s.provider === "anthropic") {
     return {

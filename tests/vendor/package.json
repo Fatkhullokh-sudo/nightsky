@@ -1,0 +1,10 @@
+{
+  "name": "nightsky-vendored-libraries",
+  "private": true,
+  "description": "Records which library versions are copied into js/vendor, so they can be checked for known vulnerabilities.",
+  "dependencies": {
+    "@supabase/supabase-js": "2.121.0",
+    "leaflet": "1.9.4",
+    "leaflet.markercluster": "1.5.3"
+  }
+}
