@@ -9,22 +9,17 @@
   const rate = (n) => (n === null ? "-" : n.toFixed(2) + "%");
   const nameOf = (id) => Ads.PLATFORMS[id].name;
 
-  function sample() {
-    let campaigns = [Ads.create(1, "Coffee shop opening", 60, ["google", "meta", "telegram", "yandex"])];
-    for (let d = 1; d <= 7; d++) campaigns = Ads.runDay(campaigns, d);
-    return { connected: ["google", "meta", "telegram", "yandex"], campaigns, day: 7, next: 2 };
-  }
   function load() {
     try {
       const s = JSON.parse(localStorage.getItem("ns-ads"));
       if (s && Array.isArray(s.campaigns) && Array.isArray(s.connected) &&
         s.campaigns.every((c) => c.ads.every((a) => Ads.PLATFORMS[a.platform]))) return s;
     } catch (e) { /* nothing saved, or storage blocked */ }
-    return sample();
+    return Ads.sample();
   }
   let state = load();
   function save() {
-    try { localStorage.setItem("ns-ads", JSON.stringify(state)); } catch (e) { /* storage blocked */ }
+    PracticeStore.save(state);
     draw();
   }
 
@@ -187,7 +182,7 @@
   $("resumeAll").onclick = () => { setAds((c, a) => state.connected.includes(a.platform), true); save(); };
   $("resetDemo").onclick = () => {
     if (!confirm("Replace your practice campaigns with the sample?")) return;
-    state = sample();
+    state = Ads.sample();
     $("choices").replaceChildren();
     save();
   };

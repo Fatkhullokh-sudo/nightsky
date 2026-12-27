@@ -80,7 +80,14 @@
       : { ...c, ads: c.ads.map((a) => ({ ...a, budget: a.budget + (change[a.platform] || 0) })) }));
   }
 
-  const api = { PLATFORMS, create, runDay, totals, suggest, apply };
+  /* What a first visit shows: one campaign with a week of practice results. */
+  function sample() {
+    let campaigns = [create(1, "Coffee shop opening", 60, ["google", "meta", "telegram", "yandex"])];
+    for (let d = 1; d <= 7; d++) campaigns = runDay(campaigns, d);
+    return { connected: ["google", "meta", "telegram", "yandex"], campaigns, day: 7, next: 2 };
+  }
+
+  const api = { PLATFORMS, create, runDay, totals, suggest, apply, sample };
   if (typeof module !== "undefined") module.exports = api;
   else root.Ads = api;
 })(this);

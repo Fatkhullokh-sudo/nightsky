@@ -56,7 +56,7 @@
       <h3>By campaign</h3>
       <div class="scroll"><table id="byCampaign"></table></div>
       <h3>Import a report</h3>
-      <p class="hint">Export a CSV file with one row per day. Costs are read as US dollars. Importing the same days again replaces them.</p>
+      <p class="hint">Export a CSV file with one row per day. Include the currency code if you can; without it money is shown as unknown currency. Importing the same days again replaces them.</p>
       <label>From <select id="csvSource"><option>Google Ads</option><option>Meta Ads</option><option>Yandex Direct</option><option>Google Analytics</option><option>Yandex Metrica</option><option>Other</option></select></label>
       <label>CSV file <input id="csvFile" type="file" accept=".csv,.tsv,.txt"></label>
       <button type="button" id="csvImport">Import</button> <button type="button" id="csvClear">Delete this source</button>
@@ -197,13 +197,14 @@
   </main>
   <script src="js/vendor/supabase.js?v=19"></script>
   <script src="js/config.js?v=19"></script>
-  <script src="js/nav.js?v=19"></script>
-  <script src="js/i18n.js?v=19"></script>
+  <script src="js/nav.js?v=20"></script>
+  <script src="js/i18n.js?v=25"></script>
   <script src="js/settings.js?v=19"></script>
   <script src="js/myai.js?v=19"></script>
   <script src="js/flow.js?v=19"></script>
   <script src="js/notify.js?v=19"></script>
-  <script src="js/reports.js?v=19"></script>
+  <script src="js/services/import-save.js?v=25"></script>
+  <script src="js/reports.js?v=25"></script>
   <script src="js/advisor.js?v=19"></script>
   <script src="js/referrals.js?v=19"></script>
   <script src="js/extras.js?v=19"></script>

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Overview · NightSky</title>
+  <meta name="description" content="Advertising spend, results and next steps on one screen.">
+  <link rel="stylesheet" href="css/design-tokens.css?v=20">
+  <link rel="stylesheet" href="css/layout.css?v=20">
+  <link rel="stylesheet" href="css/components.css?v=20">
+  <link rel="stylesheet" href="css/dashboard.css?v=20">
+</head>
+<body>
+  <main id="main" class="content">
+    <div class="page-head">
+      <div><h1>Overview</h1><p>What you spend, how it performs and what needs you.</p></div>
+      <div class="actions">
+        <select id="range" aria-label="Date range">
+          <option value="7">Last 7 days</option>
+          <option value="14">Last 14 days</option>
+          <option value="30">Last 30 days</option>
+          <option value="0">All time</option>
+        </select>
+        <button type="button" class="btn" id="refresh" data-icon="refresh">Refresh</button>
+        <a class="btn primary" href="campaigns.html#newCampaign" data-icon="plus">Create campaign</a>
+      </div>
+    </div>
+    <div class="sourcebar">
+      <div class="tabs" id="source" role="group" aria-label="Which numbers to show">
+        <button type="button" value="practice" aria-pressed="true">Practice</button>
+        <button type="button" value="mine" aria-pressed="false">My data</button>
+      </div>
+      <select id="currency" aria-label="Currency" hidden></select>
+      <span id="sourceNote"></span>
+    </div>
+    <div class="error-box" id="error" role="alert" hidden><span id="errorText"></span></div>
+    <div class="attention" id="attention" data-icon="alert" hidden><p id="attentionText"></p><a class="btn small" id="attentionLink" href="#">Review</a></div>
+
+    <section class="kpis" id="kpis" aria-label="Key numbers"></section>
+
+    <div class="grid charts">
+      <section class="panel">
+        <div class="panel-head"><h2>Performance by day</h2>
+          <div class="tabs" id="metric" role="group" aria-label="Chart measure">
+            <button type="button" value="spend" aria-pressed="true">Spend</button>
+            <button type="button" value="clicks" aria-pressed="false">Clicks</button>
+            <button type="button" value="conversions" aria-pressed="false">Conversions</button>
+          </div>
+        </div>
+        <div class="panel-body" id="trend"></div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Spend by platform</h2></div>
+        <div class="panel-body" id="platforms"></div>
+      </section>
+    </div>
+
+    <div class="grid">
+      <section class="panel">
+        <div class="panel-head"><h2>Recent campaigns</h2><a href="campaigns.html">All campaigns</a></div>
+        <div id="campaigns"></div>
+      </section>
+    </div>
+
+    <div class="grid three">
+      <section class="panel"><div class="panel-head"><h2>Platforms</h2><a href="campaigns.html#connections">Manage</a></div><div id="connected"></div></section>
+      <section class="panel"><div class="panel-head"><h2>Pending approvals</h2><a href="live.html#orders">Orders</a></div><div id="approvals"></div></section>
+      <section class="panel"><div class="panel-head"><h2>Recent activity</h2></div><div id="activity"></div></section>
+    </div>
+    <div class="toast" id="toast" role="status" hidden></div>
+    <noscript><p>This page needs JavaScript.</p></noscript>
+  </main>
+  <script src="js/vendor/supabase.js?v=20"></script>
+  <script src="js/config.js?v=20"></script>
+  <script src="js/core.js?v=20"></script>
+  <script src="js/ads.js?v=20"></script>
+  <script src="js/services/overview-data.js?v=20"></script>
+  <script src="js/services/practice-store.js?v=23"></script>
+  <script src="js/components/icons.js?v=20"></script>
+  <script src="js/components/trend-chart.js?v=21"></script>
+  <script src="js/components/money.js?v=25"></script>
+  <script src="js/app-shell.js?v=20"></script>
+  <script src="js/dashboard.js?v=25"></script>
+</body>
+</html>

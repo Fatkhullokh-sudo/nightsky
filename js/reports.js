@@ -27,10 +27,12 @@
   /* Column names used by Google Ads, Meta, Yandex and analytics exports (English and Russian). */
   const COLUMNS = {
     day: [/^day$/, /^date$/, /^дата/, /^день$/, /^reporting starts$/],
+    campaignId: [/^campaign id$/, /^id кампании$/, /^№ кампании$/, /^номер кампании$/],
+    currency: [/^currency( code| \(code\))?$/, /^валюта$/],
     campaign: [/^campaign( name)?$/, /^кампания$/, /^название кампании$/, /^source \/ medium$/, /^session campaign$/],
     impressions: [/^impr(\.|essions)?$/, /^показы$/, /^views$/, /^pageviews$/, /^просмотры$/],
     clicks: [/^clicks( \(all\))?$/, /^link clicks$/, /^клики$/, /^sessions$/, /^визиты$/],
-    spend: [/^cost$/, /^spend$/, /^amount spent( \(.+\))?$/, /^расход/],
+    spend: [/^cost( \([a-z]{3}\))?$/, /^spend( \([a-z]{3}\))?$/, /^amount spent( \(.+\))?$/, /^расход/],
     conversions: [/^conv(\.|ersions)$/, /^results$/, /^key events$/, /^конверсии$/, /^достижения цел/],
   };
 
@@ -57,7 +59,15 @@
     return !Number.isNaN(check.getTime()) && check.toISOString().startsWith(iso) ? iso : null;
   };
 
-  /* Returns rows ready to save, one per day and campaign, or an error. */
+  /* A three-letter currency code we recognise, or "" for unknown. Symbols such as $ are not guessed. */
+  const CODES = new Set(Intl.supportedValuesOf("currency"));
+  const code = (s) => {
+    const t = String(s || "").trim().toUpperCase();
+    return CODES.has(t) ? t : "";
+  };
+
+  /* Returns rows ready to save, one per day and campaign, or an error.
+     campaign_id and currency are present only when the file gives them. */
   function mapRows(table) {
     const at = {};
     const headerRow = table.findIndex((r) => {
@@ -67,16 +77,25 @@
       return at.day >= 0 && (at.impressions >= 0 || at.clicks >= 0 || at.spend >= 0);
     });
     if (headerRow < 0) return { rows: [], error: "The file needs a date column and at least one of impressions, clicks or cost." };
+    /* Some exports name the currency only in the money heading: "Amount spent (USD)". */
+    const headed = at.spend >= 0 ? code((table[headerRow][at.spend].match(/\(([A-Za-z]{3})\)/) || [])[1]) : "";
     const by = new Map();
+    let mixed = false;
     table.slice(headerRow + 1).forEach((r) => {
       const day = date(r[at.day]);
       if (!day) return; /* totals and blank lines */
       const campaign = at.campaign >= 0 ? String(r[at.campaign] || "").trim().slice(0, 200) : "";
-      const key = `${day}|${campaign}`;
-      const sum = by.get(key) || { day, campaign, impressions: 0, clicks: 0, spend: 0, conversions: 0 };
+      /* Spreadsheet exports may write IDs as ="123". */
+      const id = at.campaignId >= 0 ? String(r[at.campaignId] || "").replace(/^="?|"$/g, "").trim().slice(0, 100) : "";
+      const currency = (at.currency >= 0 && code(r[at.currency])) || headed;
+      const key = JSON.stringify([day, id || campaign]);
+      const sum = by.get(key) || { day, campaign, impressions: 0, clicks: 0, spend: 0, conversions: 0,
+        ...(id && { campaign_id: id }), ...(currency && { currency }) };
+      if ((sum.currency || "") !== currency) mixed = true;
       ["impressions", "clicks", "spend", "conversions"].forEach((k) => { if (at[k] >= 0) sum[k] += number(r[at[k]]); });
       by.set(key, sum);
     });
+    if (mixed) return { rows: [], error: "One campaign has two currencies on the same day, so the amounts cannot be added. Export one currency at a time." };
     const rows = [...by.values()].map((x) => Object.assign(x, {
       impressions: Math.round(x.impressions), clicks: Math.round(x.clicks),
     }));
@@ -188,10 +207,9 @@
     const { rows, error } = mapRows(parseCSV(text));
     if (error) return tell(error);
     const source = $("csvSource").value;
-    const result = await db.from("ad_stats").upsert(
-      rows.slice(0, 5000).map((r) => Object.assign({ source }, r)), { onConflict: "user_id,source,day,campaign" });
-    if (result.error) return tell(result.error.message);
-    tell(`Imported ${Math.min(rows.length, 5000)} rows.`);
+    const result = await root.ImportSave.save(db, source, rows.slice(0, 5000));
+    tell(result.message);
+    if (!result.saved) return;
     $("csvFile").value = "";
     await load();
   };
