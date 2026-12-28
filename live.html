@@ -22,7 +22,7 @@
     <button type="button" id="logout" class="head-btn" hidden>Log out</button>
   </header>
   <div id="noteBox" class="panel-drop" hidden><ul id="notes"></ul></div>
-  <p class="notice">Test version. Payment is simulated and no money moves. <span id="who"></span></p>
+  <aside class="notice" aria-label="Notice">Test version. Payment is simulated and no money moves. <span id="who"></span></aside>
   <main class="wide">
     <h1 id="pageTitle" hidden></h1>
     <p id="message" role="status"></p>
@@ -54,10 +54,10 @@
       <div id="kpis" class="tiles"></div>
       <div id="trend" class="trend"></div>
       <p id="trendRange" class="hint"></p>
-      <h3>By source</h3>
-      <div class="scroll"><table id="bySource"></table></div>
-      <h3>By campaign</h3>
-      <div class="scroll"><table id="byCampaign"></table></div>
+      <h3 id="bySourceTitle">By source</h3>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="bySourceTitle"><table id="bySource" aria-labelledby="bySourceTitle"></table></div>
+      <h3 id="byCampaignTitle">By campaign</h3>
+      <div class="scroll" tabindex="0" role="region" aria-labelledby="byCampaignTitle"><table id="byCampaign" aria-labelledby="byCampaignTitle"></table></div>
       <h3>Import a report</h3>
       <p class="hint">Export a CSV file with one row per day. Costs are read as US dollars. Importing the same days again replaces them.</p>
       <label>From <select id="csvSource"><option>Google Ads</option><option>Meta Ads</option><option>Yandex Direct</option><option>Google Analytics</option><option>Yandex Metrica</option><option>Other</option></select></label>
@@ -177,14 +177,14 @@
       <p class="hint">Media owners' profiles are visible to signed-in users. Choose who sees your phone and Telegram under Settings.</p>
       <button id="updateProfile">Save profile</button>
       <div id="socialBox" hidden>
-        <h3>Your social channels</h3>
+        <h2 class="sub">Your social channels</h2>
         <ul id="socials"></ul>
         <label>Platform <select id="splatform"><option>Instagram</option><option>Telegram</option><option>YouTube</option><option>TikTok</option></select></label>
         <label>Channel link <input id="slink" type="url" maxlength="200" placeholder="https://"></label>
         <label>Followers <input id="sfollowers" type="number" min="0"></label>
         <button id="addSocial">Add channel</button>
       </div>
-      <h3>Your recent activity</h3>
+      <h2 class="sub">Your recent activity</h2>
       <ul id="activity"></ul>
     </section>
     <section id="ordersBox" hidden>

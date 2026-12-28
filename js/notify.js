@@ -54,7 +54,11 @@
   }
 
   $("bell").onclick = () => toggle($("noteBox").hidden);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("noteBox").hidden) toggle(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || $("noteBox").hidden) return;
+    toggle(false);
+    $("bell").focus();
+  });
 
   window.Notify = {
     start(userId, userRole) {

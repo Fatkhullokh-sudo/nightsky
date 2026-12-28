@@ -140,6 +140,14 @@
     draw();
   };
   canvas.onpointerup = canvas.onpointercancel = () => (drag = null);
+  /* The same moves with a single click or the keyboard, for people who cannot drag. */
+  document.querySelectorAll("[data-move]").forEach((b) => (b.onclick = () => {
+    const target = document.querySelector("[name=drag]:checked").value === "image" ? image : text;
+    const [dx, dy] = b.dataset.move.split(",").map(Number);
+    target.x += dx * canvas.width * 0.03;
+    target.y += dy * canvas.width * 0.03;
+    draw();
+  }));
 
   $("sExport").onclick = () => canvas.toBlob((blob) => {
     const a = el("a", "", { href: URL.createObjectURL(blob), download: `nightsky-${$("sFormat").value}.png` });

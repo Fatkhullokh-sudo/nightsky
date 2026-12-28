@@ -89,6 +89,8 @@
       write("ns-theme", v);
     });
   panel.append(languages, theme, privacyBox);
+  panel.setAttribute("role", "region");
+  panel.setAttribute("aria-label", "Settings");
   document.body.append(panel);
 
   const button = document.getElementById("settingsBtn");
@@ -99,7 +101,11 @@
     button.setAttribute("aria-expanded", String(open));
   };
   button.onclick = () => toggle(panel.hidden);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") toggle(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || panel.hidden) return;
+    toggle(false);
+    button.focus();
+  });
 
   /* Signed-in people choose what others may see. */
   function privacy(options) {

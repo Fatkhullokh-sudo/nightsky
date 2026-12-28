@@ -75,7 +75,9 @@
   function card(l) {
     const li = el("li", "", { className: "product" });
     const media = el("a", "", { href: `#p/${l.id}`, className: "media" });
-    media.setAttribute("aria-label", l.name);
+    /* The picture repeats the title link below, so keyboards and screen readers skip it. */
+    media.tabIndex = -1;
+    media.setAttribute("aria-hidden", "true");
     media.append(picture(l, 0), picture(l, 2));
     const heart = button(wish.includes(String(l.id)) ? "♥" : "♡", "heart", () => {
       toggleWish(l.id);
@@ -96,7 +98,12 @@
     price.append(el("b", money(l.price)), el("span", ` / ${l.unit}`));
     const actions = el("div", "", { className: "actions" });
     actions.append(button("Add to basket", "primary", () => add(String(l.id))), button("Quick view", "", () => quickView(l)));
-    li.append(media, heart, own(el("h3", l.name)), el("p", [l.channel, l.platform, l.format].filter(Boolean).join(" · "), { className: "soft" }), price);
+    const title = el("h3", "", { id: `item${l.id}` });
+    title.append(el("a", l.name, { href: `#p/${l.id}` }));
+    heart.setAttribute("aria-describedby", title.id);
+    actions.querySelectorAll("button").forEach((b) => b.setAttribute("aria-describedby", title.id));
+    box.setAttribute("aria-describedby", title.id);
+    li.append(media, heart, own(title), el("p", [l.channel, l.platform, l.format].filter(Boolean).join(" · "), { className: "soft" }), price);
     if (l.example) li.append(el("p", "Example", { className: "tag" }));
     li.append(actions, label);
     return li;
@@ -201,6 +208,7 @@
     const details = el("a", "Full details", { href: `#p/${l.id}` });
     details.onclick = () => $("quick").close();
     $("quickBody").replaceChildren(wrap, details);
+    $("quick").setAttribute("aria-label", "Quick view");
     $("quick").showModal();
   }
 
@@ -305,6 +313,7 @@
     ["Channel", "Platform", "Format", "On air", "Viewers (owner's figure)"].forEach((k) =>
       row(k, chosen.map((l) => (facts(l).find(([name]) => name === k) || [k, "-"])[1])));
     $("quickBody").replaceChildren(el("h2", "Compare"), table);
+    $("quick").setAttribute("aria-label", "Compare");
     $("quick").showModal();
   }
 

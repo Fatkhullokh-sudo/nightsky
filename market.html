@@ -15,7 +15,7 @@
 </head>
 <body class="has-side">
   <script>try{if(localStorage.getItem("ns-side")==="small")document.body.classList.add("side-small")}catch(e){}</script>
-  <p class="announce">Test version: payment is simulated and no money moves.</p>
+  <aside class="announce" aria-label="Notice">Test version: payment is simulated and no money moves.</aside>
   <header class="top"><button type="button" class="side-toggle" aria-controls="side" aria-expanded="false">Menu</button>
     <a class="brand" href="index.html">NightSky</a>
     <input id="search" type="search" placeholder="Search placements" aria-label="Search placements">
@@ -48,7 +48,7 @@
         <label>Channel <select id="fChannel"><option value="">All types</option><option>Billboard</option><option>Bus</option><option>TV</option><option>Radio</option><option>Telegram</option><option>Blogger</option></select></label>
         <label>Highest price, USD <input id="fMax" type="number" min="0"></label>
         <label>Sort <select id="fSort"><option value="new">Newest first</option><option value="audience">Most viewers</option><option value="low">Lowest price</option><option value="high">Highest cost</option></select></label>
-        <p><b id="found"></b> <span>found</span></p>
+        <p role="status"><b id="found"></b> <span>found</span></p>
         <button type="button" id="compareBtn" class="primary" hidden>Compare <b id="compareCount"></b></button>
       </div>
       <ul id="grid" class="grid"></ul>
@@ -62,8 +62,8 @@
     <nav aria-label="Footer"><a href="market.html">Placements</a><a href="live.html#signup">Sell your space</a></nav>
     <nav aria-label="Help"><a href="info.html#about">About us</a><a href="info.html#contact">Contact us</a><a href="info.html#faq">Questions</a><a href="info.html#delivery">Delivery and refunds</a><a href="info.html#privacy">Privacy policy</a><a href="info.html#terms">Terms and conditions</a></nav>
   </footer>
-  <dialog id="quick"><button type="button" class="close" aria-label="Close">×</button><div id="quickBody"></div></dialog>
-  <dialog id="drawer"><button type="button" class="close" aria-label="Close">×</button><h2>Your basket</h2><div id="drawerBody"></div></dialog>
+  <dialog id="quick" aria-label="Quick view"><button type="button" class="close" aria-label="Close">×</button><div id="quickBody"></div></dialog>
+  <dialog id="drawer" aria-labelledby="drawerTitle"><button type="button" class="close" aria-label="Close">×</button><h2 id="drawerTitle">Your basket</h2><div id="drawerBody"></div></dialog>
   <p id="toast" role="status"></p>
   <script src="js/vendor/supabase.js?v=19"></script>
   <script src="js/config.js?v=19"></script>

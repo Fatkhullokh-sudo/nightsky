@@ -19,3 +19,4 @@
 .cal .head { border: 0; color: var(--soft); }
 .calnav { display: flex; justify-content: space-between; align-items: center; }
 @media (max-width: 1000px) { .mapwrap { grid-template-columns: 1fr; } .maplist { order: 2; height: auto; max-height: 340px; min-height: 0; } #map { height: 55vh; } .detail-grid { grid-template-columns: 1fr; } }
+.leaflet-control-attribution a { text-decoration: underline; }

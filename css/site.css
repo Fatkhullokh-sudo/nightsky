@@ -140,3 +140,17 @@ footer { display: flex; flex-wrap: wrap; gap: 1.5rem; justify-content: center; p
 
 /* Very narrow phones: the header buttons move to a second line instead of off the screen. */
 @media (max-width: 420px) { .bar { flex-wrap: wrap; row-gap: .5rem; padding-left: .9rem; padding-right: .9rem; gap: .5rem; } }
+
+/* Accessibility: the amber outline button and focus ring are too pale on the light background. */
+[data-theme=light] .bar .ai-connect { color: #7a5200; border-color: #7a5200; }
+[data-theme=light] :focus-visible { outline-color: #8a5a00; }
+[data-theme=light] :is(.panel, .closing) :focus-visible { outline-color: var(--amber); }
+[data-theme=light] .hero input, [data-theme=light] .calc input[type=number] { border-color: #7d77a8; }
+html { scroll-padding-top: 9rem; }
+
+.street.paused * { animation-play-state: paused !important; }
+.pause-motion { background: none; color: inherit; border: 1px solid var(--mist); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
+.pause-motion[aria-pressed=true] { border-width: 2px; }
+@media (prefers-reduced-motion: reduce) { .pause-motion { display: none; } }
+/* The pale sections need the darker ring in both themes. */
+.block.light :focus-visible { outline-color: #8a5a00; }

@@ -6,7 +6,7 @@
 .side nav a { display: flex; align-items: center; gap: .7rem; min-height: 38px; padding: .4rem .6rem; border-radius: 9px; color: #e6e5f2; text-decoration: none; }
 .side nav a:hover { background: rgba(255,255,255,.08); color: #fff; }
 .side a:focus-visible, .side button:focus-visible, .side-toggle:focus-visible { outline: 2px solid #ffb547; outline-offset: -2px; }
-.side nav a[aria-current=page] { background: #e600a8; color: #fff; font-weight: 700; }
+.side nav a[aria-current=page] { background: #c4008f; color: #fff; font-weight: 700; }
 .side svg { flex: none; width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .side nav b { margin-left: auto; }
 .side nav a[data-count]::after { content: attr(data-count); margin-left: auto; padding: 0 .45rem; border-radius: 999px; background: #ffb547; color: #17152f; font-size: .75rem; font-weight: 700; }
@@ -57,3 +57,8 @@
 .myai .actions button:disabled { opacity: .5; }
 /* The sidebar already shows the name on wide screens. */
 @media (min-width: 901px) { .has-side .top .brand { visibility: hidden; } .side-small .top .brand { visibility: visible; } }
+.marker-cluster div { color: #17123f; }
+.skip-link { position: absolute; left: -999px; top: .5rem; z-index: 50; background: #fff; color: #0e0a3a; padding: .5rem .8rem; border-radius: 8px; }
+.skip-link:focus { left: .5rem; }
+.side-close { display: none; margin: 0 .6rem; min-height: 36px; border: 1px solid rgba(255,255,255,.35); border-radius: 9px; background: none; color: #fff; font: inherit; cursor: pointer; }
+@media (max-width: 900px) { .side-close { display: block; flex: none; } }

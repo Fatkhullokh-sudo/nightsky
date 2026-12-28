@@ -116,3 +116,12 @@ th:first-child, td:first-child { text-align: left; }
 
 .reflink { font-weight: 700; overflow-wrap: anywhere; }
 a.tile { display: block; text-decoration: none; color: var(--ink); }
+
+/* Accessibility: focus rings and field borders need 3:1 against the page. */
+:focus-visible { outline-color: #9a6500; }
+[data-theme=dark] :focus-visible, .top :focus-visible { outline-color: #ffc857; }
+input, select, textarea { border-color: #7d77a8; }
+[data-theme=dark] input, [data-theme=dark] select, [data-theme=dark] textarea { border-color: #7a72c0; }
+html { scroll-padding-top: 5rem; }
+@media (max-width: 760px) { html { scroll-padding-top: 8rem; } }
+h2.sub { font-size: 1.05rem; margin: 2rem 0 .75rem; }

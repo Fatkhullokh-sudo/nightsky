@@ -10,9 +10,17 @@
     $("menuBtn").setAttribute("aria-expanded", String(open));
     $("menu").classList.toggle("open", open);
   };
-  $("menuBtn").onclick = () => setMenu($("menuBtn").getAttribute("aria-expanded") !== "true");
+  $("menuBtn").onclick = () => {
+    const open = $("menuBtn").getAttribute("aria-expanded") !== "true";
+    setMenu(open);
+    if (open) $("menu").querySelector("a, button").focus();
+  };
   $("menu").addEventListener("click", (e) => { if (e.target.closest("a")) setMenu(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || $("menuBtn").getAttribute("aria-expanded") !== "true") return;
+    setMenu(false);
+    $("menuBtn").focus();
+  });
   const onScroll = () => $("bar").classList.toggle("scrolled", window.scrollY > 10);
   window.addEventListener("scroll", onScroll, { passive: true });
   onScroll();
@@ -43,6 +51,11 @@
     if (spot) choose(["billboard", "bus", "phone", "tv"].find((n) => spot.classList.contains(n)));
   });
   paint();
+  $("pauseMotion").onclick = (e) => {
+    const paused = e.currentTarget.getAttribute("aria-pressed") !== "true";
+    e.currentTarget.setAttribute("aria-pressed", String(paused));
+    $("street").classList.toggle("paused", paused);
+  };
 
   /* Ad type explorer */
   const TYPES = [
