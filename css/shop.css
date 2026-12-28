@@ -93,3 +93,6 @@ footer a { display: block; color: #fff; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 @media (max-width: 520px) { .top nav { gap: 0; width: 100%; justify-content: space-between; } .top nav a, .top nav button { padding: .3rem .25rem; font-size: .85rem; } }
+
+/* Long Russian and Uzbek words in headings wrap instead of widening small screens. */
+h1, h2 { overflow-wrap: break-word; }

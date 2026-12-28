@@ -54,11 +54,9 @@
   foot.append(fold);
   side.append(brand, nav, foot);
 
-  const toggle = el("button", "side-toggle", "Menu");
-  toggle.type = "button";
-  toggle.setAttribute("aria-controls", "side");
+  /* The button is already in the page so that the header does not move when this script runs. */
+  const toggle = header.querySelector(".side-toggle");
   const shade = el("div", "side-shade");
-  header.prepend(toggle);
   document.body.append(side, shade);
   document.body.classList.add("has-side");
 

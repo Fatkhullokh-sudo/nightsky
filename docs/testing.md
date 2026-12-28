@@ -10,7 +10,7 @@ reaches the production database.
 | Missing files, cache versions, duplicate ids, server keys | `node scripts/check-site.js` |
 | Edge Function types | `deno check supabase/functions/advisor/index.ts` |
 | Database rules (needs a local PostgreSQL) | `sh supabase/tests/run.sh` |
-| Browser tests | `cd tests/browser && npm ci && npx playwright install chromium && npx playwright test pages flows features` |
+| Browser tests | `cd tests/browser && npm ci && npx playwright install chromium && npx playwright test pages flows features layout` |
 | Lighthouse baseline (report only) | `cd tests/browser && node lighthouse.js` |
 | Layout at 8 screen widths (report only) | `cd tests/browser && node layout.js` |
 | Accessibility | `cd tests/browser && npx playwright test a11y` |

@@ -7,13 +7,16 @@
   <title>NightSky creative studio</title>
   <meta name="description" content="Design an ad and preview it on a billboard, bus, screen or Telegram.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=optional">
   <link rel="stylesheet" href="css/shop.css?v=19">
   <link rel="stylesheet" href="css/nav.css?v=19">
   <link rel="stylesheet" href="css/studio.css?v=19">
+  <!-- Uzbek and Russian are applied by script. Hold the first paint until then, so the page does not move. -->
+  <script>try{if((localStorage.getItem("ns-lang")||"en")!=="en"){var h=document.createElement("link");h.rel="expect";h.href="#page-end";h.setAttribute("blocking","render");document.head.appendChild(h)}}catch(e){}</script>
 </head>
-<body>
-  <header class="top"><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
+<body class="has-side">
+  <script>try{if(localStorage.getItem("ns-side")==="small")document.body.classList.add("side-small")}catch(e){}</script>
+  <header class="top"><button type="button" class="side-toggle" aria-controls="side" aria-expanded="false">Menu</button><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
   <main id="main">
     <h1>Creative studio</h1>
     <p class="soft">Design an ad, see it on the placement, save it and download the picture. Everything stays in this browser.</p>
@@ -34,7 +37,7 @@
       </section>
       <div>
         <section class="panel">
-          <canvas id="sCanvas" aria-label="Preview of your ad"></canvas>
+          <canvas id="sCanvas" width="1200" height="720" aria-label="Preview of your ad"></canvas>
           <p id="sCheck" class="soft"></p>
           <p><button type="button" id="sExport" class="primary">Download preview</button> <button type="button" id="sSave">Save draft</button></p>
           <p id="sMsg" role="status"></p>
@@ -53,5 +56,6 @@
   <script src="js/myai.js?v=19"></script>
   <script src="js/core.js?v=19"></script>
   <script src="js/studio.js?v=19"></script>
+  <div id="page-end" hidden></div>
 </body>
 </html>

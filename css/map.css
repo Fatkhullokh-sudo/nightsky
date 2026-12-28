@@ -1,5 +1,8 @@
 .filters { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin: .75rem 0; }
 .filters p { margin: 0 0 .5rem; }
+/* The city list is filled by script; a fixed width keeps the row from re-wrapping when it grows. */
+#mCity { width: 10rem; }
+#mFound { display: inline-block; min-width: 2ch; }
 .mapwrap { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; }
 #map { height: 70vh; min-height: 360px; border-radius: 14px; border: 1px solid var(--line); background: #dfe3ee; z-index: 0; }
 .maplist { list-style: none; margin: 0; padding: 0; height: 70vh; min-height: 360px; overflow-y: auto; }

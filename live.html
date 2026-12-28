@@ -7,12 +7,15 @@
   <title>NightSky: log in and your account</title>
   <script src="js/boot.js?v=19"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=optional">
   <link rel="stylesheet" href="css/account.css?v=19">
   <link rel="stylesheet" href="css/nav.css?v=19">
+  <!-- Uzbek and Russian are applied by script. Hold the first paint until then, so the page does not move. -->
+  <script>try{if((localStorage.getItem("ns-lang")||"en")!=="en"){var h=document.createElement("link");h.rel="expect";h.href="#page-end";h.setAttribute("blocking","render");document.head.appendChild(h)}}catch(e){}</script>
 </head>
-<body>
-  <header class="top">
+<body class="has-side">
+  <script>try{if(localStorage.getItem("ns-side")==="small")document.body.classList.add("side-small")}catch(e){}</script>
+  <header class="top"><button type="button" class="side-toggle" aria-controls="side" aria-expanded="false">Menu</button>
     <a class="brand" href="index.html">NightSky</a>
     <button type="button" id="bell" class="head-btn" aria-expanded="false" aria-controls="noteBox" hidden>Notifications</button>
     <button type="button" id="settingsBtn" class="head-btn" aria-expanded="false">Settings</button>
@@ -211,5 +214,6 @@
   <script src="js/live.js?v=19"></script>
   <script src="js/menu.js?v=19"></script>
   <footer><span>NightSky, Tashkent</span> <a href="index.html">Home</a></footer>
+  <div id="page-end" hidden></div>
 </body>
 </html>
