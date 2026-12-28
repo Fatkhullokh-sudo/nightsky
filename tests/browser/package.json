@@ -1,0 +1,13 @@
+{
+  "name": "nightsky-browser-tests",
+  "private": true,
+  "scripts": {
+    "test": "playwright test",
+    "test:a11y": "playwright test a11y"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.63.0",
+    "lighthouse": "13.9.1"
+  }
+}

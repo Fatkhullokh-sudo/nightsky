@@ -1,0 +1,12 @@
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Supabase publishable keys are public by design; row level security controls access"
+regexTarget = "secret"
+regexes = ['''^sb_publishable_[A-Za-z0-9_-]+$''']
+
+[[allowlists]]
+description = "Two invented keys in a test on a paused branch (ns-002)"
+regexTarget = "secret"
+regexes = ['''^sk-secret-123456$''', '''^sk-or-v1-abcdef123456$''']
