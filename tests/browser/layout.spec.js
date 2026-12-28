@@ -84,13 +84,19 @@ for (const role of [null, "advertiser"]) {
 
 /* Scripts are slowed down so that the first paint happens before they have all run, as on a slow line. */
 for (const name of ["index", "campaigns", "market", "map", "studio", "info", "live"]) {
-  for (const lang of LANGS) {
-    test(`stays still while loading: ${name}.html, ${lang}`, async ({ context, page }) => {
+  for (const [lang, wide] of [...LANGS.map((l) => [l, false]), ["en", true]]) {
+    test(`stays still while loading: ${name}.html, ${lang}${wide ? ", wide font" : ""}`, async ({ context, page }) => {
       await useLanguage(page, lang);
       await context.route("**/js/**", async (route) => {
         await new Promise((r) => setTimeout(r, 60));
         await route.fallback();
       });
+      if (wide) {
+        await context.route("**/css/*.css*", async (route) => {
+          const response = await route.fetch();
+          await route.fulfill({ response, body: (await response.text()) + WIDE_FONT });
+        });
+      }
       await page.addInitScript(() => {
         window.shift = 0;
         new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) window.shift += e.value; }))
