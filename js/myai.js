@@ -126,7 +126,7 @@
   const close = el("button", "Close", { type: "button" });
   const actions = el("div", "", { className: "actions" });
   actions.append(connect, find, disconnect, close);
-  dialog.append(el("h2", "Connect your own AI"),
+  dialog.append(el("h2", "Connect your own AI", { id: "myaiTitle" }),
     el("p", "Your questions go from this browser straight to the AI you choose. NightSky's server never sees your key."),
     field("AI", provider), rows.base, rows.key, rows.model, list, help, rememberRow, status, actions);
 
@@ -226,6 +226,7 @@
   }
   openButton.onclick = open;
 
+  dialog.setAttribute("aria-labelledby", "myaiTitle");
   document.body.append(dialog);
   (document.querySelector(".side-foot") || document.getElementById("menu"))?.prepend(openButton);
   paint();

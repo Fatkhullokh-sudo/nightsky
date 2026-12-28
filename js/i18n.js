@@ -3,6 +3,14 @@
   "use strict";
   const words = {
     uz: {
+      "Notice": "Eslatma",
+      "Pause animation": "Animatsiyani to‘xtatish",
+      "Close menu": "Menyuni yopish",
+      "Move up": "Yuqoriga surish",
+      "Move down": "Pastga surish",
+      "Move left": "Chapga surish",
+      "Move right": "O‘ngga surish",
+      "Campaign results": "Kampaniya natijalari",
       "Placements": "Joylar",
       "Referrals": "Referal havolalar",
       "Count link clicks": "Havola bosilishini sanang",
@@ -551,6 +559,14 @@
       "You reached today's limit of 20 questions.": "Bugungi 20 ta savol limiti tugadi.",
     },
     ru: {
+      "Notice": "Уведомление",
+      "Pause animation": "Остановить анимацию",
+      "Close menu": "Закрыть меню",
+      "Move up": "Сдвинуть вверх",
+      "Move down": "Сдвинуть вниз",
+      "Move left": "Сдвинуть влево",
+      "Move right": "Сдвинуть вправо",
+      "Campaign results": "Результаты кампаний",
       "Placements": "Размещения",
       "Referrals": "Реферальные ссылки",
       "Count link clicks": "Считайте переходы",

@@ -31,7 +31,7 @@
         <label>Font <select id="sFont"><option value="Unbounded">Unbounded</option><option value="Onest">Onest</option><option value="Georgia">Georgia</option><option value="monospace">Monospace</option></select></label>
         <label>Text size <input id="sSize" type="range" min="50" max="180" value="100"></label>
         <div class="row"><label>Background <input id="sBg" type="color" value="#17152f"></label><label>Text <input id="sInk" type="color" value="#ffffff"></label><label>Button <input id="sAccent" type="color" value="#ffb547"></label></div>
-        <fieldset><legend>Dragging moves</legend><label class="check"><input type="radio" name="drag" value="text" checked><span>Text</span></label><label class="check"><input type="radio" name="drag" value="image"><span>Picture</span></label></fieldset>
+        <fieldset><legend>Dragging moves</legend><label class="check"><input type="radio" name="drag" value="text" checked><span>Text</span></label><label class="check"><input type="radio" name="drag" value="image"><span>Picture</span></label><div class="nudge"><button type="button" data-move="0,-1">Move up</button><button type="button" data-move="0,1">Move down</button><button type="button" data-move="-1,0">Move left</button><button type="button" data-move="1,0">Move right</button></div></fieldset>
         <button type="button" id="sIdeas">Suggest headlines with AI</button>
         <ul id="sIdeaList"></ul>
       </section>

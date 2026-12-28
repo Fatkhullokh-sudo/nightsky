@@ -146,7 +146,9 @@
         on.onchange = () => { a.on = on.checked; save(); };
         table.append(row([own(el("span", nameOf(a.platform))), `$${a.budget}`, money(t.spend), count(t.clicks), rate(t.ctr), count(t.conversions), money(t.cpa), on]));
       });
-      const scroll = el("div", "", { className: "scroll" });
+      const scroll = el("div", "", { className: "scroll", tabIndex: 0 });
+      scroll.setAttribute("role", "region");
+      scroll.setAttribute("aria-label", "Campaign results");
       scroll.append(table);
       box.append(head, scroll);
       return box;

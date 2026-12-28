@@ -52,23 +52,42 @@
   const fold = el("button", "side-fold", "Collapse menu");
   fold.type = "button";
   foot.append(fold);
-  side.append(brand, nav, foot);
+  const close = el("button", "side-close", "Close menu");
+  close.type = "button";
+  side.append(brand, close, nav, foot);
 
   /* The button is already in the page so that the header does not move when this script runs. */
   const toggle = header.querySelector(".side-toggle");
   const shade = el("div", "side-shade");
-  document.body.append(side, shade);
+  /* First in the page, so the keyboard reaches the menu where it is seen: before the content. */
+  document.body.prepend(side, shade);
+  if (document.getElementById("main")) {
+    const skip = el("a", "skip-link", "Skip to content");
+    skip.href = "#main";
+    skip.onclick = (e) => { /* several pages use the address for their own screens */
+      e.preventDefault();
+      const main = document.getElementById("main");
+      main.tabIndex = -1;
+      main.focus();
+    };
+    document.body.prepend(skip);
+  }
   document.body.classList.add("has-side");
 
   const drawer = (open) => {
     document.body.classList.toggle("side-open", open);
     toggle.setAttribute("aria-expanded", String(open));
+    /* While the drawer is open, the page behind it cannot be reached. */
+    [...document.body.children].forEach((n) => { if (n !== side && n !== shade && n.tagName !== "DIALOG") n.inert = open; });
   };
+  const isOpen = () => document.body.classList.contains("side-open");
+  const shut = () => { if (isOpen()) { drawer(false); toggle.focus(); } };
   drawer(false);
-  toggle.onclick = () => drawer(!document.body.classList.contains("side-open"));
-  shade.onclick = () => drawer(false);
+  toggle.onclick = () => { drawer(true); close.focus(); };
+  shade.onclick = close.onclick = shut;
+  matchMedia("(min-width: 901px)").addEventListener("change", () => drawer(false));
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) drawer(false); });
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") drawer(false); });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") shut(); });
 
   const folded = (on) => {
     document.body.classList.toggle("side-small", on);
