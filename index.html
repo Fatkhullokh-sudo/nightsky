@@ -7,9 +7,11 @@
   <title>NightSky: book ads across Tashkent from one website</title>
   <meta name="description" content="Book billboards, bus ads, TV, radio and bloggers in Uzbekistan from one website.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=optional">
   <link rel="stylesheet" href="css/site.css?v=19">
   <link rel="stylesheet" href="css/nav.css?v=19">
+  <!-- Uzbek and Russian are applied by script. Hold the first paint until then, so the page does not move. -->
+  <script>try{if((localStorage.getItem("ns-lang")||"en")!=="en"){var h=document.createElement("link");h.rel="expect";h.href="#page-end";h.setAttribute("blocking","render");document.head.appendChild(h)}}catch(e){}</script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
@@ -18,6 +20,7 @@
     <button type="button" id="menuBtn" class="menu-btn" aria-expanded="false" aria-controls="menu">Menu</button>
     <button type="button" id="settingsBtn" class="head-btn" aria-expanded="false">Settings</button>
     <nav id="menu" aria-label="Main">
+      <button type="button" class="ai-connect">Connect AI</button>
       <a href="campaigns.html">Campaigns</a>
       <a href="market.html">Placements</a>
       <a href="map.html">Map</a>
@@ -123,5 +126,6 @@
   <script src="js/core.js?v=19"></script>
   <script src="js/media.js?v=19"></script>
   <script src="js/site.js?v=19"></script>
+  <div id="page-end" hidden></div>
 </body>
 </html>

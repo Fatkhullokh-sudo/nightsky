@@ -17,6 +17,7 @@
 .totals-row b { font-size: 1.4rem; }
 .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
 .charts .panel { margin: 0; min-width: 0; }
+.charts .body { min-height: 13.5rem; } /* the chart is drawn by script; keep its room */
 .peak { float: right; color: var(--soft); font-size: .8rem; }
 .plot { display: flex; align-items: stretch; gap: 2px; height: 150px; border-bottom: 1px solid var(--line); margin-bottom: 1.4rem; }
 .plot .col { flex: 1; min-width: 0; max-width: 48px; position: relative; display: flex; align-items: flex-end; justify-content: center; padding: 0; border: 0; background: none; border-radius: 0; }

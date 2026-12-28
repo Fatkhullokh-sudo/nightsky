@@ -103,7 +103,8 @@
   const own = (node) => { node.setAttribute("data-no-i18n", ""); return node; };
   const field = (label, input) => { const l = el("label"); l.append(el("span", label), input); return l; };
 
-  const openButton = el("button", "", { type: "button", className: "ai-connect" });
+  /* The home page has the button in its markup already; elsewhere it is created here. */
+  const openButton = document.querySelector("button.ai-connect") || el("button", "", { type: "button", className: "ai-connect" });
   const dialog = el("dialog", "", { className: "myai" });
   const provider = own(el("select"));
   provider.append(...Object.entries(PROVIDERS).map(([id, p]) => el("option", p.name, { value: id })));
