@@ -18,6 +18,7 @@ Waiting for review. Not merged, not deployed, no database change.
 | Page, flow, feature, layout, keyboard and foundation browser tests | 165 of 165 (the two token tests were fixed and rerun) |
 | Accessibility (axe, light and dark, three languages) | 116 of 116 |
 | Sideways scroll, 112 page views | none |
+| GitHub checks on PR #11 (includes database tests and secret scan) | all passed |
 | Site check and script syntax | 0 problems |
 
 Theme and language synchronisation (`tests/browser/foundation.spec.js`, desktop and phone):
@@ -29,20 +30,20 @@ are now local, so it checks the preload and that all three Inter faces use `font
 
 ## Performance against PR #10
 
-Lighthouse, mobile. PR #10 figures are from GitHub's run; the others from the review machine, so
-compare the last two columns.
+Lighthouse, mobile (score, LCP). Compare GitHub with GitHub, and the last two columns with each other.
 
-| Page | PR #10 (GitHub) | PR #10 (same machine) | Phase 3.1 (same machine) |
-|---|---|---|---|
-| Home | 98, LCP 1.9s | not repeated | 98, 1.9s |
-| Campaigns | 98, 2.0s | not repeated | 98, 2.0s |
-| Placements | 95, 2.4s | 87, 3.1s (9 runs) | 88, 3.1s |
-| Map | 89, 2.9s | 91, 2.8s (5 runs) | 91, 2.8s |
-| Studio | 98, 1.9s | not repeated | 98, 2.0s |
-| Account | 87, 3.2s | 83, 3.5s (9 runs) | 82, 3.6s |
+| Page | PR #10 on GitHub | Phase 3.1 on GitHub | PR #10, review machine | Phase 3.1, review machine |
+|---|---|---|---|---|
+| Home | 98, 1.9s | 98, 1.9s | not repeated | 98, 1.9s |
+| Campaigns | 98, 2.0s | 98, 2.0s | not repeated | 98, 2.0s |
+| Placements | 95, 2.4s | **88, 3.1s** | 87, 3.1s (9 runs) | 88, 3.1s (9 runs) |
+| Map | 89, 2.9s | 91, 2.8s | 91, 2.8s (5 runs) | 91, 2.8s (5 runs) |
+| Studio | 98, 1.9s | 98, 2.0s | not repeated | 98, 2.0s |
+| Account | 87, 3.2s | 95, 2.4s | 83, 3.5s (9 runs) | 82, 3.6s (9 runs) |
 
-Placements and Account vary a lot between runs (Account measured 82 to 93). Side by side they match
-the old version. Accessibility is 100 and layout shift 0.00 on phone; Studio desktop shows 0.01.
+Placements is lower on GitHub than PR #10 was. On one machine, old and new measure the same, and
+Account moved the opposite way on GitHub, so this looks like run-to-run variation. It is not proven.
+Accessibility is 100 everywhere. Layout shift is 0.00, except 0.01 on Studio desktop in the review run.
 
 ## Screenshots
 
@@ -67,4 +68,4 @@ Phone: home [Uzbek](index-phone-uz.jpg), [Russian](index-phone-ru.jpg); account
 - Some Uzbek and Russian text is still English: listing types and price units, the Help "About" text, 404, tab titles.
 - Studio still loads two Google fonts, offered as fonts for the ad itself.
 - Spacing and type sizes are not tokens yet.
-- Chromium only. No real phone or screen reader. Database tests were not run locally; no database file changed.
+- Chromium only. No real phone or screen reader. Database tests ran on GitHub only.
