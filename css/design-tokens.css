@@ -1,0 +1,33 @@
+/* NightSky design tokens: every shared colour, corner and font. Pages use these names and never
+   define their own theme colours. See docs/design/tokens.md. */
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: optional; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2190-2199, U+2212; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: optional; unicode-range: U+0100-02BA, U+02BD-02C5, U+1E00-1EFF, U+20A0-20AB, U+2C60-2C7F; }
+@font-face { font-family: "Inter"; src: url("fonts/inter-cyrillic-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: optional; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+
+:root {
+  color-scheme: light;
+  --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --r-control: 6px; --r-panel: 8px; --r-frame: 12px;
+
+  --bg: #F6F7FB; --surface: #FFFFFF; --raised: #EEF0F7; --tint: #E3E4FC;
+  --border: #DDE1EC; --field: #737D96;
+  --text: #101729; --muted: #536079; --link: #3B3EC4; --ring: #3B3EC4;
+  --fill: #4B4ED6; --fill-hover: #3B3EC4; --on-fill: #FFFFFF;
+  --success: #12703A; --warning: #8A5A00; --danger: #B92B2B;
+  --warning-bg: #FCEBC4;
+
+  /* The app's frame (header, sidebar, footer) stays night-coloured in both themes. */
+  --chrome-bg: #101729; --chrome-raised: #1B263D; --chrome-line: #29354D; --chrome-field: #64748F;
+  --chrome-text: #F1F5F9; --chrome-muted: #94A3B8; --chrome-accent: #A5B4FC;
+  --brand: #5558E6;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B1020; --surface: #151E32; --raised: #1B263D; --tint: #28285C;
+  --border: #29354D; --field: #64748F;
+  --text: #F1F5F9; --muted: #94A3B8; --link: #A5B4FC; --ring: #A5B4FC;
+  --fill: #5558E6; --fill-hover: #4A4CD4;
+  --success: #22C55E; --warning: #F59E0B; --danger: #F87171;
+  --warning-bg: #3D2F0B;
+}

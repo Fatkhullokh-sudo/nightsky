@@ -1,8 +1,27 @@
 # Phase 3: Unified Product Design (proposal)
 
-Status: **waiting for approval.** No site code has changed. Nothing is merged or deployed, and the database is untouched.
+Status: **approved conditionally.** Phase 3.1 (foundation) is described in
+[`../phase-3-1/README.md`](../phase-3-1/README.md). Nothing is merged or deployed, and the database is untouched.
 
 Branch `design/phase-3-unified`, based on PR #10 (`feeb02b`).
+
+## Approved, with changes
+
+Indigo, Inter, Lucide icons, System theme by default, shared tokens and app shell, a Settings page,
+sidebar / tablet rail / phone drawer, English, Uzbek and Russian.
+
+Sidebar grouping for Phase 3.2 (planned items are labelled and cannot be clicked):
+
+| Group | Items |
+|---|---|
+| Workspace | Overview, Campaigns, Analytics, Media Map, Studio |
+| Marketplace | Placements, Orders, Requests, Referrals |
+| Communication | Chat |
+| Intelligence | AI advisor, AI Assistant (planned) |
+| Management | Settings, Accounts (planned) |
+
+The theme script is one shared file, `js/theme.js`, not a copy inside each page.
+The sections below are the proposal as it was presented.
 
 ## Decisions needed
 

@@ -86,7 +86,7 @@
     group.clearLayers();
     markers.clear();
     found.forEach((p) => {
-      const m = L.circleMarker([p.lat, p.lng], { radius: 9, color: "#fff", weight: 2, fillColor: "#e600a8", fillOpacity: 1 });
+      const m = L.circleMarker([p.lat, p.lng], { radius: 9, color: "#fff", weight: 2, fillColor: "#5558E6", fillOpacity: 1 });
       m.bindTooltip(el("span", `${p.name} · ${money(p.price)}`));
       m.on("click", () => choose(p.id, false));
       markers.set(p.id, m);
