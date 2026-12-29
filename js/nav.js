@@ -81,17 +81,38 @@
     [...document.body.children].forEach((n) => { if (n !== side && n !== shade && n.tagName !== "DIALOG") n.inert = open; });
   };
   const isOpen = () => document.body.classList.contains("side-open");
+  /* Keep Tab within the drawer, including when the last link is reached. */
+  document.addEventListener("keydown", (e) => {
+    if (!isOpen() || e.key !== "Tab") return;
+    const stops = [...side.querySelectorAll("a[href], button:not([disabled])")]
+      .filter((n) => n.getClientRects().length);
+    if (!stops.length) return;
+    const first = stops[0], last = stops[stops.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !side.contains(document.activeElement))) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !side.contains(document.activeElement))) {
+      e.preventDefault(); first.focus();
+    }
+  });
   const shut = () => { if (isOpen()) { drawer(false); toggle.focus(); } };
   drawer(false);
   toggle.onclick = () => { drawer(true); close.focus(); };
   shade.onclick = close.onclick = shut;
-  matchMedia("(min-width: 901px)").addEventListener("change", () => drawer(false));
+  matchMedia("(min-width: 901px)").addEventListener("change", (e) => {
+    const wasOpen = isOpen();
+    drawer(false);
+    if (wasOpen && e.matches) {
+      const active = nav.querySelector("[aria-current=page]") || nav.querySelector("a");
+      if (active) active.focus();
+    }
+  });
   nav.addEventListener("click", (e) => { if (e.target.closest("a")) drawer(false); });
   document.addEventListener("keydown", (e) => { if (e.key === "Escape") shut(); });
 
   const folded = (on) => {
     document.body.classList.toggle("side-small", on);
     fold.setAttribute("aria-pressed", String(on));
+    fold.textContent = on ? "Expand menu" : "Collapse menu";
   };
   try { folded(localStorage.getItem("ns-side") === "small"); } catch (e) { folded(false); }
   fold.onclick = () => {
