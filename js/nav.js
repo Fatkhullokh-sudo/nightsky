@@ -81,6 +81,19 @@
     [...document.body.children].forEach((n) => { if (n !== side && n !== shade && n.tagName !== "DIALOG") n.inert = open; });
   };
   const isOpen = () => document.body.classList.contains("side-open");
+  /* Keep Tab within the drawer, including when the last link is reached. */
+  document.addEventListener("keydown", (e) => {
+    if (!isOpen() || e.key !== "Tab") return;
+    const stops = [...side.querySelectorAll("a[href], button:not([disabled])")]
+      .filter((n) => n.getClientRects().length);
+    if (!stops.length) return;
+    const first = stops[0], last = stops[stops.length - 1];
+    if (e.shiftKey && (document.activeElement === first || !side.contains(document.activeElement))) {
+      e.preventDefault(); last.focus();
+    } else if (!e.shiftKey && (document.activeElement === last || !side.contains(document.activeElement))) {
+      e.preventDefault(); first.focus();
+    }
+  });
   const shut = () => { if (isOpen()) { drawer(false); toggle.focus(); } };
   drawer(false);
   toggle.onclick = () => { drawer(true); close.focus(); };
