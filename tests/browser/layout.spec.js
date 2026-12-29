@@ -112,10 +112,19 @@ for (const name of ["index", "campaigns", "market", "map", "studio", "info", "li
   }
 }
 
-/* A web font that arrives late must not move the text. */
+/* A web font that arrives late must not move the text. Inter is served by the site itself, with
+   font-display: optional. Studio also offers Google fonts for the ad being designed. */
 for (const name of ["index", "campaigns", "market", "map", "studio", "info", "live"]) {
   test(`${name}.html does not swap fonts after painting`, async ({ page }) => {
     await page.goto(`${name}.html`);
-    await expect(page.locator('link[href*="fonts.googleapis.com/css2"]')).toHaveAttribute("href", /display=optional/);
+    await expect(page.locator('link[rel="preload"][as="font"][href*="inter-latin-wght"]')).toHaveCount(1);
+    const faces = await page.evaluate(async () => {
+      await document.fonts.ready;
+      return [...document.fonts].filter((f) => f.family.replace(/"/g, "") === "Inter").map((f) => f.display);
+    });
+    expect(faces.length).toBe(3);
+    expect(faces.filter((d) => d !== "optional")).toEqual([]);
+    for (const link of await page.locator('link[href*="fonts.googleapis.com/css2"]').all())
+      await expect(link).toHaveAttribute("href", /display=optional/);
   });
 }

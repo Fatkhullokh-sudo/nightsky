@@ -2,18 +2,19 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <script>try{var t=localStorage.getItem("ns-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script src="js/theme.js?v=20"></script>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NightSky map: advertising places in Uzbekistan</title>
   <meta name="description" content="Sample advertising placements on a map of Uzbekistan.">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;700&family=Unbounded:wght@600;800&display=optional">
-  <link rel="stylesheet" href="css/shop.css?v=19">
-  <link rel="stylesheet" href="css/nav.css?v=19">
-  <link rel="stylesheet" href="css/leaflet.css?v=19">
-  <link rel="stylesheet" href="css/MarkerCluster.css?v=19">
-  <link rel="stylesheet" href="css/MarkerCluster.Default.css?v=19">
-  <link rel="stylesheet" href="css/map.css?v=19">
+  <link rel="preload" href="css/fonts/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/design-tokens.css?v=20">
+  <link rel="stylesheet" href="css/components.css?v=20">
+  <link rel="stylesheet" href="css/shop.css?v=20">
+  <link rel="stylesheet" href="css/nav.css?v=20">
+  <link rel="stylesheet" href="css/leaflet.css?v=20">
+  <link rel="stylesheet" href="css/MarkerCluster.css?v=20">
+  <link rel="stylesheet" href="css/MarkerCluster.Default.css?v=20">
+  <link rel="stylesheet" href="css/map.css?v=20">
   <!-- Uzbek and Russian are applied by script. Hold the first paint until then, so the page does not move. -->
   <script>try{if((localStorage.getItem("ns-lang")||"en")!=="en"){var h=document.createElement("link");h.rel="expect";h.href="#page-end";h.setAttribute("blocking","render");document.head.appendChild(h)}}catch(e){}</script>
 </head>
@@ -35,15 +36,15 @@
     </div>
     <section id="mDetail" class="panel" hidden aria-live="polite"></section>
   </main>
-  <script src="js/nav.js?v=19"></script>
-  <script src="js/i18n.js?v=19"></script>
-  <script src="js/settings.js?v=19"></script>
-  <script src="js/myai.js?v=19"></script>
-  <script src="js/media.js?v=19"></script>
-  <script src="js/inventory.js?v=19"></script>
-  <script src="js/vendor/leaflet.js?v=19"></script>
-  <script src="js/vendor/leaflet.markercluster.js?v=19"></script>
-  <script src="js/map.js?v=19"></script>
+  <script src="js/nav.js?v=20"></script>
+  <script src="js/i18n.js?v=20"></script>
+  <script src="js/settings.js?v=20"></script>
+  <script src="js/myai.js?v=20"></script>
+  <script src="js/media.js?v=20"></script>
+  <script src="js/inventory.js?v=20"></script>
+  <script src="js/vendor/leaflet.js?v=20"></script>
+  <script src="js/vendor/leaflet.markercluster.js?v=20"></script>
+  <script src="js/map.js?v=20"></script>
   <div id="page-end" hidden></div>
 </body>
 </html>

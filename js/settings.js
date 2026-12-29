@@ -1,4 +1,4 @@
-/* Settings panel: language, light or night mode, and what others may see. Browser and Node. */
+/* Settings panel: language, theme and what others may see. Browser and Node. */
 (function (root) {
   "use strict";
   const I18N = typeof module !== "undefined" ? require("./i18n.js") : root.I18N;
@@ -59,9 +59,9 @@
     else apply(c.target);
   }));
 
-  function setLanguage(next) {
+  function setLanguage(next, keep = true) {
     lang = next;
-    write("ns-lang", lang);
+    if (keep) write("ns-lang", lang);
     document.documentElement.lang = lang;
     apply(document.body);
   }
@@ -82,12 +82,18 @@
   const privacyBox = el("div");
   const languages = select("Language", [["en", "English"], ["uz", "O'zbekcha"], ["ru", "Русский"]], lang, setLanguage);
   languages.querySelector("select").setAttribute("data-no-i18n", "");
-  const home = document.getElementById("bar");
-  const theme = select("Appearance", home ? [["dark", "Night mode"], ["light", "Light mode"]] : [["light", "Light mode"], ["dark", "Night mode"]],
-    document.documentElement.dataset.theme || (home ? "dark" : "light"), (v) => {
-      document.documentElement.dataset.theme = v;
-      write("ns-theme", v);
-    });
+  const theme = select("Appearance", [["system", "System"], ["light", "Light mode"], ["dark", "Dark mode"]], root.Theme.mode(), (v) => root.Theme.set(v));
+  root.Theme.onChange((mode) => (theme.querySelector("select").value = mode));
+
+  /* The language chosen in another tab, or changed while this page waited in the Back cache. */
+  function followLanguage() {
+    const next = read("ns-lang") || "en";
+    if (next === lang) return;
+    setLanguage(next, false);
+    languages.querySelector("select").value = next;
+  }
+  root.addEventListener("storage", (e) => { if (e.key === "ns-lang" || e.key === null) followLanguage(); });
+  root.addEventListener("pageshow", (e) => { if (e.persisted) followLanguage(); });
   panel.append(languages, theme, privacyBox);
   panel.setAttribute("role", "region");
   panel.setAttribute("aria-label", "Settings");

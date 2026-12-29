@@ -33,6 +33,9 @@ for (const file of published) {
     [...new Set(ids.filter((id, i) => ids.indexOf(id) !== i))].forEach((id) => problems.push(`${file}: duplicate id "${id}"`));
     if (!/<html[^>]+lang="/.test(markup)) problems.push(`${file}: no page language`);
     if (!/<title>[^<]+<\/title>/.test(markup)) problems.push(`${file}: no title`);
+    /* One theme and one set of tokens everywhere, loaded before the page's own styles. */
+    for (const part of ["js/theme.js", "css/design-tokens.css", "css/components.css"])
+      if (!markup.includes(`${part}?v=`)) problems.push(`${file}: does not load ${part}`);
   }
   if (file.endsWith(".css")) for (const [, ref] of text.matchAll(/url\(["']?([^"')]+)["']?\)/g)) local(file, ref);
   const serverKey = /sb_secret_[A-Za-z0-9_-]{10,}/.test(text) || (text.match(/eyJ[\w-]+\.eyJ[\w-]+\.[\w-]+/g) || [])
