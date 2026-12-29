@@ -62,3 +62,26 @@
 .skip-link:focus { left: .5rem; }
 .side-close { display: none; margin: 0 .6rem; min-height: 36px; border: 1px solid var(--chrome-field); border-radius: var(--r-control); background: none; color: var(--chrome-text); font: inherit; cursor: pointer; }
 @media (max-width: 900px) { .side-close { display: block; flex: none; } }
+
+/* Shared application footer. Public landing page keeps its own layout. */
+footer.app-foot {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  margin-top: 3rem;
+  padding: 2rem max(1rem, calc((100% - 1168px) / 2));
+  background: var(--chrome-bg);
+  color: var(--chrome-muted);
+  --ring: var(--chrome-accent);
+}
+footer.app-foot p { margin: .4rem 0 0; }
+footer.app-foot nav { display: flex; flex-direction: column; align-items: flex-start; gap: .35rem; }
+footer.app-foot a { color: var(--chrome-text); text-decoration: none; }
+footer.app-foot a:hover { text-decoration: underline; }
+@media (max-width: 800px) {
+  footer.app-foot { grid-template-columns: 1fr 1fr; }
+  footer.app-foot > div { grid-column: 1 / -1; }
+}
+@media (max-width: 480px) {
+  footer.app-foot { grid-template-columns: 1fr; gap: 1rem; }
+}
