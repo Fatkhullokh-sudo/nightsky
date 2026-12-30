@@ -8,7 +8,7 @@ a { color: var(--link); }
 button, input, select, textarea { font: inherit; }
 :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 /* The header, sidebar and footer are night-coloured in both themes. */
-.top, .side, footer.app-foot, .street { --ring: #A5B4FC; }
+.top, .side, footer.app-foot, .street { }
 
 input, select, textarea { color: var(--text); background: var(--surface); border: 1px solid var(--field); border-radius: var(--r-control); max-width: 100%; }
 input[type=range] { background: none; border: 0; accent-color: var(--fill); }

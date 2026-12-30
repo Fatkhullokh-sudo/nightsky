@@ -16,11 +16,9 @@
 </head>
 <body class="has-side">
   <script>try{if(localStorage.getItem("ns-side")==="small")document.body.classList.add("side-small")}catch(e){}</script>
-  <header class="top"><button type="button" class="side-toggle" aria-controls="side" aria-expanded="false">Menu</button>
-    <a class="brand" href="index.html">NightSky</a>
-    <button type="button" id="bell" class="head-btn" aria-expanded="false" aria-controls="noteBox" hidden>Notifications</button>
-    <button type="button" id="settingsBtn" class="head-btn" aria-expanded="false">Settings</button>
-    <button type="button" id="logout" class="head-btn" hidden>Log out</button>
+  <header class="top">
+    <button type="button" id="bell" aria-expanded="false" aria-controls="noteBox" hidden>Notifications</button>
+    <button type="button" id="logout" hidden>Log out</button>
   </header>
   <div id="noteBox" class="panel-drop" hidden><ul id="notes"></ul></div>
   <aside class="notice" aria-label="Notice">Test version. Payment is simulated and no money moves. <span id="who"></span></aside>

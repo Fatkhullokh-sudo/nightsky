@@ -10,7 +10,7 @@ module.exports = defineConfig({
   webServer: { command: "node serve.js", url: "http://localhost:4173/nightsky/index.html", reuseExistingServer: !process.env.CI },
   projects: [
     { name: "desktop", use: { viewport: { width: 1280, height: 800 } } },
-    /* layout and keyboard tests set their own screen sizes, so they run once. */
-    { name: "phone", testIgnore: /(layout|keyboard)\.spec\.js/, use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
+    /* layout, keyboard and shell tests set their own screen sizes, so they run once. */
+    { name: "phone", testIgnore: /(layout|keyboard|shell)\.spec\.js/, use: { viewport: { width: 390, height: 844 }, hasTouch: true } },
   ],
 });
