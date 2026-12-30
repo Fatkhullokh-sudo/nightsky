@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/shop.css?v=20">
   <link rel="stylesheet" href="css/nav.css?v=20">
   <!-- Uzbek and Russian are applied by script. Hold the first paint until then, so the page does not move. -->
-  <script>try{if((localStorage.getItem("ns-lang")||"en")!=="en"){var h=document.createElement("link");h.rel="expect";h.href="#page-end";h.setAttribute("blocking","render");document.head.appendChild(h)}}catch(e){}</script>
+  <script>try{if((localStorage.getItem("ns-lang")||"en")!=="en"){var h=document.createElement("link");h.rel="expect";h.href="#page-end";h.setAttribute("blocking","render");document.head.appendChild(h);var r=document.documentElement;r.classList.add("holding");addEventListener("DOMContentLoaded",function(){r.classList.remove("holding")})}}catch(e){}</script>
 </head>
 <body class="has-side">
   <script>try{if(localStorage.getItem("ns-side")==="small")document.body.classList.add("side-small")}catch(e){}</script>

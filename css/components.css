@@ -1,6 +1,8 @@
 /* Parts every page shares. Page stylesheets add layout; they do not restyle these. */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Some browsers paint before the Uzbek or Russian words are in. The page stays unseen until then. */
+html.holding body { visibility: hidden; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
 h1, h2, h3, .brand { font-family: var(--font); line-height: 1.2; }
 h1, h2 { letter-spacing: -.01em; overflow-wrap: break-word; }
