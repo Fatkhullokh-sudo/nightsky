@@ -99,14 +99,25 @@ for (const name of ["index", "campaigns", "market", "map", "studio", "info", "li
       }
       await page.addInitScript(() => {
         window.shift = 0;
-        new PerformanceObserver((list) => list.getEntries().forEach((e) => { if (!e.hadRecentInput) window.shift += e.value; }))
-          .observe({ type: "layout-shift", buffered: true });
+        window.moved = []; /* what jumped, so that a failure on a slower machine can be understood */
+        const box = (r) => [r.x, r.y, r.width, r.height].map(Math.round).join(",");
+        new PerformanceObserver((list) => list.getEntries().forEach((e) => {
+          if (e.hadRecentInput) return;
+          window.shift += e.value;
+          for (const { node, previousRect, currentRect } of e.sources) {
+            const el = node && (node.nodeType === 1 ? node : node.parentElement);
+            window.moved.push(`${el ? `${el.tagName} ${el.id} ${el.className}` : "?"}: ${box(previousRect)} -> ${box(currentRect)}`);
+          }
+        })).observe({ type: "layout-shift", buffered: true });
       });
       for (const width of WIDTHS) {
         await page.setViewportSize({ width, height: height(width) });
         await page.goto(`${name}.html`);
         await page.waitForLoadState("networkidle");
-        expect(await page.evaluate(() => window.shift), `layout shift at ${width}px`).toBeLessThanOrEqual(0.1);
+        const { shift, moved } = await page.evaluate(() => ({ shift: window.shift, moved: window.moved.concat(
+          performance.getEntriesByType("paint").map((p) => `${p.name} at ${Math.round(p.startTime)}`),
+          performance.getEntriesByType("resource").filter((r) => /\.(js|css|woff2)/.test(r.name)).map((r) => `${r.name.split("/").pop()} done ${Math.round(r.responseEnd)}`)) }));
+        expect(shift, `layout shift at ${width}px\n${moved.join("\n")}`).toBeLessThanOrEqual(0.1);
       }
     });
   }

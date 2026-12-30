@@ -13,12 +13,12 @@
   <link rel="stylesheet" href="css/nav.css?v=20">
   <link rel="stylesheet" href="css/campaigns.css?v=20">
   <!-- Uzbek and Russian are applied by script. Hold the first paint until then, so the page does not move. -->
-  <script>try{if((localStorage.getItem("ns-lang")||"en")!=="en"){var h=document.createElement("link");h.rel="expect";h.href="#page-end";h.setAttribute("blocking","render");document.head.appendChild(h)}}catch(e){}</script>
+  <script>try{if((localStorage.getItem("ns-lang")||"en")!=="en"){var h=document.createElement("link");h.rel="expect";h.href="#page-end";h.setAttribute("blocking","render");document.head.appendChild(h);var r=document.documentElement;r.classList.add("holding");addEventListener("DOMContentLoaded",function(){r.classList.remove("holding")})}}catch(e){}</script>
 </head>
 <body class="has-side">
   <script>try{if(localStorage.getItem("ns-side")==="small")document.body.classList.add("side-small")}catch(e){}</script>
   <aside class="announce" aria-label="Notice">Practice mode: platforms and numbers are simulated. Nothing is sent to any ad company and no money is spent.</aside>
-  <header class="top"><button type="button" class="side-toggle" aria-controls="side" aria-expanded="false">Menu</button><a class="brand" href="index.html">NightSky</a><nav aria-label="Actions"><button type="button" id="settingsBtn" aria-expanded="false">Settings</button></nav></header>
+  <header class="top"></header>
   <main id="main">
     <h1>All your campaigns in one place</h1>
     <p class="lede">Connect platforms, launch one campaign across them, compare the results and move budget where it works better.</p>

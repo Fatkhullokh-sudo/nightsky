@@ -4,7 +4,7 @@
 #mCity { width: 10rem; }
 #mFound { display: inline-block; min-width: 2ch; }
 .mapwrap { display: grid; grid-template-columns: 320px 1fr; gap: 1rem; }
-#map { height: 70vh; min-height: 360px; border-radius: var(--r-panel); border: 1px solid var(--border); background: #dfe3ee; z-index: 0; }
+#map { height: 70vh; min-height: 360px; border-radius: var(--r-panel); border: 1px solid var(--border); background: var(--raised); z-index: 0; }
 .maplist { list-style: none; margin: 0; padding: 0; height: 70vh; min-height: 360px; overflow-y: auto; }
 .maplist button { display: block; width: 100%; text-align: left; margin-bottom: .5rem; }
 .maplist button[aria-current=true] { border-color: var(--fill); box-shadow: 0 0 0 2px var(--fill); }
@@ -20,3 +20,8 @@
 .calnav { display: flex; justify-content: space-between; align-items: center; }
 @media (max-width: 1000px) { .mapwrap { grid-template-columns: 1fr; } .maplist { order: 2; height: auto; max-height: 340px; min-height: 0; } #map { height: 55vh; } .detail-grid { grid-template-columns: 1fr; } }
 .leaflet-control-attribution a { text-decoration: underline; }
+/* Map pictures come in one light style, so dark mode turns them over. */
+:root[data-theme="dark"] .leaflet-tile { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
+:root[data-theme="dark"] .leaflet-bar a, :root[data-theme="dark"] .leaflet-popup-content-wrapper, :root[data-theme="dark"] .leaflet-popup-tip { background: var(--surface); color: var(--text); border-color: var(--border); }
+:root[data-theme="dark"] .leaflet-control-attribution { background: var(--surface); color: var(--muted); }
+:root[data-theme="dark"] .leaflet-control-attribution a { color: var(--link); }

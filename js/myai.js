@@ -228,7 +228,7 @@
 
   dialog.setAttribute("aria-labelledby", "myaiTitle");
   document.body.append(dialog);
-  (document.querySelector(".side-foot") || document.getElementById("menu"))?.prepend(openButton);
+  (document.getElementById("sideAi") || document.getElementById("menu"))?.prepend(openButton);
   paint();
 
   root.MyAI = {

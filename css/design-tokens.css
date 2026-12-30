@@ -16,9 +16,6 @@
   --success: #12703A; --warning: #8A5A00; --danger: #B92B2B;
   --warning-bg: #FCEBC4;
 
-  /* The app's frame (header, sidebar, footer) stays night-coloured in both themes. */
-  --chrome-bg: #101729; --chrome-raised: #1B263D; --chrome-line: #29354D; --chrome-field: #64748F;
-  --chrome-text: #F1F5F9; --chrome-muted: #94A3B8; --chrome-accent: #A5B4FC;
   --brand: #5558E6;
 }
 

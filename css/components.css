@@ -1,6 +1,8 @@
 /* Parts every page shares. Page stylesheets add layout; they do not restyle these. */
 *, *::before, *::after { box-sizing: border-box; }
 [hidden] { display: none !important; }
+/* Some browsers paint before the Uzbek or Russian words are in. The page stays unseen until then. */
+html.holding body { visibility: hidden; }
 body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
 h1, h2, h3, .brand { font-family: var(--font); line-height: 1.2; }
 h1, h2 { letter-spacing: -.01em; overflow-wrap: break-word; }
@@ -8,7 +10,7 @@ a { color: var(--link); }
 button, input, select, textarea { font: inherit; }
 :focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
 /* The header, sidebar and footer are night-coloured in both themes. */
-.top, .side, footer.app-foot, .street { --ring: #A5B4FC; }
+.top, .side, footer.app-foot, .street { }
 
 input, select, textarea { color: var(--text); background: var(--surface); border: 1px solid var(--field); border-radius: var(--r-control); max-width: 100%; }
 input[type=range] { background: none; border: 0; accent-color: var(--fill); }
