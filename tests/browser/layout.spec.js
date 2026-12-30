@@ -114,7 +114,9 @@ for (const name of ["index", "campaigns", "market", "map", "studio", "info", "li
         await page.setViewportSize({ width, height: height(width) });
         await page.goto(`${name}.html`);
         await page.waitForLoadState("networkidle");
-        const { shift, moved } = await page.evaluate(() => ({ shift: window.shift, moved: window.moved }));
+        const { shift, moved } = await page.evaluate(() => ({ shift: window.shift, moved: window.moved.concat(
+          performance.getEntriesByType("paint").map((p) => `${p.name} at ${Math.round(p.startTime)}`),
+          performance.getEntriesByType("resource").filter((r) => /\.(js|css|woff2)/.test(r.name)).map((r) => `${r.name.split("/").pop()} done ${Math.round(r.responseEnd)}`)) }));
         expect(shift, `layout shift at ${width}px\n${moved.join("\n")}`).toBeLessThanOrEqual(0.1);
       }
     });
