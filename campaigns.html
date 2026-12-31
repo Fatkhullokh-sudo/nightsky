@@ -23,6 +23,18 @@
     <h1>All your campaigns in one place</h1>
     <p class="lede">Connect platforms, launch one campaign across them, compare the results and move budget where it works better.</p>
 
+    <section class="panel">
+      <h2>Your campaigns</h2>
+      <div class="filters" role="search">
+        <label>Search campaigns <input id="fSearch" type="search" autocomplete="off"></label>
+        <label>Platform <select id="fPlatform"><option value="">All platforms</option></select></label>
+        <label>Status <select id="fStatus"><option value="">All statuses</option><option value="on">Running</option><option value="off">Paused</option></select></label>
+        <label>Sort by <select id="fSort"><option value="new">Newest first</option><option value="name">Name</option><option value="spend">Spent</option><option value="cpa">Cost per conversion</option></select></label>
+      </div>
+      <p class="soft" aria-live="polite"><span>Shown</span> <span id="shown" data-no-i18n></span></p>
+      <div id="campaigns"></div>
+    </section>
+
     <ul id="connections" class="connections" aria-label="Platforms">
       <li class="linked"><b data-no-i18n>Google Ads</b><span class="soft">Connected (practice)</span><button type="button" disabled>Disconnect</button></li>
       <li class="linked"><b data-no-i18n>Meta Ads</b><span class="soft">Connected (practice)</span><button type="button" disabled>Disconnect</button></li>
@@ -90,7 +102,6 @@
       <p id="aiOut" class="answer" aria-live="polite" hidden></p>
     </section>
 
-    <section class="panel"><h2>Your campaigns</h2><div id="campaigns"></div></section>
   </main>
   <footer>
     <div><strong>NightSky</strong><p>A portfolio project from Tashkent.</p></div>

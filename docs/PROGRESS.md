@@ -1,0 +1,13 @@
+# Progress
+
+## 3B.1 Campaigns table (31 Dec 2026)
+
+Done: table with search, platform and status filters, sorting, per-platform details row,
+pause, resume and delete; Uzbek and Russian text.
+Files: campaigns.html, js/campaigns.js, css/campaigns.css, js/i18n.js, tests/browser/campaigns.spec.js.
+
+Open:
+- Only practice campaigns. Imported report data is not listed here yet.
+- No pagination, date filter or "last updated" (practice data has no dates).
+- Phone layout still scrolls sideways (3B.3).
+- Unfinished Overview work is uncommitted on the local branch feat/phase-3-4-overview.
