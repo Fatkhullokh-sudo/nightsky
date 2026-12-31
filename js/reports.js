@@ -141,6 +141,7 @@
   };
 
   function draw() {
+    if (root.Overview) root.Overview.stats(own, imported);
     const rows = shown();
     const s = summarize(rows);
     const show = (v, f) => (v === null ? "-" : f(v));
@@ -172,7 +173,7 @@
 
   async function load() {
     const { data, error } = await db.from("ad_stats").select("*").order("day");
-    if (error) return say(error.message);
+    if (error) { if (root.Overview) root.Overview.stats(own, null); return say(error.message); }
     imported = data;
     draw();
   }

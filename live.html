@@ -33,6 +33,19 @@
       <p>Your media owner account is being checked. This page updates by itself.</p>
       <div class="spinner"></div>
     </section>
+    <div id="overview" hidden>
+      <div class="ov-bar">
+        <p class="hint">From your orders and imported files. Amounts in US dollars.</p>
+        <label>Period <select id="ovPeriod"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option></select></label>
+      </div>
+      <div id="ovKpis" class="kpis"></div>
+      <div class="ov-grid">
+        <section class="ov-wide" aria-labelledby="ovTrendTitle"><div class="ov-head"><h2 id="ovTrendTitle">Cost per day</h2><button type="button" class="linklike" data-tab="statistics">Open analytics</button></div><div id="ovTrend" class="trend"></div><p id="ovRange" class="hint" data-no-i18n></p></section>
+        <section aria-labelledby="ovPendingTitle"><div class="ov-head"><h2 id="ovPendingTitle">Waiting for you</h2><b id="ovPendingCount" class="ov-count" data-no-i18n></b></div><ul id="ovPending" class="ov-list"></ul><button type="button" class="linklike" data-tab="orders">Open orders</button></section>
+        <section class="ov-wide" aria-labelledby="ovActivityTitle"><div class="ov-head"><h2 id="ovActivityTitle">Recent activity</h2></div><ul id="ovActivity" class="ov-list"></ul></section>
+        <section aria-labelledby="ovSourcesTitle"><div class="ov-head"><h2 id="ovSourcesTitle">Data sources</h2></div><ul id="ovSources" class="ov-list"></ul><p class="hint">No ad account is connected. Figures from ad services come from files you import.</p></section>
+      </div>
+    </div>
     <section id="home" hidden>
       <h2>Start here</h2>
       <div class="tiles">
@@ -205,6 +218,7 @@
   <script src="js/myai.js?v=20"></script>
   <script src="js/flow.js?v=20"></script>
   <script src="js/notify.js?v=20"></script>
+  <script src="js/overview.js?v=20"></script>
   <script src="js/reports.js?v=20"></script>
   <script src="js/advisor.js?v=20"></script>
   <script src="js/referrals.js?v=20"></script>

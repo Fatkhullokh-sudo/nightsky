@@ -17,6 +17,8 @@
   --warning-bg: #FCEBC4;
 
   --brand: #5558E6;
+  --violet: #6D28D9; --cyan: #0E7490;
+  --beam: linear-gradient(90deg, #5558E6, #8B5CF6 50%, #22D3EE);
 }
 
 :root[data-theme="dark"] {
@@ -27,4 +29,5 @@
   --fill: #5558E6; --fill-hover: #4A4CD4;
   --success: #22C55E; --warning: #F59E0B; --danger: #F87171;
   --warning-bg: #3D2F0B;
+  --violet: #A78BFA; --cyan: #22D3EE;
 }

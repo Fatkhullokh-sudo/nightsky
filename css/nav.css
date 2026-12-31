@@ -10,7 +10,8 @@
 .side .side-item { display: flex; align-items: center; justify-content: flex-start; gap: .7rem; width: 100%; min-height: 32px; margin: 0; padding: .25rem .6rem; border: 0; border-radius: var(--r-control); background: none; color: var(--text); font: inherit; text-align: left; text-decoration: none; }
 .side a.side-item:hover, .side button.side-item:hover { background: var(--raised); transform: none; }
 .side button.side-item { cursor: pointer; }
-.side a.side-item[aria-current=page] { background: var(--fill); color: var(--on-fill); font-weight: 700; }
+/* White on every stop of this gradient is above 5 to 1. */
+.side a.side-item[aria-current=page] { background: var(--fill) linear-gradient(100deg, #4B4ED6, #6D28D9); color: var(--on-fill); font-weight: 700; }
 .side .side-planned { color: var(--muted); cursor: default; }
 .side-planned em { margin-left: auto; padding: 0 .4rem; border: 1px solid var(--border); border-radius: 999px; font-size: .7rem; font-style: normal; white-space: nowrap; }
 .side-item b { margin-left: auto; }
@@ -51,6 +52,10 @@
 
 .panel-drop { top: 3.75rem; }
 .has-side > footer { background: var(--surface); border-top: 1px solid var(--border); }
+/* The signature line under the top bar, and on panels the same colours as a short rule. */
+.top::after { content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 2px; background: var(--beam); }
+.has-side main section > h2:first-child::after, .ov-head h2::after { content: ""; display: block; width: 28px; height: 2px; margin-top: .3rem; border-radius: 2px; background: var(--beam); }
+:root[data-theme="dark"] body.has-side { background-image: radial-gradient(70rem 32rem at 85% -10%, rgba(109, 40, 217, .16), transparent 70%), radial-gradient(50rem 26rem at 10% 0, rgba(14, 116, 144, .12), transparent 70%); background-attachment: fixed; }
 /* Page titles are one size throughout the app. */
 .has-side main h1 { font-size: 1.625rem; line-height: 1.25; }
 

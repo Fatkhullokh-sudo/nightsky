@@ -4,7 +4,7 @@
 "use strict";
 const base = require("@playwright/test");
 
-function standIn(role) {
+function standIn(role, changed) {
   const uid = "00000000-0000-0000-0000-000000000001";
   const listing = { id: 1, partner_id: "p2", name: "Test screen", channel: "Billboard", platform: "", format: "6x3 screen", unit: "week", price: 120, time_slot: "All day", audience: 5000 };
   const data = role ? {
@@ -13,6 +13,7 @@ function standIn(role) {
     orders: [{ id: 1, advertiser_id: uid, listing_id: 1, qty: 1, cost: 120, status: "in_review", text_uz: "Salom", text_ru: "", link: "", note: "", views: 0, leads: 0, listings: listing, order_events: [] }],
     ad_stats: [{ day: new Date().toISOString().slice(0, 10), source: "Google Ads", campaign: "Test", impressions: 100, clicks: 5, spend: 2, conversions: 1 }],
   } : {};
+  Object.assign(data, changed); /* a test may replace a table with its own records */
   const session = role ? { user: { id: uid, email: "test@example.com" }, access_token: "test" } : null;
   const query = (table) => {
     let one = false;
@@ -63,4 +64,4 @@ const test = base.test.extend({
 const PUBLIC = ["index.html", "campaigns.html", "market.html", "map.html", "studio.html", "info.html", "info.html#privacy", "go.html", "live.html", "live.html#signup"];
 const VIEWS = ["home", "orders", "chat", "requests", "statistics", "profile", "advisor"].map((v) => `live.html#${v}`);
 
-module.exports = { test, expect: base.expect, PUBLIC, VIEWS };
+module.exports = { test, expect: base.expect, PUBLIC, VIEWS, standIn };

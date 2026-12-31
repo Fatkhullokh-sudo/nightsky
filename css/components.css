@@ -18,7 +18,7 @@ input[type=checkbox], input[type=radio] { accent-color: var(--fill); }
 
 /* The NightSky mark, next to the name wherever it appears. */
 .brand::before, .side-brand::before { content: ""; display: inline-block; width: 1.4em; height: 1.4em; margin-right: .45em; vertical-align: -.36em;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3Crect width='28' height='28' rx='8' fill='%235558E6'/%3E%3Cpath d='M14 5.5l2.3 6.2 6.2 2.3-6.2 2.3-2.3 6.2-2.3-6.2-6.2-2.3 6.2-2.3z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 28 28'%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop stop-color='%235558E6'/%3E%3Cstop offset='.6' stop-color='%236D28D9'/%3E%3Cstop offset='1' stop-color='%230E7490'/%3E%3C/linearGradient%3E%3Crect width='28' height='28' rx='8' fill='url(%23g)'/%3E%3Cpath d='M14 5.5l2.3 6.2 6.2 2.3-6.2 2.3-2.3 6.2-2.3-6.2-6.2-2.3 6.2-2.3z' fill='%23fff'/%3E%3C/svg%3E") center / contain no-repeat; }
 
 /* Drop panels: settings and notifications. */
 .panel-drop { position: fixed; top: 4rem; right: .75rem; width: min(94vw, 340px); max-height: 70vh; overflow-y: auto; background: var(--surface); color: var(--text); border: 1px solid var(--border); border-radius: var(--r-panel); box-shadow: 0 12px 40px rgba(3, 6, 16, .35); padding: 1rem; z-index: 30; }

@@ -70,7 +70,7 @@ jobs:
         with: { node-version: 22 }
       - run: npm ci
       - run: npx playwright install --with-deps chromium
-      - run: npx playwright test pages flows features layout keyboard foundation shell
+      - run: npx playwright test pages flows features layout keyboard foundation shell overview
       - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: failure()
         with: { name: browser-report, path: tests/browser/playwright-report, retention-days: 7 }

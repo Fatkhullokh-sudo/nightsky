@@ -49,7 +49,7 @@
 
   function show(ids) {
     $("boot").hidden = true;
-    ["auth", "reset", "setup", "waiting", "home", "channelBox", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox", "analyticsBox", "advisorBox", "referralBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
+    ["auth", "reset", "setup", "waiting", "overview", "home", "channelBox", "stats", "chartBox", "mine", "newListing", "create", "requestForm", "requestsBox", "chatBox", "profileBox", "ordersBox", "analyticsBox", "advisorBox", "referralBox"].forEach((id) => ($(id).hidden = !ids.includes(id)));
     $("logout").hidden = !user;
     document.body.classList.toggle("signed-out", !user);
     Tabs.enable(ids.includes("ordersBox"));
@@ -62,6 +62,7 @@
     seen = "";
     picked = null;
     Extras.reset();
+    Overview.reset();
     Notify.stop();
     Settings.privacy(null);
     $("who").textContent = "";
@@ -75,12 +76,13 @@
       $("who").textContent = `${profile.name} (${profile.role === "partner" ? "media owner" : "advertiser"})`;
       if (profile.role === "partner") {
         if (!profile.approved) return show(["waiting"]);
-        show(["home", "channelBox", "stats", "chartBox", "mine", "newListing", "requestsBox", "chatBox", "ordersBox", "profileBox", "analyticsBox", "advisorBox", "referralBox"]);
+        show(["overview", "home", "channelBox", "stats", "chartBox", "mine", "newListing", "requestsBox", "chatBox", "ordersBox", "profileBox", "analyticsBox", "advisorBox", "referralBox"]);
       } else {
-        show(["home", "channelBox", "stats", "chartBox", "create", "requestForm", "requestsBox", "chatBox", "ordersBox", "profileBox", "analyticsBox", "advisorBox", "referralBox"]);
+        show(["overview", "home", "channelBox", "stats", "chartBox", "create", "requestForm", "requestsBox", "chatBox", "ordersBox", "profileBox", "analyticsBox", "advisorBox", "referralBox"]);
       }
       $("homeMarket").textContent = profile.role === "partner" ? "Your listings" : "Place an ad";
       Notify.start(user.id, profile.role);
+      Overview.who(profile.role, user.id);
       Advisor.start(db, () => listings);
       await Referrals.start(db, say, user.id, profile.role);
       await Analytics.start(db, say);
@@ -211,6 +213,7 @@
     Notify.set("orders", orders);
     Analytics.orders(orders);
     Referrals.orders(orders);
+    Overview.orders(orders);
     allOrders = orders;
     drawOrders();
   }

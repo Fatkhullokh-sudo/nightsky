@@ -3,7 +3,7 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const TABS = {
-    home: ["stats", "home"],
+    home: ["stats", "overview", "home"],
     statistics: ["analyticsBox", "chartBox", "channelBox"],
     advisor: ["advisorBox"],
     referrals: ["referralBox"],
