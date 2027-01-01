@@ -113,7 +113,7 @@
       button("Apply", () => { state.campaigns = Ads.apply(state.campaigns, s); save(); }, "primary"));
   }
 
-  const opened = new Set();
+  let openId = null; // the campaign shown in the drawer
   const running = (c) => c.ads.some((a) => a.on);
   const sum = (c) => Ads.totals(c.ads.flatMap((a) => a.days));
   const row = (cells, tag = "td") => {
@@ -146,25 +146,104 @@
     return list;
   }
 
-  /* The per-platform numbers and switches of one campaign. */
-  function platformTable(c) {
-    const table = el("table");
-    table.append(row(["Platform", "Per day", "Spent", "Clicks", "Click rate", "Conversions", "Cost per conversion", "Running"], "th"));
-    c.ads.forEach((a) => {
-      const t = Ads.totals(a.days);
-      const on = el("input", "", { type: "checkbox", checked: a.on, disabled: !state.connected.includes(a.platform) });
-      on.setAttribute("aria-label", `${nameOf(a.platform)} running`);
-      on.onchange = () => { a.on = on.checked; save(); };
-      table.append(row([own(el("span", nameOf(a.platform))), `$${a.budget}`, money(t.spend), count(t.clicks), rate(t.ctr), count(t.conversions), money(t.cpa), on]));
+  const drawer = $("details");
+  const facts = (items) => {
+    const list = el("dl", "", { className: "facts" });
+    items.forEach(([label, value]) => {
+      const pair = el("div"), term = el("dt"), data = el("dd");
+      term.append(label);
+      data.append(value);
+      pair.append(term, data);
+      list.append(pair);
     });
-    const box = scrollBox("Campaign results", table);
-    box.append(button("Delete", () => {
+    return list;
+  };
+  const results = (t) => [["Spent", money(t.spend)], ["Views", count(t.views)], ["Clicks", count(t.clicks)], ["Click rate", rate(t.ctr)],
+    ["Cost per click", money(t.cpc)], ["Conversions", count(t.conversions)], ["Cost per conversion", money(t.cpa)]];
+  const stateTag = (on) => el("span", on ? "Running" : "Paused", { className: on ? "state on" : "state" });
+  const section = (title, ...children) => {
+    const box = el("section");
+    box.append(el("h3", title), ...children);
+    return box;
+  };
+  function togglePause(c) {
+    const on = running(c);
+    setAds((x, a) => x.id === c.id && state.connected.includes(a.platform), !on);
+    save();
+  }
+
+  function platformCard(a) {
+    const card = el("article", "", { className: "platform" });
+    const name = own(el("h4", nameOf(a.platform), { id: `pl-${a.platform}` }));
+    const label = el("label", "", { className: "check" });
+    const linked = state.connected.includes(a.platform);
+    const on = el("input", "", { type: "checkbox", id: `on-${a.platform}`, checked: a.on, disabled: !linked });
+    const word = el("span", "Running", { id: `run-${a.platform}` });
+    on.setAttribute("aria-labelledby", `pl-${a.platform} run-${a.platform}`);
+    on.onchange = () => { a.on = on.checked; save(); };
+    label.append(on, word);
+    const head = el("div", "", { className: "head" });
+    head.append(name, label);
+    card.append(head);
+    if (!linked) card.append(el("p", "Not connected", { className: "soft" }));
+    card.append(facts([["Per day", `$${a.budget}`], ...results(Ads.totals(a.days))]));
+    return card;
+  }
+
+  function drawDrawer() {
+    if (openId === null) return;
+    const c = state.campaigns.find((x) => x.id === openId);
+    if (!c) return drawer.close();
+    const focused = drawer.contains(document.activeElement) ? document.activeElement.id : "";
+    const top = drawer.querySelector(".body")?.scrollTop || 0;
+    const days = c.ads.flatMap((a) => a.days.map((d) => d.day));
+
+    const head = el("header");
+    const title = el("div");
+    const tags = el("p", "", { className: "tags" });
+    tags.append(el("span", "Practice campaign", { className: "state" }), stateTag(running(c)));
+    title.append(own(el("h2", c.name, { id: "dName" })), tags);
+    const close = button("Close", () => drawer.close());
+    close.id = "dClose";
+    head.append(title, close);
+
+    const body = el("div", "", { className: "body", tabIndex: 0 });
+    body.setAttribute("role", "region");
+    body.setAttribute("aria-labelledby", "dName");
+    body.append(
+      el("p", "Simulated numbers. No ad account is connected and no money is spent.", { className: "soft" }),
+      section("Summary", facts([
+        ["Daily budget", `$${c.ads.reduce((n, a) => n + a.budget, 0)}`],
+        ["Practice days", days.length ? `${Math.min(...days)}–${Math.max(...days)}` : "-"],
+        ["Approval status", el("span", "Practice campaigns are not sent for approval.")],
+      ])),
+      section("Performance", facts(results(sum(c)))),
+      section("Platforms", ...c.ads.map(platformCard)));
+
+    const foot = el("footer");
+    const pause = button(running(c) ? "Pause" : "Resume", () => togglePause(c), "primary");
+    pause.id = "dPause";
+    const remove = button("Delete", () => {
       if (!confirm("Delete this practice campaign?")) return;
       state.campaigns = state.campaigns.filter((x) => x.id !== c.id);
       save();
-    }, "link"));
-    return box;
+    });
+    remove.id = "dDelete";
+    foot.append(pause, remove);
+
+    drawer.replaceChildren(head, body, foot);
+    body.scrollTop = top;
+    if (focused) document.getElementById(focused)?.focus();
   }
+
+  /* Escape, the Close button, a click outside and Delete all end here. */
+  drawer.addEventListener("close", () => {
+    const back = document.getElementById(`details-${openId}`) || $("fSearch");
+    openId = null;
+    drawer.replaceChildren();
+    back.focus();
+  });
+  drawer.addEventListener("click", (e) => { if (e.target === drawer) drawer.close(); });
 
   function drawCampaigns() {
     const list = visible();
@@ -184,30 +263,23 @@
       const name = el("span");
       name.append(own(el("b", c.name)), el("small", "Practice"));
       const pause = button(on ? "Pause" : "Resume", () => {
-        setAds((x, a) => x.id === c.id && state.connected.includes(a.platform), !on);
-        save();
+        togglePause(c);
         document.getElementById(`pause-${c.id}`)?.focus();
       });
       pause.id = `pause-${c.id}`;
       const details = button("Details", () => {
-        if (!opened.delete(c.id)) opened.add(c.id);
-        drawCampaigns();
-        document.getElementById(`details-${c.id}`).focus();
+        openId = c.id;
+        drawDrawer();
+        drawer.showModal();
+        $("dClose").focus();
       });
       details.id = `details-${c.id}`;
-      details.setAttribute("aria-expanded", String(opened.has(c.id)));
+      details.setAttribute("aria-haspopup", "dialog");
       const actions = el("span", "", { className: "actions" });
       actions.append(pause, details);
       table.append(row([name, own(el("span", c.ads.map((a) => nameOf(a.platform)).join(", "))),
-        el("span", on ? "Running" : "Paused", { className: on ? "state on" : "state" }),
+        stateTag(on),
         `$${c.ads.reduce((n, a) => n + a.budget, 0)}`, money(t.spend), count(t.clicks), count(t.conversions), money(t.cpa), actions]));
-      if (opened.has(c.id)) {
-        const tr = el("tr", "", { className: "more" });
-        const cell = el("td", "", { colSpan: 9 });
-        cell.append(platformTable(c));
-        tr.append(cell);
-        table.append(tr);
-      }
     });
     $("campaigns").replaceChildren(scrollBox("Your campaigns", table));
   }
@@ -220,6 +292,7 @@
     drawCompare();
     drawSuggestion();
     drawCampaigns();
+    drawDrawer();
   }
 
   $("fPlatform").append(...Object.entries(Ads.PLATFORMS).map(([id, p]) => own(el("option", p.name, { value: id }))));

@@ -11,3 +11,13 @@ Open:
 - No pagination, date filter or "last updated" (practice data has no dates).
 - Phone layout still scrolls sideways (3B.3).
 - Unfinished Overview work is uncommitted on the local branch feat/phase-3-4-overview.
+
+## 3B.2 Campaign details drawer (1 Jan 2027)
+
+Done: a right-side drawer replaces the expandable row. Summary, performance, per-platform
+numbers and switches, Pause/Resume and Delete. Full screen on phones. en/uz/ru, light/dark.
+Files: campaigns.html, js/campaigns.js, css/campaigns.css, js/i18n.js, tests/browser/campaigns.spec.js.
+
+Open:
+- The drawer repeats the existing practice data only; no activity history or "last updated".
+- The Overview work is saved on feat/phase-3-4-overview (unfinished, site check fails).

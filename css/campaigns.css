@@ -45,9 +45,23 @@
 #campaigns th:first-child, #campaigns td:first-child, #campaigns th:nth-child(2), #campaigns td:nth-child(2) { text-align: left; }
 #campaigns td small { display: block; color: var(--muted); }
 #campaigns .actions { display: inline-flex; gap: .4rem; }
-#campaigns .more > td { background: var(--raised); text-align: left; }
 #campaigns > .scroll > table > tbody > tr > *, #campaigns > .scroll > table > tr > * { padding-inline: .4rem; white-space: normal; font-size: .9rem; }
 #campaigns > .scroll > table > tr > :nth-child(2) { min-width: 7rem; }
 #campaigns > .scroll > table > tr > :first-child { position: sticky; left: 0; background: var(--surface); min-width: 8rem; }
-#campaigns > .scroll > table > tr.more > td:first-child { background: var(--raised); position: static; }
 #campaigns .actions { display: flex; flex-direction: column; }
+.drawer { margin: 0 0 0 auto; padding: 0; border-radius: 0; width: min(30rem, 100%); max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; border: 0; border-left: 1px solid var(--border); background: var(--surface); color: var(--text); }
+.drawer[open] { display: flex; flex-direction: column; }
+.drawer::backdrop { background: rgba(3,6,16,.7); }
+.drawer > header { display: flex; gap: 1rem; align-items: flex-start; justify-content: space-between; padding: 1rem 1.25rem; border-bottom: 1px solid var(--border); }
+.drawer h2 { margin: 0 0 .5rem; font-size: 1.25rem; overflow-wrap: anywhere; }
+.drawer h3 { margin: 1.25rem 0 .5rem; font-size: 1rem; }
+.drawer h4 { margin: 0; font-size: .95rem; }
+.drawer .tags { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0; }
+.drawer > .body { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 1rem 1.25rem; }
+.drawer .facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem 1rem; margin: 0; font-variant-numeric: tabular-nums; }
+.drawer dt { font-size: .8rem; color: var(--muted); }
+.drawer dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.drawer .platform { border: 1px solid var(--border); border-radius: var(--r-panel); background: var(--raised); padding: .75rem; margin-bottom: .75rem; }
+.drawer .platform .head { display: flex; flex-wrap: wrap; gap: .5rem; justify-content: space-between; align-items: center; margin-bottom: .5rem; }
+.drawer .platform .check { display: flex; gap: .4rem; align-items: center; min-height: 2.5rem; }
+.drawer > footer { display: flex; gap: .75rem; margin: 0; padding: .75rem 1.25rem; border-top: 1px solid var(--border); }
