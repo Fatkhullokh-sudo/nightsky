@@ -15,13 +15,15 @@ function standIn(role) {
   } : {};
   const session = role ? { user: { id: uid, email: "test@example.com" }, access_token: "test" } : null;
   const query = (table) => {
-    let one = false;
+    let one = false, from = 0, to = Infinity;
     const q = new Proxy({}, { get(_, key) {
       if (key === "then") {
-        const rows = data[table] || [];
+        /* A test may bring its own imported rows. Like the real service, answer at most 1,000. */
+        let rows = (table === "ad_stats" && window.testStats) || data[table] || [];
+        rows = rows.slice(from, Math.min(to + 1, from + 1000));
         return (ok, no) => Promise.resolve({ data: one ? rows[0] || null : rows, error: null, count: rows.length }).then(ok, no);
       }
-      return () => { if (key === "single" || key === "maybeSingle") one = true; return q; };
+      return (...args) => { if (key === "range") [from, to] = args; if (key === "upsert") (window.testUpserts ||= []).push(args[0]); if (key === "single" || key === "maybeSingle") one = true; return q; };
     } });
     return q;
   };

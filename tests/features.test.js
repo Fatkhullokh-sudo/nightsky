@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { parseCSV, mapRows, summarize, utmLink } = require("../js/reports.js");
+const { parseCSV, mapRows, summarize, byCampaign, currencyOf, utmLink } = require("../js/reports.js");
 const { suggest } = require("../js/advisor.js");
 const { translate } = require("../js/settings.js");
 const { words } = require("../js/i18n.js");
@@ -25,6 +25,26 @@ test("refuses files without the needed columns and impossible dates", () => {
 test("ratios are null instead of dividing by zero", () => {
   assert.strictEqual(summarize([]).ctr, null);
   assert.strictEqual(summarize([{ impressions: 1000, clicks: 10, spend: 5, conversions: 0 }]).cpm, 5);
+});
+
+const stat = (source, campaign, spend) => ({ source, campaign, spend, impressions: 100, clicks: 10, conversions: 2 });
+
+test("the same campaign name on two platforms stays two campaigns", () => {
+  const groups = byCampaign([stat("Google Ads", "Sale", 1), stat("Meta Ads", "Sale", 2), stat("Google Ads", "Sale", 3)]);
+  assert.deepStrictEqual(groups.map((g) => [g.source, summarize(g.rows).spend]), [["Google Ads", 4], ["Meta Ads", 2]]);
+});
+
+test("only NightSky amounts have a known currency", () => {
+  assert.strictEqual(currencyOf("NightSky"), "USD");
+  ["Google Ads", "Meta Ads", "Yandex Direct", "Other"].forEach((s) => assert.strictEqual(currencyOf(s), null));
+});
+
+test("money from different sources is never added together", () => {
+  for (const other of ["NightSky", "Meta Ads"]) {
+    const t = summarize([stat("Google Ads", "a", 5000), stat(other, "b", 120)]);
+    assert.deepStrictEqual([t.spend, t.cpc, t.cpm, t.cpa], [null, null, null, null]);
+    assert.strictEqual(t.clicks, 20);
+  }
 });
 
 test("tracking links", () => {

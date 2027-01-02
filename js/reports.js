@@ -83,15 +83,31 @@
     return rows.length ? { rows } : { rows, error: "No dated rows found. Use dates like 2026-12-24 or 24.12.2026." };
   }
 
-  /* Totals and the usual ratios. A ratio is null when it cannot be worked out. */
+  /* Only NightSky orders are known to be in USD. Imported files do not record a currency. */
+  const currencyOf = (source) => (source === "NightSky" ? "USD" : null);
+
+  /* Totals and the usual ratios. A ratio is null when it cannot be worked out. Money from different
+     sources may be in different currencies, so for a mix of sources spend is null, and so are costs. */
   function summarize(rows) {
     const t = { impressions: 0, clicks: 0, spend: 0, conversions: 0 };
     rows.forEach((r) => Object.keys(t).forEach((k) => (t[k] += Number(r[k]) || 0)));
-    const div = (a, b, times = 1) => (b ? (a / b) * times : null);
+    if (new Set(rows.map((r) => r.source)).size > 1) t.spend = null;
+    const div = (a, b, times = 1) => (a !== null && b ? (a / b) * times : null);
     return Object.assign(t, {
       ctr: div(t.clicks, t.impressions, 100), cpc: div(t.spend, t.clicks),
       cpm: div(t.spend, t.impressions, 1000), cpa: div(t.spend, t.conversions),
     });
+  }
+
+  /* One group per source and campaign name: the same name on another platform is another campaign. */
+  function byCampaign(rows) {
+    const by = new Map();
+    rows.filter((r) => r.campaign).forEach((r) => {
+      const key = JSON.stringify([r.source, r.campaign]);
+      if (!by.has(key)) by.set(key, { source: r.source, name: r.campaign, rows: [] });
+      by.get(key).rows.push(r);
+    });
+    return [...by.values()];
   }
 
   function utmLink(page, source, medium, campaign) {
@@ -103,13 +119,15 @@
     return url.href;
   }
 
-  const api = { parseCSV, mapRows, summarize, utmLink };
+  const api = { parseCSV, mapRows, summarize, byCampaign, currencyOf, utmLink };
   if (typeof module !== "undefined") { module.exports = api; return; }
 
   const $ = (id) => document.getElementById(id);
   const el = (tag, text, props) => Object.assign(document.createElement(tag), { textContent: text || "" }, props);
   const num = (n) => n.toLocaleString("en-US", { maximumFractionDigits: 2 });
-  const money = (n) => "$" + num(n);
+  const money = (n, source) => (currencyOf(source) === "USD" ? "$" : "") + num(n);
+  /* The words under an amount whose currency is not known. */
+  const unknown = (source) => (currencyOf(source) ? [] : [el("small", "Currency not recorded")]);
   let db = null, say = () => {}, imported = [], own = [];
 
   function shown() {
@@ -119,19 +137,30 @@
     return own.concat(imported).filter((r) => r.day >= since && (!source || r.source === source));
   }
 
-  function table(id, label, groups) {
+  /* A cost cell or tile value: "-" when there is no single currency to show it in. */
+  const costCell = (value, source) => {
+    const td = el("td", value === null ? "-" : money(value, source));
+    if (value !== null) td.append(...unknown(source));
+    return td;
+  };
+
+  /* Each entry is one line: its name cells, the one source it belongs to, and its rows. */
+  function table(id, labels, entries) {
     const head = el("tr");
-    [label, "Impressions", "Clicks", "CTR", "Cost", "Conversions", "Cost per conversion"].forEach((h) => head.append(el("th", h)));
-    const rows = groups.map(([name, list]) => {
-      const s = summarize(list);
+    [...labels, "Impressions", "Clicks", "CTR", "Cost", "Conversions", "Cost per conversion"].forEach((h) => head.append(el("th", h)));
+    const lines = entries.map(({ names, source, rows }) => {
+      const s = summarize(rows);
       const tr = el("tr");
-      const first = el("td", name);
-      if (label === "Campaign") first.setAttribute("data-no-i18n", "");
-      tr.append(first, ...[num(s.impressions), num(s.clicks), s.ctr === null ? "-" : `${num(s.ctr)}%`, money(s.spend),
-        num(s.conversions), s.cpa === null ? "-" : money(s.cpa)].map((v) => el("td", v)));
+      names.forEach((name, i) => {
+        const cell = el("td", name);
+        if (labels[i] === "Campaign") cell.setAttribute("data-no-i18n", "");
+        tr.append(cell);
+      });
+      tr.append(el("td", num(s.impressions)), el("td", num(s.clicks)), el("td", s.ctr === null ? "-" : `${num(s.ctr)}%`),
+        costCell(s.spend, source), el("td", num(s.conversions)), costCell(s.cpa, source));
       return tr;
     });
-    $(id).replaceChildren(head, ...rows);
+    $(id).replaceChildren(head, ...lines);
   }
 
   const group = (rows, key) => {
@@ -140,40 +169,63 @@
     return [...by];
   };
 
+  const tile = (label, value, ...notes) => {
+    const box = el("div", "", { className: "tile" });
+    box.append(el("b", value), el("span", label), ...notes);
+    return box;
+  };
+
   function draw() {
     const rows = shown();
     const s = summarize(rows);
     const show = (v, f) => (v === null ? "-" : f(v));
-    $("kpis").replaceChildren(...[
-      ["Impressions", num(s.impressions)], ["Clicks", num(s.clicks)], ["CTR", show(s.ctr, (v) => `${num(v)}%`)],
-      ["Cost", money(s.spend)], ["Cost per click", show(s.cpc, money)], ["Cost per 1,000 impressions", show(s.cpm, money)],
-      ["Conversions", num(s.conversions)], ["Cost per conversion", show(s.cpa, money)],
-    ].map(([label, value]) => {
-      const t = el("div", "", { className: "tile" });
-      t.append(el("b", value), el("span", label));
-      return t;
-    }));
+    const bySource = group(rows, "source").sort((a, b) => a[0].localeCompare(b[0]));
+    const only = bySource.length === 1 ? bySource[0][0] : null;
+
+    /* One cost tile per source, so that NightSky dollars and imported amounts are never added up. */
+    const costs = bySource.map(([source, list]) => tile("Cost", money(summarize(list).spend, source),
+      el("small", source), ...unknown(source)));
+    const cost = (label, v) => tile(label, show(v, (x) => money(x, only)),
+      ...(v !== null ? unknown(only) : bySource.length > 1 ? [el("small", "Choose one source to see costs.")] : []));
+    $("kpis").replaceChildren(
+      tile("Impressions", num(s.impressions)), tile("Clicks", num(s.clicks)), tile("CTR", show(s.ctr, (v) => `${num(v)}%`)),
+      ...(costs.length ? costs : [tile("Cost", "-")]),
+      cost("Cost per click", s.cpc), cost("Cost per 1,000 impressions", s.cpm),
+      tile("Conversions", num(s.conversions)), cost("Cost per conversion", s.cpa));
 
     const metric = $("aMetric").value;
-    const days = group(rows, "day").sort((a, b) => a[0].localeCompare(b[0])).slice(-60)
+    const mixed = metric === "spend" && bySource.length > 1;
+    const days = mixed ? [] : group(rows, "day").sort((a, b) => a[0].localeCompare(b[0])).slice(-60)
       .map(([day, list]) => [day, summarize(list)[metric]]);
     const max = Math.max(0, ...days.map(([, v]) => v));
+    const amount = (v) => (metric === "spend" ? money(v, only) : num(v));
     $("trend").replaceChildren(...(max ? days.map(([day, v]) => {
-      const col = el("i", "", { title: `${day}: ${num(v)}` });
+      const col = el("i", "", { title: `${day}: ${amount(v)}` });
       col.style.height = `${Math.max(2, (v / max) * 100)}%`;
       return col;
-    }) : [el("p", "No data for this period yet.")]));
-    $("trendRange").textContent = max ? `${days[0][0]} - ${days[days.length - 1][0]}, max ${num(max)}` : "";
+    }) : [el("p", mixed ? "Choose one source to see costs." : "No data for this period yet.")]));
+    $("trendRange").textContent = max ? `${days[0][0]} - ${days[days.length - 1][0]}, max ${amount(max)}` : "";
+    $("trendCurrency").textContent = max && metric === "spend" && !currencyOf(only) ? "Currency not recorded" : "";
 
-    table("bySource", "Source", group(rows, "source"));
-    table("byCampaign", "Campaign", group(rows, "campaign").filter(([c]) => c)
-      .sort((a, b) => summarize(b[1]).spend - summarize(a[1]).spend).slice(0, 20));
+    table("bySource", ["Source"], bySource.map(([source, list]) => ({ names: [source], source, rows: list })));
+    /* Ordered by clicks: amounts in unknown currencies cannot be compared. */
+    const campaigns = byCampaign(rows).map((c) => Object.assign(c, { total: summarize(c.rows) }))
+      .sort((a, b) => b.total.clicks - a.total.clicks || b.total.impressions - a.total.impressions);
+    const top = campaigns.slice(0, 20);
+    $("campaignCount").textContent = `${top.length} / ${campaigns.length}`;
+    table("byCampaign", ["Campaign", "Source"], top.map((c) => ({ names: [c.name, c.source], source: c.source, rows: c.rows })));
   }
 
   async function load() {
-    const { data, error } = await db.from("ad_stats").select("*").order("day");
-    if (error) return say(error.message);
-    imported = data;
+    /* The database answers with at most 1,000 rows at a time, so ask until nothing is left. */
+    const all = [];
+    for (;;) {
+      const { data, error } = await db.from("ad_stats").select("*").order("day").order("id").range(all.length, all.length + 999);
+      if (error) return say(error.message);
+      if (!data.length) break;
+      all.push(...data);
+    }
+    imported = all;
     draw();
   }
 
@@ -188,10 +240,18 @@
     const { rows, error } = mapRows(parseCSV(text));
     if (error) return tell(error);
     const source = $("csvSource").value;
-    const result = await db.from("ad_stats").upsert(
-      rows.slice(0, 5000).map((r) => Object.assign({ source }, r)), { onConflict: "user_id,source,day,campaign" });
-    if (result.error) return tell(result.error.message);
-    tell(`Imported ${Math.min(rows.length, 5000)} rows.`);
+    let saved = 0;
+    while (saved < rows.length) {
+      const batch = rows.slice(saved, saved + 1000).map((r) => Object.assign({ source }, r));
+      const result = await db.from("ad_stats").upsert(batch, { onConflict: "user_id,source,day,campaign" });
+      if (result.error) {
+        if (!saved) return tell(result.error.message);
+        say(result.error.message); /* some rows are in: say how many. Importing again is safe. */
+        break;
+      }
+      saved += batch.length;
+    }
+    tell(`Imported ${saved} rows.`);
     $("csvFile").value = "";
     await load();
   };

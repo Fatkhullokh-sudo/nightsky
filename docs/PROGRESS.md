@@ -29,3 +29,15 @@ Pause/Resume, Details and Delete. The desktop table is unchanged. Tested at 320,
 Files: js/campaigns.js, css/campaigns.css, tests/browser/campaigns.spec.js.
 
 Open: filters take much of a phone screen; no pagination, date filter or imported campaigns.
+
+## 3B.4a Analytics data accuracy (2 Jan 2027)
+
+Done: all imported rows are read and saved (batches of 1,000); campaigns are grouped by source
+and name; imported amounts show "Currency not recorded"; costs are never added across sources.
+No database change. Files: js/reports.js, live.html, css/account.css, js/i18n.js, tests.
+
+Open:
+- Imports from one source are assumed to share a currency. Files do not say.
+- Same-named campaigns within one source still merge (needs campaign IDs, migration 009).
+- With "All sources", CTR includes NightSky orders, which have views but no click tracking.
+- Campaign table shows the top 20 by clicks. Mobile filter optimization is not done.
