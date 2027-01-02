@@ -186,7 +186,7 @@
 
   /* A cost cell or tile value: "-" when there is no single currency to show it in. */
   const costCell = (value, source) => {
-    const td = el("td", value === null ? "-" : money(value, source));
+    const td = el("td", value === null ? "Not available" : money(value, source));
     if (value !== null) td.append(...unknown(source));
     return td;
   };
@@ -207,6 +207,21 @@
         el("td", s.ctr === null ? "Not available" : `${num(s.ctr)}%`),
         costCell(s.spend, source), el("td", num(s.conversions)), costCell(s.cpa, source));
       return tr;
+    });
+    fill(id, head, lines);
+  }
+
+  /* Puts the table in place. Each cell also carries its column name, shown when rows become
+     cards on narrow screens; the roles keep it a table for screen readers there. */
+  function fill(id, head, lines) {
+    const titles = [...head.cells].map((th) => th.textContent);
+    $(id).setAttribute("role", "table");
+    [head, ...lines].forEach((tr, i) => {
+      tr.setAttribute("role", "row");
+      [...tr.cells].forEach((cell, n) => {
+        cell.setAttribute("role", i ? "cell" : "columnheader");
+        if (i && n > 0) cell.prepend(el("span", titles[n], { className: "label" }));
+      });
     });
     $(id).replaceChildren(head, ...lines);
   }
@@ -240,14 +255,93 @@
     const head = el("tr");
     ["File", "Source", "Days", "Cost"].forEach((h) => head.append(el("th", h)));
     $("reportsBox").hidden = !lines.length;
-    $("byReport").replaceChildren(head, ...lines);
+    fill("byReport", head, lines);
     $("reportsHint").hidden = rows.every((r) => r.source === "NightSky" || r.report);
+  }
+
+  const NAMES = { spend: "Cost", impressions: "Impressions", clicks: "Clicks", conversions: "Conversions" };
+  const isWeb = (source) => source === "Google Analytics" || source === "Yandex Metrica";
+
+  /* One line per source. Bars compare only like with like: never money of unknown currencies,
+     and never web page views or visits against ad results. */
+  function drawComparison(bySource, metric) {
+    const items = bySource.map(([source, list]) => ({ source, value: summarize(list)[metric] }));
+    const barred = (x) => metric !== "spend" && !isWeb(x.source) && x.value !== null;
+    const max = Math.max(0, ...items.filter(barred).map((x) => x.value));
+    $("compare").replaceChildren(...items.map((x) => {
+      const li = el("li");
+      const value = el("b", x.value === null ? "Not available" : metric === "spend" ? money(x.value, x.source) : num(x.value));
+      if (metric === "spend" && x.value !== null) value.append(...unknown(x.source));
+      const track = el("span", "", { className: "track" });
+      track.setAttribute("aria-hidden", "true");
+      if (barred(x) && max) {
+        const fill = el("i");
+        fill.style.width = `${(x.value / max) * 100}%`;
+        track.append(fill);
+      }
+      if (!barred(x)) track.className = "track none";
+      li.append(el("span", x.source), track, value);
+      return li;
+    }));
+    const notes = [];
+    if (metric === "spend") notes.push("Amounts are not compared by size: their currencies may differ.");
+    else if (items.some((x) => isWeb(x.source))) notes.push("Web analytics sources count page views and visits, so they get no bar.");
+    if (metric === "conversions" && items.some((x) => x.source === "NightSky")) notes.push("For NightSky orders these are leads.");
+    $("compareNote").replaceChildren(...notes.map((n) => el("span", n, { className: "block" })));
+  }
+
+  /* One column per calendar day, so that a day without data is not mistaken for a day of zero. */
+  function drawTrend(rows, bySource, s) {
+    const metric = $("aMetric").value;
+    const only = bySource.length === 1 ? bySource[0][0] : null;
+    $("trendTitle").replaceChildren(el("span", "Daily values"), ": ", el("span", NAMES[metric]), ", ", el("span", $("aSource").value || "All sources"));
+    const byDay = new Map(group(rows, "day"));
+    const dates = [...byDay.keys()].sort();
+    const all = [];
+    for (let t = Date.parse(dates[0]); t <= Date.parse(dates[dates.length - 1]); t += 864e5) all.push(new Date(t).toISOString().slice(0, 10));
+    const days = all.slice(-60).map((day) => [day, byDay.has(day) ? summarize(byDay.get(day))[metric] : undefined]);
+    const amount = (v) => (metric === "spend" ? money(v, only) : num(v));
+    const words = (v) => (v === undefined ? "No data" : v === null ? "Not available" : amount(v));
+
+    let message = "";
+    if (metric === "spend" && s.spend === null) {
+      message = bySource.length > 1 ? "Choose one source to see costs." : "Costs from different reports are not added. See Cost by report.";
+    } else if (days.every(([, v]) => v === null || v === undefined)) message = "This metric is not available for this source.";
+    const max = message ? 0 : Math.max(0, ...days.map(([, v]) => v || 0));
+
+    $("trend").replaceChildren(...(message ? [el("p", message)] : days.map(([day, v]) => {
+      const col = el("i", "", { title: `${day}: ${words(v)}`, className: v === undefined || v === null ? "gap" : v === 0 ? "zero" : "" });
+      if (v > 0) col.style.height = `${Math.max(2, (v / max) * 100)}%`;
+      return col;
+    })));
+    $("trend").setAttribute("role", message ? "status" : "img");
+    if (message) $("trend").removeAttribute("aria-labelledby");
+    else $("trend").setAttribute("aria-labelledby", "trendTitle trendRange");
+    $("trendRange").textContent = message ? "" : `${days[0][0]} - ${days[days.length - 1][0]}, max ${amount(max)}`;
+    $("trendCurrency").textContent = !message && metric === "spend" && !currencyOf(only) ? "Currency not recorded" : "";
+    $("trendLegend").hidden = $("trendData").hidden = !!message;
+    const head = el("tr");
+    head.append(el("th", "Day"), el("th", NAMES[metric]));
+    $("trendTable").replaceChildren(head, ...(message ? [] : days.map(([day, v]) => {
+      const tr = el("tr");
+      tr.append(el("td", day), el("td", words(v)));
+      return tr;
+    })));
   }
 
   function draw() {
     const rows = shown();
+    $("aReset").disabled = $("aPeriod").value === "30" && !$("aSource").value && $("aMetric").value === "spend";
+    $("aEmpty").hidden = rows.length > 0;
+    $("aResults").hidden = !rows.length;
+    if (!rows.length) {
+      const any = own.length + imported.length > 0;
+      $("aEmptyText").textContent = any ? "No data matches these filters." : "No analytics data yet.";
+      $("aEmptyImport").hidden = any;
+      return;
+    }
     const s = summarize(rows);
-    const show = (v, f) => (v === null ? "-" : f(v));
+    const show = (v, f) => (v === null ? "Not available" : f(v));
     const bySource = group(rows, "source").sort((a, b) => a[0].localeCompare(b[0]));
     const only = bySource.length === 1 ? bySource[0][0] : null;
 
@@ -264,24 +358,12 @@
       tile("Impressions", num(s.impressions)), tile("Clicks", s.clicks === null ? "Not available" : num(s.clicks)),
       tile("CTR", s.ctr === null ? "Not available" : `${num(s.ctr)}%`,
         ...(skipped ? [el("small", "Excludes sources without click tracking.")] : [])),
-      ...(costs.length ? costs : [tile("Cost", "-")]),
+      ...costs,
       cost("Cost per click", s.cpc), cost("Cost per 1,000 impressions", s.cpm),
       tile("Conversions", num(s.conversions)), cost("Cost per conversion", s.cpa));
 
-    const metric = $("aMetric").value;
-    const mixed = metric === "spend" && s.spend === null;
-    const days = mixed ? [] : group(rows, "day").sort((a, b) => a[0].localeCompare(b[0])).slice(-60)
-      .map(([day, list]) => [day, summarize(list)[metric]]);
-    const max = Math.max(0, ...days.map(([, v]) => v));
-    const amount = (v) => (metric === "spend" ? money(v, only) : num(v));
-    $("trend").replaceChildren(...(max ? days.map(([day, v]) => {
-      const col = el("i", "", { title: `${day}: ${amount(v)}` });
-      col.style.height = `${Math.max(2, (v / max) * 100)}%`;
-      return col;
-    }) : [el("p", !mixed ? "No data for this period yet." : bySource.length > 1 ? "Choose one source to see costs."
-      : "Costs from different reports are not added. See Cost by report.")]));
-    $("trendRange").textContent = max ? `${days[0][0]} - ${days[days.length - 1][0]}, max ${amount(max)}` : "";
-    $("trendCurrency").textContent = max && metric === "spend" && !currencyOf(only) ? "Currency not recorded" : "";
+    drawComparison(bySource, $("aMetric").value);
+    drawTrend(rows, bySource, s);
 
     table("bySource", ["Source"], bySource.map(([source, list]) => ({ names: [source], source, rows: list })));
     drawReports(rows);
@@ -355,6 +437,13 @@
     catch (e) { say("Select the link and copy it."); }
   };
   ["aPeriod", "aSource", "aMetric"].forEach((id) => $(id).addEventListener("change", draw));
+  $("aReset").onclick = () => {
+    $("aPeriod").value = "30";
+    $("aSource").value = "";
+    $("aMetric").value = "spend";
+    draw();
+    $("aPeriod").focus();
+  };
   link();
 
   root.Analytics = Object.assign(api, {

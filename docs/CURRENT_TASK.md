@@ -1,4 +1,5 @@
 # Current task
 
-Next (only when asked): 3B.4b, Analytics presentation: platform comparison, source labels, empty states,
-phone layout. Branch: feat/phase-3b-campaigns.
+Next (only when asked): 3B.5, Overview dashboard and onboarding. Unfinished work is on
+feat/phase-3-4-overview; it mixes currencies and must follow the Analytics money rules.
+Current branch: feat/phase-3b-campaigns.

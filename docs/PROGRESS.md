@@ -57,3 +57,12 @@ Open (needs migration 009 or later work):
   before re-importing, or the older merged row stays and is counted twice.
 - A file without a clicks column from an ad platform reads as 0% CTR (the table stores 0).
 - Mobile filter optimization is not done.
+
+## 3B.4b Analytics presentation (2 Jan 2027)
+
+Done: platform comparison, daily chart with labels, gaps for missing days and a values table,
+"Not available" instead of blanks, empty states, Reset filters, cards on narrow screens.
+Files: live.html, js/reports.js, css/account.css, js/i18n.js, tests/browser/analytics.spec.js.
+
+Open: limitations of 3B.4a.1 still apply. The chart shows the last 60 days at most. No custom
+date range. Many "Not available" tiles when several reports are in view.

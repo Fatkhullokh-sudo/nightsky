@@ -45,27 +45,37 @@
     <section id="chartBox" hidden><h2>Money by order stage</h2><div id="chart"></div></section>
     <section id="analyticsBox" hidden>
       <p class="hint">Your paid NightSky orders, plus files you export from Google Ads, Meta Ads, Yandex Direct, Google Analytics or Yandex Metrica.</p>
-      <div class="row">
+      <div class="a-filters">
         <label>Period <select id="aPeriod"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="0">All time</option></select></label>
         <label>Source <select id="aSource"><option value="">All sources</option><option>NightSky</option><option>Google Ads</option><option>Meta Ads</option><option>Yandex Direct</option><option>Google Analytics</option><option>Yandex Metrica</option><option>Other</option></select></label>
-        <label>Chart shows <select id="aMetric"><option value="spend">Cost</option><option value="impressions">Impressions</option><option value="clicks">Clicks</option><option value="conversions">Conversions</option></select></label>
+        <label>Metric <select id="aMetric"><option value="spend">Cost</option><option value="impressions">Impressions</option><option value="clicks">Clicks</option><option value="conversions">Conversions</option></select></label>
+        <button type="button" id="aReset" disabled>Reset filters</button>
       </div>
+      <div id="aEmpty" class="a-empty" role="status" hidden><p id="aEmptyText"></p><a id="aEmptyImport" href="#csvFile">Import a report</a></div>
+      <div id="aResults">
       <div id="kpis" class="tiles"></div>
-      <div id="trend" class="trend"></div>
+      <h3 id="compareTitle">Platform comparison</h3>
+      <ul id="compare" class="compare" aria-labelledby="compareTitle"></ul>
+      <p id="compareNote" class="hint"></p>
+      <h3 id="trendTitle"></h3>
+      <div id="trend" class="trend" role="img"></div>
       <p id="trendRange" class="hint"></p>
       <p id="trendCurrency" class="hint"></p>
+      <p id="trendLegend" class="legend hint"><span class="key gap"></span><span>No data</span> <span class="key zero"></span><span>Zero</span></p>
+      <details id="trendData"><summary>Show daily values</summary><div class="scroll" tabindex="0" role="region" aria-labelledby="trendTitle"><table id="trendTable" aria-labelledby="trendTitle"></table></div></details>
       <h3 id="bySourceTitle">By source</h3>
-      <div class="scroll" tabindex="0" role="region" aria-labelledby="bySourceTitle"><table id="bySource" aria-labelledby="bySourceTitle"></table></div>
+      <div class="scroll stack" tabindex="0" role="region" aria-labelledby="bySourceTitle"><table id="bySource" aria-labelledby="bySourceTitle"></table></div>
       <div id="reportsBox" hidden>
         <h3 id="byReportTitle">Cost by report</h3>
         <p id="reportsHint" class="hint" hidden>Some rows have no file name here. Import the file again to see its total.</p>
-        <div class="scroll" tabindex="0" role="region" aria-labelledby="byReportTitle"><table id="byReport" aria-labelledby="byReportTitle"></table></div>
+        <div class="scroll stack" tabindex="0" role="region" aria-labelledby="byReportTitle"><table id="byReport" aria-labelledby="byReportTitle"></table></div>
       </div>
       <h3 id="byCampaignTitle">Top 20 campaigns by clicks</h3>
       <p class="hint"><span>Shown</span> <span id="campaignCount" data-no-i18n></span></p>
-      <div class="scroll" tabindex="0" role="region" aria-labelledby="byCampaignTitle"><table id="byCampaign" aria-labelledby="byCampaignTitle"></table></div>
+      <div class="scroll stack" tabindex="0" role="region" aria-labelledby="byCampaignTitle"><table id="byCampaign" aria-labelledby="byCampaignTitle"></table></div>
+      </div>
       <h3>Import a report</h3>
-      <p class="hint">Export a CSV file with one row per day. Costs are read as US dollars. Importing the same days again replaces them.</p>
+      <p class="hint">Export a CSV file with one row per day. The currency of costs is not recorded. Importing the same days again replaces them.</p>
       <label>From <select id="csvSource"><option>Google Ads</option><option>Meta Ads</option><option>Yandex Direct</option><option>Google Analytics</option><option>Yandex Metrica</option><option>Other</option></select></label>
       <label>CSV file <input id="csvFile" type="file" accept=".csv,.tsv,.txt"></label>
       <button type="button" id="csvImport">Import</button> <button type="button" id="csvClear">Delete this source</button>

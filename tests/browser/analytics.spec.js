@@ -14,7 +14,7 @@ async function open(page, rows, lang) {
 
 test("reads more than 1,000 imported rows", async ({ page }) => {
   await open(page, Array.from({ length: 2500 }, (_, i) => stat("Google Ads", `c${i}`, 1)));
-  await expect(page.locator("#bySource tr").filter({ hasText: "Google Ads" }).locator("td").nth(1)).toHaveText("25,000");
+  await expect(page.locator("#bySource tr").filter({ hasText: "Google Ads" }).locator("td").nth(1)).toHaveText("Impressions25,000");
   await expect(page.locator("#byCampaignTitle")).toHaveText("Top 20 campaigns by clicks");
   await expect(page.locator("#campaignCount")).toHaveText("20 / 2500");
 });
@@ -78,7 +78,7 @@ test("amounts from two files are listed per file and not added", async ({ page }
   const day = today();
   await open(page, [stat("Google Ads", "a", 5000), stat("Google Ads", "b", 7)]);
   const tileFor = (label) => page.locator("#kpis .tile").filter({ has: page.locator("span", { hasText: new RegExp(`^${label}$`) }) });
-  await expect(tileFor("Cost").locator("b")).toHaveText("-");
+  await expect(tileFor("Cost").locator("b")).toHaveText("Not available");
   await expect(page.locator("#reportsHint")).toBeVisible();
 
   await importFile(page, csv("uzs.csv", `${day},a,10,1,5000`));
@@ -86,7 +86,7 @@ test("amounts from two files are listed per file and not added", async ({ page }
   await expect(page.locator("#byReport tr")).toHaveCount(3);
   await expect(page.locator("#byReport")).toContainText("uzs.csv");
   await expect(page.locator("#byReport")).toContainText("5,000Currency not recorded");
-  await expect(tileFor("Cost").locator("b")).toHaveText("-");
+  await expect(tileFor("Cost").locator("b")).toHaveText("Not available");
   await expect(page.locator("#analyticsBox")).not.toContainText("5,007");
 
   /* one file holding both rows can be totalled */
@@ -102,5 +102,52 @@ test("CTR ignores NightSky views and says when it is not available", async ({ pa
   await expect(ctr).toHaveText("10%CTRExcludes sources without click tracking.");
   await page.locator("#aSource").selectOption("NightSky");
   await expect(ctr.locator("b")).toHaveText("Not available");
-  await expect(page.locator("#bySource tr").nth(1).locator("td").nth(3)).toHaveText("Not available");
+  await expect(page.locator("#bySource tr").nth(1).locator("td").nth(3)).toHaveText("CTRNot available");
 });
+
+const day = (back) => new Date(Date.now() - back * 864e5).toISOString().slice(0, 10);
+
+test("the chart tells a missing day from a day of zero", async ({ page }) => {
+  await open(page, [stat("Google Ads", "a", 5, { day: day(3) }), stat("Google Ads", "a", 0, { day: day(1), clicks: 0 }), stat("Google Ads", "a", 2)]);
+  await page.locator("#aMetric").selectOption("clicks");
+  await expect(page.locator("#trend i")).toHaveCount(4);
+  await expect(page.locator("#trend i").nth(1)).toHaveClass("gap");
+  await expect(page.locator("#trend i").nth(2)).toHaveClass("zero");
+  await page.locator("#trendData summary").click();
+  await expect(page.locator("#trendTable")).toContainText("No data");
+});
+
+test("comparison draws no bars for money or web analytics", async ({ page }) => {
+  await open(page, [stat("Google Ads", "a", 5), stat("Google Analytics", "b", 0)]);
+  await expect(page.locator("#compare li")).toHaveCount(2);
+  await expect(page.locator("#compare .track i")).toHaveCount(0);
+  await page.locator("#aMetric").selectOption("impressions");
+  await expect(page.locator("#compare .track i")).toHaveCount(1);
+});
+
+test("empty results explain themselves and filters reset", async ({ page }) => {
+  await open(page, [stat("Google Ads", "a", 5)]);
+  await expect(page.locator("#aReset")).toBeDisabled();
+  await page.locator("#aSource").selectOption("Meta Ads");
+  await expect(page.locator("#aEmptyText")).toHaveText("No data matches these filters.");
+  await expect(page.locator("#aResults")).toBeHidden();
+  await page.locator("#aReset").click();
+  await expect(page.locator("#aResults")).toBeVisible();
+  await expect(page.locator("#aPeriod")).toBeFocused();
+});
+
+for (const width of [320, 375, 390, 768]) {
+  for (const [lang, scheme] of [["en", "light"], ["uz", "dark"], ["ru", "light"], ["ru", "dark"]]) {
+    test(`analytics fits at ${width}px: ${lang} ${scheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme: scheme });
+      await open(page, [stat("Google Ads", "An unusually long campaign name for a narrow phone", 123456789), stat("Yandex Metrica", "b", 0)], lang);
+      const over = await page.evaluate(() => [document.documentElement, ...document.querySelectorAll("#analyticsBox .stack")]
+        .map((e) => e.scrollWidth - e.clientWidth));
+      expect(over.filter((n) => n > 0)).toEqual([]);
+      await expect(page.locator("#byCampaign tr").first()).toBeHidden();
+      const found = await new AxeBuilder({ page }).include("#analyticsBox").analyze();
+      expect(found.violations.map((v) => v.id)).toEqual([]);
+    });
+  }
+}
