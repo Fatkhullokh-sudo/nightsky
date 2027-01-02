@@ -1,6 +1,8 @@
 /* Analytics: your NightSky orders plus files exported from ad and analytics services. Browser and Node. */
 (function (root) {
   "use strict";
+  const Metrics = typeof module !== "undefined" ? require("./metrics.js") : root.Metrics;
+  const { NUMBERS, LABELS, kindOf, metricOf, currencyOf, tracksClicks, summarize, rowKey, fileId, withReports, byCampaign } = Metrics;
 
   /* Reads CSV or tab-separated text, with quoted fields. */
   function parseCSV(text) {
@@ -90,60 +92,8 @@
     const rows = [...by.values()].map((x) => Object.assign(x, {
       impressions: Math.round(x.impressions), clicks: Math.round(x.clicks),
     }));
-    return rows.length ? { rows } : { rows, error: "No dated rows found. Use dates like 2026-12-24 or 24.12.2026." };
-  }
-
-  /* Only NightSky orders are known to be in USD. Imported files do not record a currency. */
-  const currencyOf = (source) => (source === "NightSky" ? "USD" : null);
-
-  /* NightSky orders have no click tracking. In analytics exports "clicks" are visits and
-     "impressions" are page views, so a click-through rate would mean nothing there either. */
-  const tracksClicks = (source) => !["NightSky", "Google Analytics", "Yandex Metrica"].includes(source);
-
-  /* Totals and the usual ratios. A ratio is null when it cannot be worked out.
-     Money is added only when it is known to be one currency: NightSky orders, or the rows of one
-     imported report of one source. Otherwise spend is null, and so are the costs. */
-  function summarize(rows) {
-    const t = { impressions: 0, clicks: 0, spend: 0, conversions: 0 };
-    rows.forEach((r) => Object.keys(t).forEach((k) => (t[k] += Number(r[k]) || 0)));
-    const paid = rows.filter((r) => Number(r.spend) > 0);
-    /* a row of an unknown file is a report of its own */
-    const reports = new Set(paid.map((r, i) => (r.source === "NightSky" ? "" : r.report ?? `row ${i}`)));
-    if (new Set(rows.map((r) => r.source)).size > 1 || reports.size > 1) t.spend = null;
-    const div = (a, b, times = 1) => (a !== null && b ? (a / b) * times : null);
-    const tracked = rows.filter((r) => tracksClicks(r.source));
-    const sum = (list, k) => list.reduce((n, r) => n + (Number(r[k]) || 0), 0);
-    return Object.assign(t, {
-      clicks: rows.length && rows.every((r) => r.source === "NightSky") ? null : t.clicks,
-      ctr: div(sum(tracked, "clicks"), sum(tracked, "impressions"), 100), cpc: div(t.spend, t.clicks),
-      cpm: div(t.spend, t.impressions, 1000), cpa: div(t.spend, t.conversions),
-    });
-  }
-
-  /* Which file each imported row came from. The database has no column for it, so this browser
-     remembers it. A row whose amount has changed since is treated as coming from an unknown file. */
-  const rowKey = (r) => JSON.stringify([r.source, r.day, r.campaign]);
-  const fileId = (text) => {
-    let h = 5381;
-    for (let i = 0; i < text.length; i++) h = (h * 33 + text.charCodeAt(i)) >>> 0;
-    return `${h.toString(36)}-${text.length}`;
-  };
-  function withReports(rows, memory) {
-    return rows.map((r) => {
-      const known = memory.rows[rowKey(r)];
-      return known && Math.abs(known[1] - Number(r.spend)) < 0.01 ? Object.assign({}, r, { report: known[0] }) : r;
-    });
-  }
-
-  /* One group per source and campaign name: the same name on another platform is another campaign. */
-  function byCampaign(rows) {
-    const by = new Map();
-    rows.filter((r) => r.campaign).forEach((r) => {
-      const key = JSON.stringify([r.source, r.campaign]);
-      if (!by.has(key)) by.set(key, { source: r.source, name: r.campaign, rows: [] });
-      by.get(key).rows.push(r);
-    });
-    return [...by.values()];
+    const missing = NUMBERS.filter((k) => at[k] < 0); /* stored as 0, but not a real zero */
+    return rows.length ? { rows, missing } : { rows, missing, error: "No dated rows found. Use dates like 2026-12-24 or 24.12.2026." };
   }
 
   function utmLink(page, source, medium, campaign) {
@@ -155,7 +105,7 @@
     return url.href;
   }
 
-  const api = { parseCSV, mapRows, summarize, byCampaign, currencyOf, tracksClicks, fileId, withReports, utmLink };
+  const api = Object.assign({ parseCSV, mapRows, utmLink }, Metrics);
   if (typeof module !== "undefined") { module.exports = api; return; }
 
   const $ = (id) => document.getElementById(id);
@@ -164,30 +114,39 @@
   const money = (n, source) => (currencyOf(source) === "USD" ? "$" : "") + num(n);
   /* The words under an amount whose currency is not known. */
   const unknown = (source) => (currencyOf(source) ? [] : [el("small", "Currency not recorded")]);
-  let db = null, say = () => {}, imported = [], own = [];
+  let db = null, say = () => {}, imported = [], own = [], role = "advertiser";
   const MEMORY = "ns-imports";
   const memory = () => {
     try { const m = JSON.parse(localStorage.getItem(MEMORY)); if (m && m.rows && m.files) return m; } catch (e) { /* start again */ }
     return { files: {}, rows: {} };
   };
-  function remember(source, name, text, rows) {
+  function remember(source, name, text, rows, missing) {
     const m = memory(), id = fileId(text);
     m.files[id] = name;
+    (m.missing ||= {})[id] = missing;
     rows.forEach((r) => (m.rows[rowKey(Object.assign({ source }, r))] = [id, r.spend]));
     try { localStorage.setItem(MEMORY, JSON.stringify(m)); } catch (e) { /* full or blocked: totals stay hidden */ }
   }
 
   function shown() {
-    const days = +$("aPeriod").value;
-    const since = days ? new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) : "";
+    const from = Metrics.since(+$("aPeriod").value);
     const source = $("aSource").value;
-    return own.concat(withReports(imported, memory())).filter((r) => r.day >= since && (!source || r.source === source));
+    return own.concat(withReports(imported, memory())).filter((r) => Metrics.inPeriod(r, from) && (!source || r.source === source));
   }
 
   /* A cost cell or tile value: "-" when there is no single currency to show it in. */
   const costCell = (value, source) => {
     const td = el("td", value === null ? "Not available" : money(value, source));
     if (value !== null) td.append(...unknown(source));
+    return td;
+  };
+
+  const note = (text) => el("small", text);
+  /* One number of a summary, with the name of what it counts when that differs from the column. */
+  const counted = (summary, source, metric) => {
+    const kind = kindOf(source), value = metricOf(summary, kind, metric);
+    const td = el("td", value === null ? "Not available" : num(value));
+    if (value !== null && LABELS[kind][metric]) td.append(note(LABELS[kind][metric]));
     return td;
   };
 
@@ -203,9 +162,12 @@
         if (labels[i] === "Campaign") cell.setAttribute("data-no-i18n", "");
         tr.append(cell);
       });
-      tr.append(el("td", num(s.impressions)), el("td", s.clicks === null ? "Not available" : num(s.clicks)),
-        el("td", s.ctr === null ? "Not available" : `${num(s.ctr)}%`),
-        costCell(s.spend, source), el("td", num(s.conversions)), costCell(s.cpa, source));
+      const cost = s.income === null ? costCell(s.spend, source) : el("td", money(s.income, source));
+      if (s.income !== null) cost.append(note("Order income"));
+      const per = costCell(kindOf(source) === "listing" ? s.cpl : s.cpa, source);
+      if (kindOf(source) === "listing" && s.cpl !== null) per.append(note("Per lead"));
+      tr.append(counted(s, source, "impressions"), counted(s, source, "clicks"),
+        el("td", s.ctr === null ? "Not available" : `${num(s.ctr)}%`), cost, counted(s, source, "conversions"), per);
       return tr;
     });
     fill(id, head, lines);
@@ -260,18 +222,20 @@
   }
 
   const NAMES = { spend: "Cost", impressions: "Impressions", clicks: "Clicks", conversions: "Conversions" };
-  const isWeb = (source) => source === "Google Analytics" || source === "Yandex Metrica";
+  /* Whether imported amounts of several files are the reason there is no total. */
+  const severalReports = (rows) => summarize(rows).spend === null && rows.every((r) => r.source !== "NightSky") &&
+    rows.some((r) => Number(r.spend) > 0);
 
-  /* One line per source. Bars compare only like with like: never money of unknown currencies,
-     and never web page views or visits against ad results. */
+  /* One line per source. Bars compare only advertising platforms, and never money. */
   function drawComparison(bySource, metric) {
-    const items = bySource.map(([source, list]) => ({ source, value: summarize(list)[metric] }));
-    const barred = (x) => metric !== "spend" && !isWeb(x.source) && x.value !== null;
+    const items = bySource.map(([source, list]) => ({ source, kind: kindOf(source), value: metricOf(summarize(list), kindOf(source), metric) }));
+    const barred = (x) => metric !== "spend" && x.kind === "ads" && x.value !== null;
     const max = Math.max(0, ...items.filter(barred).map((x) => x.value));
     $("compare").replaceChildren(...items.map((x) => {
       const li = el("li");
       const value = el("b", x.value === null ? "Not available" : metric === "spend" ? money(x.value, x.source) : num(x.value));
       if (metric === "spend" && x.value !== null) value.append(...unknown(x.source));
+      if (x.value !== null && LABELS[x.kind][metric]) value.append(note(LABELS[x.kind][metric]));
       const track = el("span", "", { className: "track" });
       track.setAttribute("aria-hidden", "true");
       if (barred(x) && max) {
@@ -285,28 +249,36 @@
     }));
     const notes = [];
     if (metric === "spend") notes.push("Amounts are not compared by size: their currencies may differ.");
-    else if (items.some((x) => isWeb(x.source))) notes.push("Web analytics sources count page views and visits, so they get no bar.");
-    if (metric === "conversions" && items.some((x) => x.source === "NightSky")) notes.push("For NightSky orders these are leads.");
+    else if (items.some((x) => x.kind !== "ads")) notes.push("Only advertising platforms get a bar. Other sources count different things.");
     $("compareNote").replaceChildren(...notes.map((n) => el("span", n, { className: "block" })));
   }
 
-  /* One column per calendar day, so that a day without data is not mistaken for a day of zero. */
+  /* One column per calendar day, so that a day without data is not mistaken for a day of zero.
+     Counts of different kinds of source are never added into one column. */
   function drawTrend(rows, bySource, s) {
     const metric = $("aMetric").value;
     const only = bySource.length === 1 ? bySource[0][0] : null;
-    $("trendTitle").replaceChildren(el("span", "Daily values"), ": ", el("span", NAMES[metric]), ", ", el("span", $("aSource").value || "All sources"));
-    const byDay = new Map(group(rows, "day"));
+    const kinds = new Set(rows.map((r) => kindOf(r.source)));
+    const kind = kinds.has("ads") ? "ads" : kinds.size === 1 ? [...kinds][0] : null;
+    const used = metric === "spend" ? rows : rows.filter((r) => kindOf(r.source) === kind);
+    const name = (metric !== "spend" && kind && LABELS[kind][metric]) || NAMES[metric];
+    $("trendTitle").replaceChildren(el("span", "Daily values"), ": ", el("span", name), ", ", el("span", $("aSource").value || "All sources"));
+    const byDay = new Map(group(used.filter((r) => r.day !== null), "day"));
     const dates = [...byDay.keys()].sort();
     const all = [];
     for (let t = Date.parse(dates[0]); t <= Date.parse(dates[dates.length - 1]); t += 864e5) all.push(new Date(t).toISOString().slice(0, 10));
-    const days = all.slice(-60).map((day) => [day, byDay.has(day) ? summarize(byDay.get(day))[metric] : undefined]);
+    const days = all.slice(-60).map((day) => [day, byDay.has(day) ? metricOf(summarize(byDay.get(day)), kind || "ads", metric) : undefined]);
     const amount = (v) => (metric === "spend" ? money(v, only) : num(v));
     const words = (v) => (v === undefined ? "No data" : v === null ? "Not available" : amount(v));
 
     let message = "";
     if (metric === "spend" && s.spend === null) {
-      message = bySource.length > 1 ? "Choose one source to see costs." : "Costs from different reports are not added. See Cost by report.";
-    } else if (days.every(([, v]) => v === null || v === undefined)) message = "This metric is not available for this source.";
+      message = bySource.length > 1 ? "Choose one source to see costs."
+        : severalReports(rows) ? "Costs from different reports are not added. See Cost by report."
+        : "This metric is not available for this source.";
+    } else if (metric !== "spend" && !kind) message = "Choose one source to see this metric.";
+    else if (used.length && !dates.length) message = "Payment date not recorded.";
+    else if (days.every(([, v]) => v === null || v === undefined)) message = "This metric is not available for this source.";
     const max = message ? 0 : Math.max(0, ...days.map(([, v]) => v || 0));
 
     $("trend").replaceChildren(...(message ? [el("p", message)] : days.map(([day, v]) => {
@@ -318,10 +290,11 @@
     if (message) $("trend").removeAttribute("aria-labelledby");
     else $("trend").setAttribute("aria-labelledby", "trendTitle trendRange");
     $("trendRange").textContent = message ? "" : `${days[0][0]} - ${days[days.length - 1][0]}, max ${amount(max)}`;
-    $("trendCurrency").textContent = !message && metric === "spend" && !currencyOf(only) ? "Currency not recorded" : "";
+    $("trendCurrency").textContent = message ? "" : metric === "spend" ? (currencyOf(only) ? "" : "Currency not recorded")
+      : used.length < rows.length ? "Advertising platforms only." : "";
     $("trendLegend").hidden = $("trendData").hidden = !!message;
     const head = el("tr");
-    head.append(el("th", "Day"), el("th", NAMES[metric]));
+    head.append(el("th", "Day"), el("th", name));
     $("trendTable").replaceChildren(head, ...(message ? [] : days.map(([day, v]) => {
       const tr = el("tr");
       tr.append(el("td", day), el("td", words(v)));
@@ -329,8 +302,20 @@
     })));
   }
 
+  /* What NightSky amounts mean. An order marked as paid was not checked against a payment. */
+  function drawOrderNote(rows) {
+    const notes = [];
+    if (rows.some((r) => r.source === "NightSky")) {
+      notes.push(role === "partner" ? "NightSky amounts are order income before the 5% fee." : "NightSky amounts exclude the 5% fee.",
+        "An order marked as paid is not a confirmed payment.");
+    }
+    if (own.some((r) => r.day === null)) notes.push("Some orders have no payment date. They appear only under All time.");
+    $("orderNote").replaceChildren(...notes.map((n) => el("span", n, { className: "block" })));
+  }
+
   function draw() {
     const rows = shown();
+    drawOrderNote(rows);
     $("aReset").disabled = $("aPeriod").value === "30" && !$("aSource").value && $("aMetric").value === "spend";
     $("aEmpty").hidden = rows.length > 0;
     $("aResults").hidden = !rows.length;
@@ -345,22 +330,28 @@
     const bySource = group(rows, "source").sort((a, b) => a[0].localeCompare(b[0]));
     const only = bySource.length === 1 ? bySource[0][0] : null;
 
-    /* One cost tile per source, so that NightSky dollars and imported amounts are never added up. */
-    const several = () => el("small", "Costs from different reports are not added. See Cost by report.");
+    /* One money tile per source, so that NightSky dollars and imported amounts are never added up. */
+    const several = () => note("Costs from different reports are not added. See Cost by report.");
     const costs = bySource.map(([source, list]) => {
-      const total = summarize(list).spend;
-      return tile("Cost", show(total, (v) => money(v, source)), el("small", source), ...(total === null ? [several()] : unknown(source)));
+      const t = summarize(list);
+      if (t.income !== null) return tile("Order income", money(t.income, source), note(source));
+      return tile("Cost", show(t.spend, (v) => money(v, source)), note(source),
+        ...(t.spend !== null ? unknown(source) : severalReports(list) ? [several()] : []));
     });
-    const why = () => (bySource.length > 1 ? [el("small", "Choose one source to see costs.")] : s.spend === null ? [several()] : []);
+    const why = () => (bySource.length > 1 ? [note("Choose one source to see costs.")] : severalReports(rows) ? [several()] : []);
     const cost = (label, v) => tile(label, show(v, (x) => money(x, only)), ...(v !== null ? unknown(only) : why()));
+    const count = (label, v) => tile(label, show(v, num));
     const skipped = s.ctr !== null && rows.some((r) => !tracksClicks(r.source));
+    /* Web and NightSky numbers get their own tiles, shown only when there are any. */
+    const others = [["Page views", s.pageViews], ["Visits", s.visits], ["Analytics events", s.events],
+      ["Listing views", s.listingViews], ["Leads", s.leads]].filter(([, v]) => v !== null).map(([label, v]) => count(label, v));
     $("kpis").replaceChildren(
-      tile("Impressions", num(s.impressions)), tile("Clicks", s.clicks === null ? "Not available" : num(s.clicks)),
-      tile("CTR", s.ctr === null ? "Not available" : `${num(s.ctr)}%`,
-        ...(skipped ? [el("small", "Excludes sources without click tracking.")] : [])),
+      count("Impressions", s.impressions), count("Clicks", s.clicks),
+      tile("CTR", show(s.ctr, (v) => `${num(v)}%`), ...(skipped ? [note("Excludes sources without click tracking.")] : [])),
       ...costs,
       cost("Cost per click", s.cpc), cost("Cost per 1,000 impressions", s.cpm),
-      tile("Conversions", num(s.conversions)), cost("Cost per conversion", s.cpa));
+      count("Conversions", s.conversions), cost("Cost per conversion", s.cpa),
+      ...others, ...(s.cpl === null ? [] : [cost("Cost per lead", s.cpl)]));
 
     drawComparison(bySource, $("aMetric").value);
     drawTrend(rows, bySource, s);
@@ -368,23 +359,18 @@
     table("bySource", ["Source"], bySource.map(([source, list]) => ({ names: [source], source, rows: list })));
     drawReports(rows);
     /* Ordered by clicks: amounts in unknown currencies cannot be compared. */
+    const rank = (v) => v ?? -1;
     const campaigns = byCampaign(rows).map((c) => Object.assign(c, { total: summarize(c.rows) }))
-      .sort((a, b) => b.total.clicks - a.total.clicks || b.total.impressions - a.total.impressions);
+      .sort((a, b) => rank(b.total.clicks) - rank(a.total.clicks) || rank(b.total.impressions) - rank(a.total.impressions));
     const top = campaigns.slice(0, 20);
     $("campaignCount").textContent = `${top.length} / ${campaigns.length}`;
     table("byCampaign", ["Campaign", "Source"], top.map((c) => ({ names: [c.name, c.source], source: c.source, rows: c.rows })));
   }
 
   async function load() {
-    /* The database answers with at most 1,000 rows at a time, so ask until nothing is left. */
-    const all = [];
-    for (;;) {
-      const { data, error } = await db.from("ad_stats").select("*").order("day").order("id").range(all.length, all.length + 999);
-      if (error) return say(error.message);
-      if (!data.length) break;
-      all.push(...data);
-    }
-    imported = all;
+    const { data, error } = await Metrics.loadAll(() => db.from("ad_stats").select("*").order("day").order("id"));
+    if (error) return say(error.message);
+    imported = data;
     draw();
   }
 
@@ -396,11 +382,11 @@
     const bytes = await file.arrayBuffer();
     const head = new Uint8Array(bytes.slice(0, 2));
     const text = new TextDecoder(head[0] === 255 && head[1] === 254 ? "utf-16le" : "utf-8").decode(bytes);
-    const { rows, error } = mapRows(parseCSV(text));
+    const { rows, error, missing } = mapRows(parseCSV(text));
     if (error) return tell(error);
     const source = $("csvSource").value;
     let saved = 0;
-    const done = () => remember(source, file.name, text, rows.slice(0, saved));
+    const done = () => remember(source, file.name, text, rows.slice(0, saved), missing);
     while (saved < rows.length) {
       const batch = rows.slice(saved, saved + 1000).map((r) => Object.assign({ source }, r));
       const result = await db.from("ad_stats").upsert(batch, { onConflict: "user_id,source,day,campaign" });
@@ -447,16 +433,10 @@
   link();
 
   root.Analytics = Object.assign(api, {
-    async start(client, tell) { db = client; say = tell; imported = []; await load(); },
-    /* NightSky results: cost, views and leads of paid orders, dated when they were paid. */
+    async start(client, tell, userRole) { db = client; say = tell; role = userRole; imported = []; own = []; await load(); },
+    /* NightSky results of this person's orders. */
     orders(list) {
-      own = list.filter((o) => ["paid", "live", "proof_sent", "completed"].includes(o.status)).map((o) => {
-        const paid = (o.order_events || []).find((e) => e.status === "paid");
-        return {
-          source: "NightSky", day: String((paid && paid.at) || new Date().toISOString()).slice(0, 10),
-          campaign: o.listings.name, impressions: o.views, clicks: 0, spend: Number(o.cost), conversions: o.leads,
-        };
-      });
+      own = Metrics.orderRows(list, role);
       draw();
     },
   });

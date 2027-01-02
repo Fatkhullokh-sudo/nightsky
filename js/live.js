@@ -83,7 +83,7 @@
       Notify.start(user.id, profile.role);
       Advisor.start(db, () => listings);
       await Referrals.start(db, say, user.id, profile.role);
-      await Analytics.start(db, say);
+      await Analytics.start(db, say, profile.role);
       await loadListings();
       await loadOrders();
       await Extras.start({ db, run, say, user, profile, picked: () => picked }, listings);
@@ -162,7 +162,7 @@
     const items = [
       ["Active orders", active.length, String],
       ["Waiting for you", waiting.length, String],
-      [profile.role === "partner" ? "Paid to you (before fee)" : "Spent (before fee)", sum(paid, "cost"), money],
+      [profile.role === "partner" ? "Your orders marked as paid (before fee)" : "Orders marked as paid (before fee)", sum(paid, "cost"), money],
       ["Leads", sum(orders, "leads"), String],
     ];
     $("stats").replaceChildren(...items.map(([label, value, format]) => {
@@ -196,10 +196,13 @@
     }) : [el("p", "Results appear after the first paid order.")]));
   }
 
+  /* Every order, however many there are. */
+  const allOrdersOf = () => Metrics.loadAll(() => db.from("orders")
+    .select("*, listings(name, channel, unit), order_events(id, status, note, actor, at)")
+    .order("id", { ascending: false }));
+
   async function loadOrders() {
-    const orders = await run(db.from("orders")
-      .select("*, listings(name, channel, unit), order_events(id, status, note, actor, at)")
-      .order("id", { ascending: false }));
+    const orders = await run(allOrdersOf());
     seen = JSON.stringify(orders);
     render(orders);
   }
@@ -244,9 +247,7 @@
     const typing = box.contains(document.activeElement) ||
       [...box.querySelectorAll("input, textarea")].some((f) => f.value !== f.defaultValue);
     if (typing) return;
-    const { data } = await db.from("orders")
-      .select("*, listings(name, channel, unit), order_events(id, status, note, actor, at)")
-      .order("id", { ascending: false });
+    const { data } = await allOrdersOf();
     if (data && JSON.stringify(data) !== seen) {
       seen = JSON.stringify(data);
       render(data);

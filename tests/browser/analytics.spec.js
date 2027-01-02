@@ -22,7 +22,7 @@ test("reads more than 1,000 imported rows", async ({ page }) => {
 test("keeps same names apart and NightSky dollars apart from imported amounts", async ({ page }) => {
   /* the stand-in order is still in review, so this adds a NightSky order that was paid */
   await open(page, [stat("Google Ads", "Sale", 5000), stat("Meta Ads", "Sale", 7)]);
-  await page.evaluate(() => Analytics.orders([{ status: "paid", cost: 120, views: 5, leads: 1, listings: { name: "Sale" }, order_events: [] }]));
+  await page.evaluate(() => Analytics.orders([{ status: "paid", cost: 120, views: 5, leads: 1, listings: { name: "Sale" }, order_events: [{ status: "paid", at: new Date().toISOString() }] }]));
   await expect(page.locator("#byCampaign tr")).toHaveCount(4);
   const costs = page.locator("#kpis .tile").filter({ has: page.locator("span", { hasText: /^Cost$/ }) });
   await expect(costs).toHaveText(["5,000CostGoogle AdsCurrency not recorded", "7CostMeta AdsCurrency not recorded", "$120CostNightSky"]);
@@ -97,7 +97,7 @@ test("amounts from two files are listed per file and not added", async ({ page }
 
 test("CTR ignores NightSky views and says when it is not available", async ({ page }) => {
   await open(page, [stat("Google Ads", "Sale", 5)]);
-  await page.evaluate(() => Analytics.orders([{ status: "paid", cost: 120, views: 990, leads: 1, listings: { name: "Screen" }, order_events: [] }]));
+  await page.evaluate(() => Analytics.orders([{ status: "paid", cost: 120, views: 990, leads: 1, listings: { name: "Screen" }, order_events: [{ status: "paid", at: new Date().toISOString() }] }]));
   const ctr = page.locator("#kpis .tile").filter({ has: page.locator("span", { hasText: /^CTR$/ }) });
   await expect(ctr).toHaveText("10%CTRExcludes sources without click tracking.");
   await page.locator("#aSource").selectOption("NightSky");
@@ -151,3 +151,57 @@ for (const width of [320, 375, 390, 768]) {
     });
   }
 }
+
+const order = (id, more) => ({ id, advertiser_id: "x", listing_id: 1, qty: 1, cost: 10, status: "paid", text_uz: "", text_ru: "", link: "", note: "",
+  views: 100, leads: 2, listings: { name: `Screen ${id}`, channel: "Billboard", unit: "week" },
+  order_events: [{ id, status: "paid", actor: "x", at: new Date().toISOString() }], ...more });
+const withOrders = (page, orders) => page.addInitScript((o) => { window.testOrders = o; }, orders);
+const named = (page, label) => page.locator("#kpis .tile").filter({ has: page.locator("span", { hasText: new RegExp(`^${label}$`) }) });
+
+test("reads more than 1,000 orders", async ({ page }) => {
+  await withOrders(page, Array.from({ length: 1500 }, (_, i) => order(i + 1)));
+  await open(page, [stat("Google Ads", "a", 5)]);
+  await page.locator("#aSource").selectOption("NightSky");
+  await expect(page.locator("#campaignCount")).toHaveText("20 / 1500");
+  await expect(named(page, "Cost").locator("b")).toHaveText("$15,000");
+});
+
+test("an order without a payment record is never dated today", async ({ page }) => {
+  await withOrders(page, [order(1, { order_events: [] })]);
+  await open(page, [stat("Google Ads", "a", 5)]);
+  await expect(page.locator("#orderNote")).toContainText("no payment date");
+  await expect(page.locator("#bySource")).not.toContainText("NightSky");
+  await page.locator("#aPeriod").selectOption("0");
+  await page.locator("#aSource").selectOption("NightSky");
+  await expect(page.locator("#trend")).toHaveText("Payment date not recorded.");
+  await expect(page.locator("#orderNote")).toContainText("not a confirmed payment");
+});
+
+test("listing views, page views and impressions stay apart", async ({ page }) => {
+  await withOrders(page, [order(1)]);
+  await open(page, [stat("Google Ads", "a", 5), stat("Google Analytics", "b", 0, { impressions: 500, conversions: 7 })]);
+  for (const [label, value] of [["Impressions", "10"], ["Page views", "500"], ["Listing views", "100"], ["Conversions", "1"], ["Analytics events", "7"], ["Leads", "2"]]) {
+    await expect(named(page, label).locator("b")).toHaveText(value);
+  }
+});
+
+test.describe("media owner", () => {
+  test.use({ role: "partner" });
+  test("order money is income, not advertising cost", async ({ page }) => {
+    await withOrders(page, [order(1, { cost: 120 })]);
+    await open(page, [stat("Google Ads", "a", 5)]);
+    await expect(named(page, "Order income").locator("b")).toHaveText("$120");
+    await expect(named(page, "Cost")).toHaveCount(1); /* the Google Ads one only */
+    await page.locator("#aSource").selectOption("NightSky");
+    await expect(named(page, "Cost")).toHaveCount(0);
+    await expect(page.locator("#trend")).toHaveText("This metric is not available for this source.");
+    await expect(page.locator("#orderNote")).toContainText("order income");
+  });
+});
+
+test("a column the file did not have is unavailable, not zero", async ({ page }) => {
+  await open(page, [stat("Google Ads", "a", 5, { clicks: 0 })]);
+  await importFile(page, { name: "no-clicks.csv", mimeType: "text/csv", buffer: Buffer.from(`Date,Campaign,Impressions,Cost\n${day(0)},a,10,5`) });
+  await expect(named(page, "Clicks").locator("b")).toHaveText("Not available");
+  await expect(named(page, "CTR").locator("b")).toHaveText("Not available");
+});

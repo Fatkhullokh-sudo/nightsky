@@ -43,7 +43,7 @@ test("money from different sources is never added together", () => {
   for (const other of ["NightSky", "Meta Ads"]) {
     const t = summarize([stat("Google Ads", "a", 5000), stat(other, "b", 120)]);
     assert.deepStrictEqual([t.spend, t.cpc, t.cpm, t.cpa], [null, null, null, null]);
-    assert.strictEqual(t.clicks, 20);
+    assert.strictEqual(t.clicks, other === "NightSky" ? 10 : 20);
   }
 });
 

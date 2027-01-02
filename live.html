@@ -41,7 +41,7 @@
         <a class="tile" href="studio.html"><b>Creative studio</b><span>Design your ad</span></a>
       </div>
     </section>
-    <section id="channelBox" hidden><h2>Results by channel</h2><p class="hint">Paid orders only. Views and leads are entered by media owners.</p><div id="channels"></div></section>
+    <section id="channelBox" hidden><h2>Results by channel</h2><p class="hint">Orders marked as paid, before the 5% fee. Views and leads are entered by media owners.</p><div id="channels"></div></section>
     <section id="chartBox" hidden><h2>Money by order stage</h2><div id="chart"></div></section>
     <section id="analyticsBox" hidden>
       <p class="hint">Your paid NightSky orders, plus files you export from Google Ads, Meta Ads, Yandex Direct, Google Analytics or Yandex Metrica.</p>
@@ -51,6 +51,7 @@
         <label>Metric <select id="aMetric"><option value="spend">Cost</option><option value="impressions">Impressions</option><option value="clicks">Clicks</option><option value="conversions">Conversions</option></select></label>
         <button type="button" id="aReset" disabled>Reset filters</button>
       </div>
+      <p id="orderNote" class="hint"></p>
       <div id="aEmpty" class="a-empty" role="status" hidden><p id="aEmptyText"></p><a id="aEmptyImport" href="#csvFile">Import a report</a></div>
       <div id="aResults">
       <div id="kpis" class="tiles"></div>
@@ -222,6 +223,7 @@
   <script src="js/myai.js?v=20"></script>
   <script src="js/flow.js?v=20"></script>
   <script src="js/notify.js?v=20"></script>
+  <script src="js/metrics.js?v=20"></script>
   <script src="js/reports.js?v=20"></script>
   <script src="js/advisor.js?v=20"></script>
   <script src="js/referrals.js?v=20"></script>

@@ -66,3 +66,28 @@ Files: live.html, js/reports.js, css/account.css, js/i18n.js, tests/browser/anal
 
 Open: limitations of 3B.4a.1 still apply. The chart shows the last 60 days at most. No custom
 date range. Many "Not available" tiles when several reports are in view.
+
+## 3B.5a Shared money and metric rules (2 Jan 2027)
+
+- js/metrics.js holds the rules for sources, money, dates and paging. Analytics uses it, and
+  Overview must use it too.
+- Order amounts are never added to imported spend, and imported amounts are not added across
+  files. A media owner's order money is shown as order income, not cost.
+- Ad impressions, page views and listing views are separate numbers. So are ad conversions,
+  analytics events and leads. Google Analytics and Yandex Metrica are left out of ad CTR
+  (Yandex Direct is an advertising platform and stays in).
+- A column missing from a file shows "Not available", not 0.
+- An order with no payment record has no payment date: it appears only under All time.
+  Days are counted in Asia/Tashkent.
+- Orders and imported rows are read page by page, so nothing stops at 1,000.
+- Order amounts are labelled as before the 5% fee and as marked paid, not confirmed.
+- No database migration. Production data was not touched.
+
+Open:
+- File names and missing columns are remembered only in the browser that imported the file.
+  Elsewhere, older rows with a missing column look like 0.
+- Several accounts or currencies inside one file cannot be detected (no currency column).
+- Campaigns with the same name and no ID are merged. "Other" counts as advertising.
+- A listing view or lead count of 0 may mean the owner never entered it.
+- Imported dates are taken as the file gives them. Listings are not read page by page.
+- Not tried against real Supabase data. CI does not run the campaigns or analytics specs.

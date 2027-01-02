@@ -19,7 +19,7 @@ function standIn(role) {
     const q = new Proxy({}, { get(_, key) {
       if (key === "then") {
         /* A test may bring its own imported rows. Like the real service, answer at most 1,000. */
-        let rows = (table === "ad_stats" && window.testStats) || data[table] || [];
+        let rows = (table === "ad_stats" && window.testStats) || (table === "orders" && window.testOrders) || data[table] || [];
         rows = rows.slice(from, Math.min(to + 1, from + 1000));
         return (ok, no) => Promise.resolve({ data: one ? rows[0] || null : rows, error: null, count: rows.length }).then(ok, no);
       }
