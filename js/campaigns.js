@@ -166,6 +166,12 @@
     box.append(el("h3", title), ...children);
     return box;
   };
+  function removeCampaign(c) {
+    if (!confirm("Delete this practice campaign?")) return false;
+    state.campaigns = state.campaigns.filter((x) => x.id !== c.id);
+    save();
+    return true;
+  }
   function togglePause(c) {
     const on = running(c);
     setAds((x, a) => x.id === c.id && state.connected.includes(a.platform), !on);
@@ -223,11 +229,7 @@
     const foot = el("footer");
     const pause = button(running(c) ? "Pause" : "Resume", () => togglePause(c), "primary");
     pause.id = "dPause";
-    const remove = button("Delete", () => {
-      if (!confirm("Delete this practice campaign?")) return;
-      state.campaigns = state.campaigns.filter((x) => x.id !== c.id);
-      save();
-    });
+    const remove = button("Delete", () => removeCampaign(c));
     remove.id = "dDelete";
     foot.append(pause, remove);
 
@@ -276,10 +278,23 @@
       details.id = `details-${c.id}`;
       details.setAttribute("aria-haspopup", "dialog");
       const actions = el("span", "", { className: "actions" });
-      actions.append(pause, details);
+      /* Only the phone cards show this one. The table keeps Delete in the drawer. */
+      const remove = button("Delete", () => { if (removeCampaign(c)) $("fSearch").focus(); }, "card-only");
+      actions.append(pause, details, remove);
       table.append(row([name, own(el("span", c.ads.map((a) => nameOf(a.platform)).join(", "))),
         stateTag(on),
         `$${c.ads.reduce((n, a) => n + a.budget, 0)}`, money(t.spend), count(t.clicks), count(t.conversions), money(t.cpa), actions]));
+    });
+    /* Each cell carries its column name, shown when the rows become cards.
+       The roles keep it a table for screen readers after CSS changes the display. */
+    const titles = [...table.rows[0].cells].map((th) => th.textContent);
+    table.setAttribute("role", "table");
+    [...table.rows].forEach((tr, i) => {
+      tr.setAttribute("role", "row");
+      [...tr.cells].forEach((cell, n) => {
+        cell.setAttribute("role", i ? "cell" : "columnheader");
+        if (i && n > 0 && n < titles.length - 1) cell.prepend(el("span", titles[n], { className: "card-only label" }));
+      });
     });
     $("campaigns").replaceChildren(scrollBox("Your campaigns", table));
   }

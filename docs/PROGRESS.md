@@ -21,3 +21,11 @@ Files: campaigns.html, js/campaigns.js, css/campaigns.css, js/i18n.js, tests/bro
 Open:
 - The drawer repeats the existing practice data only; no activity history or "last updated".
 - The Overview work is saved on feat/phase-3-4-overview (unfinished, site check fails).
+
+## 3B.3 Campaign cards on narrow screens (1 Jan 2027)
+
+Done: when the list is narrower than 48rem (phones and 768px tablets), rows become cards with
+Pause/Resume, Details and Delete. The desktop table is unchanged. Tested at 320, 375, 390, 768px.
+Files: js/campaigns.js, css/campaigns.css, tests/browser/campaigns.spec.js.
+
+Open: filters take much of a phone screen; no pagination, date filter or imported campaigns.

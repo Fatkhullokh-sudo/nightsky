@@ -49,6 +49,24 @@
 #campaigns > .scroll > table > tr > :nth-child(2) { min-width: 7rem; }
 #campaigns > .scroll > table > tr > :first-child { position: sticky; left: 0; background: var(--surface); min-width: 8rem; }
 #campaigns .actions { display: flex; flex-direction: column; }
+/* Too narrow for the table (phones, small tablets): one card per campaign. */
+#campaigns { container-type: inline-size; min-height: 9rem; } /* room held before the script draws the list */
+@media (max-width: 63.99rem) { #campaigns { min-height: 26rem; } }
+#campaigns .card-only { display: none; }
+@container (max-width: 47.99rem) {
+  #campaigns > .scroll { overflow: visible; }
+  #campaigns > .scroll > table, #campaigns > .scroll > table > tbody { display: block; }
+  #campaigns > .scroll > table > tr:first-child, #campaigns > .scroll > table > tbody > tr:first-child { display: none; }
+  #campaigns > .scroll > table tr:not(:first-child) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; padding: .9rem; margin-bottom: .75rem; border: 1px solid var(--border); border-radius: var(--r-panel); background: var(--raised); }
+  #campaigns > .scroll > table tr > td { display: block; position: static; min-width: 0; padding: 0; border: 0; background: none; text-align: left; white-space: normal; overflow-wrap: anywhere; }
+  #campaigns > .scroll > table tr > td:first-child, #campaigns > .scroll > table tr > td:nth-child(2), #campaigns > .scroll > table tr > td:last-child { grid-column: 1 / -1; }
+  #campaigns > .scroll > table tr > td:first-child { font-size: 1.05rem; min-width: 0; position: static; background: none; }
+  #campaigns .label.card-only { display: block; font-size: .8rem; color: var(--muted); }
+  #campaigns .actions { flex-direction: row; flex-wrap: wrap; }
+  #campaigns .actions button { flex: 1 1 6rem; min-height: 2.75rem; }
+  #campaigns .actions button.card-only { display: inline-block; }
+}
+
 .drawer { margin: 0 0 0 auto; padding: 0; border-radius: 0; width: min(30rem, 100%); max-width: 100%; height: 100%; height: 100dvh; max-height: 100%; border: 0; border-left: 1px solid var(--border); background: var(--surface); color: var(--text); }
 .drawer[open] { display: flex; flex-direction: column; }
 .drawer::backdrop { background: rgba(3,6,16,.7); }

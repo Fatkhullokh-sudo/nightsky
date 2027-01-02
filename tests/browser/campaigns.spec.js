@@ -56,3 +56,44 @@ for (const [lang, heading] of [["uz", "Natijalar"], ["ru", "Результаты
     });
   }
 }
+
+for (const width of [320, 375, 390, 768]) {
+  for (const [lang, scheme] of [["en", "light"], ["uz", "dark"], ["ru", "light"], ["ru", "dark"]]) {
+    test(`cards fit at ${width}px: ${lang} ${scheme}`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.addInitScript((l) => localStorage.setItem("ns-lang", l), lang);
+      await page.goto("campaigns.html");
+      const card = page.locator("#campaigns tr").nth(1);
+      await expect(card.locator("button")).toHaveCount(3);
+      for (const b of await card.locator("button").all()) await expect(b).toBeVisible();
+      await expect(page.locator("#campaigns tr").first()).toBeHidden();
+      const over = await page.evaluate(() => {
+        const wide = (e) => e.scrollWidth - e.clientWidth;
+        return [wide(document.documentElement), wide(document.querySelector("#campaigns .scroll"))];
+      });
+      expect(over).toEqual([0, 0]);
+      const outside = await page.locator("#campaigns button").evaluateAll((all) =>
+        all.filter((b) => b.getBoundingClientRect().right > innerWidth).length);
+      expect(outside).toBe(0);
+      const found = await new AxeBuilder({ page }).include("#campaigns").analyze();
+      expect(found.violations.map((v) => v.id)).toEqual([]);
+    });
+  }
+}
+
+test("delete from a phone card", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.goto("campaigns.html");
+  page.on("dialog", (d) => d.accept());
+  await page.locator("#campaigns").getByRole("button", { name: "Delete" }).click();
+  await expect(page.locator("#shown")).toHaveText("0 / 0");
+  await expect(page.locator("#fSearch")).toBeFocused();
+});
+
+test("the desktop table stays a table", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("campaigns.html");
+  await expect(page.getByRole("columnheader", { name: "Cost per conversion" })).toBeVisible();
+  await expect(page.locator("#campaigns").getByRole("button", { name: "Delete" })).toBeHidden();
+});
