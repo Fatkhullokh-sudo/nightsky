@@ -1,6 +1,6 @@
 const test = require("node:test");
 const assert = require("node:assert");
-const { parseCSV, mapRows, summarize, byCampaign, currencyOf, utmLink } = require("../js/reports.js");
+const { parseCSV, mapRows, summarize, byCampaign, currencyOf, withReports, utmLink } = require("../js/reports.js");
 const { suggest } = require("../js/advisor.js");
 const { translate } = require("../js/settings.js");
 const { words } = require("../js/i18n.js");
@@ -27,7 +27,7 @@ test("ratios are null instead of dividing by zero", () => {
   assert.strictEqual(summarize([{ impressions: 1000, clicks: 10, spend: 5, conversions: 0 }]).cpm, 5);
 });
 
-const stat = (source, campaign, spend) => ({ source, campaign, spend, impressions: 100, clicks: 10, conversions: 2 });
+const stat = (source, campaign, spend, report = "f1") => ({ source, campaign, spend, report, impressions: 100, clicks: 10, conversions: 2 });
 
 test("the same campaign name on two platforms stays two campaigns", () => {
   const groups = byCampaign([stat("Google Ads", "Sale", 1), stat("Meta Ads", "Sale", 2), stat("Google Ads", "Sale", 3)]);
@@ -45,6 +45,32 @@ test("money from different sources is never added together", () => {
     assert.deepStrictEqual([t.spend, t.cpc, t.cpm, t.cpa], [null, null, null, null]);
     assert.strictEqual(t.clicks, 20);
   }
+});
+
+test("CTR leaves out sources without click tracking, and is not 0% when unknown", () => {
+  const order = { source: "NightSky", impressions: 900, clicks: 0, spend: 1, conversions: 0 };
+  assert.strictEqual(summarize([stat("Google Ads", "a", 1), order]).ctr, 10);
+  assert.strictEqual(summarize([order]).ctr, null);
+  assert.strictEqual(summarize([order]).clicks, null);
+  assert.strictEqual(summarize([stat("Google Analytics", "a", 0)]).ctr, null);
+  assert.strictEqual(summarize([{ ...stat("Meta Ads", "a", 1), clicks: 0 }]).ctr, 0);
+});
+
+test("amounts of different or unknown files are not added", () => {
+  assert.strictEqual(summarize([stat("Google Ads", "a", 5, "f1"), stat("Google Ads", "b", 7, "f2")]).spend, null);
+  assert.strictEqual(summarize([stat("Google Ads", "a", 5, null), stat("Google Ads", "b", 7, null)]).spend, null);
+  assert.strictEqual(summarize([stat("Google Ads", "a", 5), stat("Google Ads", "b", 7)]).spend, 12);
+  const memory = { files: {}, rows: { [JSON.stringify(["Google Ads", "d", "c"])]: ["f1", 5] } };
+  const row = { source: "Google Ads", day: "d", campaign: "c", spend: 5 };
+  assert.strictEqual(withReports([row], memory)[0].report, "f1");
+  assert.strictEqual(withReports([{ ...row, spend: 6 }], memory)[0].report, undefined);
+});
+
+test("campaign IDs keep same-named campaigns apart, and none are made up", () => {
+  const names = (csv) => mapRows(parseCSV(csv)).rows.map((r) => r.campaign);
+  assert.deepStrictEqual(names("Date,Campaign ID,Campaign,Clicks\n2026-12-01,11,Sale,1\n2026-12-01,22,Sale,2\n2026-12-01,33,Other,1"),
+    ["Sale (ID 11)", "Sale (ID 22)", "Other"]);
+  assert.deepStrictEqual(names("Date,Campaign,Clicks\n2026-12-01,Sale,1\n2026-12-01,Sale,2"), ["Sale"]);
 });
 
 test("tracking links", () => {

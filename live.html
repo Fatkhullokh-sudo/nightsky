@@ -56,7 +56,12 @@
       <p id="trendCurrency" class="hint"></p>
       <h3 id="bySourceTitle">By source</h3>
       <div class="scroll" tabindex="0" role="region" aria-labelledby="bySourceTitle"><table id="bySource" aria-labelledby="bySourceTitle"></table></div>
-      <h3 id="byCampaignTitle">By campaign</h3>
+      <div id="reportsBox" hidden>
+        <h3 id="byReportTitle">Cost by report</h3>
+        <p id="reportsHint" class="hint" hidden>Some rows have no file name here. Import the file again to see its total.</p>
+        <div class="scroll" tabindex="0" role="region" aria-labelledby="byReportTitle"><table id="byReport" aria-labelledby="byReportTitle"></table></div>
+      </div>
+      <h3 id="byCampaignTitle">Top 20 campaigns by clicks</h3>
       <p class="hint"><span>Shown</span> <span id="campaignCount" data-no-i18n></span></p>
       <div class="scroll" tabindex="0" role="region" aria-labelledby="byCampaignTitle"><table id="byCampaign" aria-labelledby="byCampaignTitle"></table></div>
       <h3>Import a report</h3>

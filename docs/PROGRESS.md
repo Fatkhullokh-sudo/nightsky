@@ -41,3 +41,19 @@ Open:
 - Same-named campaigns within one source still merge (needs campaign IDs, migration 009).
 - With "All sources", CTR includes NightSky orders, which have views but no click tracking.
 - Campaign table shows the top 20 by clicks. Mobile filter optimization is not done.
+
+## 3B.4a.1 Analytics accuracy (2 Jan 2027)
+
+Done: CTR leaves out NightSky orders and web analytics sources, shows "Not available" when unknown;
+imported money is totalled only for one source from one file, with a "Cost by report" table;
+campaign IDs in a file keep same-named campaigns apart; the top-20 table says how it is sorted.
+No database change. Files: js/reports.js, live.html, js/i18n.js, tests.
+
+Open (needs migration 009 or later work):
+- The file of each row is remembered only in the browser that imported it. Elsewhere totals are hidden.
+- One file holding several accounts or currencies cannot be detected.
+- Campaigns with the same name and no ID column merge; across files they are matched by name.
+- A campaign name gets "(ID ...)" only when its file has two IDs for it. Delete that source's data
+  before re-importing, or the older merged row stays and is counted twice.
+- A file without a clicks column from an ad platform reads as 0% CTR (the table stores 0).
+- Mobile filter optimization is not done.

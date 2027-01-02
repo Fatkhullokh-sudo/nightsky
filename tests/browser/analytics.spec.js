@@ -14,7 +14,8 @@ async function open(page, rows, lang) {
 
 test("reads more than 1,000 imported rows", async ({ page }) => {
   await open(page, Array.from({ length: 2500 }, (_, i) => stat("Google Ads", `c${i}`, 1)));
-  await expect(page.locator("#bySource tr").filter({ hasText: "Google Ads" }).locator("td").nth(4)).toHaveText("2,500Currency not recorded");
+  await expect(page.locator("#bySource tr").filter({ hasText: "Google Ads" }).locator("td").nth(1)).toHaveText("25,000");
+  await expect(page.locator("#byCampaignTitle")).toHaveText("Top 20 campaigns by clicks");
   await expect(page.locator("#campaignCount")).toHaveText("20 / 2500");
 });
 
@@ -58,8 +59,48 @@ for (const [lang, words] of [["uz", "Valyuta qayd etilmagan"], ["ru", "Валю�
       await page.emulateMedia({ colorScheme: scheme });
       await open(page, [stat("Google Ads", "Sale", 5)], lang);
       await expect(page.locator("#bySource small")).toHaveText([words, words]);
+      await expect(page.locator("#byReport")).toBeVisible();
       const found = await new AxeBuilder({ page }).include("#analyticsBox").analyze();
       expect(found.violations.map((v) => v.id)).toEqual([]);
     });
   }
 }
+
+const csv = (name, body) => ({ name, mimeType: "text/csv", buffer: Buffer.from(`Date,Campaign,Impressions,Clicks,Cost\n${body}`) });
+async function importFile(page, file) {
+  await page.locator("#csvMsg").evaluate((e) => { e.textContent = ""; });
+  await page.locator("#csvFile").setInputFiles(file);
+  await page.locator("#csvImport").click();
+  await expect(page.locator("#csvMsg")).toContainText("Imported");
+}
+
+test("amounts from two files are listed per file and not added", async ({ page }) => {
+  const day = today();
+  await open(page, [stat("Google Ads", "a", 5000), stat("Google Ads", "b", 7)]);
+  const tileFor = (label) => page.locator("#kpis .tile").filter({ has: page.locator("span", { hasText: new RegExp(`^${label}$`) }) });
+  await expect(tileFor("Cost").locator("b")).toHaveText("-");
+  await expect(page.locator("#reportsHint")).toBeVisible();
+
+  await importFile(page, csv("uzs.csv", `${day},a,10,1,5000`));
+  await importFile(page, csv("usd.csv", `${day},b,10,1,7`));
+  await expect(page.locator("#byReport tr")).toHaveCount(3);
+  await expect(page.locator("#byReport")).toContainText("uzs.csv");
+  await expect(page.locator("#byReport")).toContainText("5,000Currency not recorded");
+  await expect(tileFor("Cost").locator("b")).toHaveText("-");
+  await expect(page.locator("#analyticsBox")).not.toContainText("5,007");
+
+  /* one file holding both rows can be totalled */
+  await importFile(page, csv("one.csv", `${day},a,10,1,5000\n${day},b,10,1,7`));
+  await expect(tileFor("Cost").locator("b")).toHaveText("5,007");
+  await expect(page.locator("#reportsHint")).toBeHidden();
+});
+
+test("CTR ignores NightSky views and says when it is not available", async ({ page }) => {
+  await open(page, [stat("Google Ads", "Sale", 5)]);
+  await page.evaluate(() => Analytics.orders([{ status: "paid", cost: 120, views: 990, leads: 1, listings: { name: "Screen" }, order_events: [] }]));
+  const ctr = page.locator("#kpis .tile").filter({ has: page.locator("span", { hasText: /^CTR$/ }) });
+  await expect(ctr).toHaveText("10%CTRExcludes sources without click tracking.");
+  await page.locator("#aSource").selectOption("NightSky");
+  await expect(ctr.locator("b")).toHaveText("Not available");
+  await expect(page.locator("#bySource tr").nth(1).locator("td").nth(3)).toHaveText("Not available");
+});

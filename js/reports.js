@@ -27,6 +27,7 @@
   /* Column names used by Google Ads, Meta, Yandex and analytics exports (English and Russian). */
   const COLUMNS = {
     day: [/^day$/, /^date$/, /^дата/, /^день$/, /^reporting starts$/],
+    id: [/^campaign id$/, /^id кампании$/, /^идентификатор кампании$/, /^№ кампании$/],
     campaign: [/^campaign( name)?$/, /^кампания$/, /^название кампании$/, /^source \/ medium$/, /^session campaign$/],
     impressions: [/^impr(\.|essions)?$/, /^показы$/, /^views$/, /^pageviews$/, /^просмотры$/],
     clicks: [/^clicks( \(all\))?$/, /^link clicks$/, /^клики$/, /^sessions$/, /^визиты$/],
@@ -67,11 +68,20 @@
       return at.day >= 0 && (at.impressions >= 0 || at.clicks >= 0 || at.spend >= 0);
     });
     if (headerRow < 0) return { rows: [], error: "The file needs a date column and at least one of impressions, clicks or cost." };
+    const nameOf = (r) => (at.campaign >= 0 ? String(r[at.campaign] || "").trim() : "");
+    const idOf = (r) => (at.id >= 0 ? String(r[at.id] || "").trim() : "");
+    /* Names the file uses for more than one campaign ID. Only these get the ID added to the name. */
+    const ids = new Map();
+    table.slice(headerRow + 1).forEach((r) => {
+      if (date(r[at.day]) && idOf(r)) ids.set(nameOf(r), (ids.get(nameOf(r)) || new Set()).add(idOf(r)));
+    });
     const by = new Map();
     table.slice(headerRow + 1).forEach((r) => {
       const day = date(r[at.day]);
       if (!day) return; /* totals and blank lines */
-      const campaign = at.campaign >= 0 ? String(r[at.campaign] || "").trim().slice(0, 200) : "";
+      const shared = idOf(r) && ids.get(nameOf(r)).size > 1;
+      const suffix = shared ? ` (ID ${idOf(r).slice(0, 40)})` : "";
+      const campaign = nameOf(r).slice(0, 200 - suffix.length) + suffix;
       const key = `${day}|${campaign}`;
       const sum = by.get(key) || { day, campaign, impressions: 0, clicks: 0, spend: 0, conversions: 0 };
       ["impressions", "clicks", "spend", "conversions"].forEach((k) => { if (at[k] >= 0) sum[k] += number(r[at[k]]); });
@@ -86,16 +96,42 @@
   /* Only NightSky orders are known to be in USD. Imported files do not record a currency. */
   const currencyOf = (source) => (source === "NightSky" ? "USD" : null);
 
-  /* Totals and the usual ratios. A ratio is null when it cannot be worked out. Money from different
-     sources may be in different currencies, so for a mix of sources spend is null, and so are costs. */
+  /* NightSky orders have no click tracking. In analytics exports "clicks" are visits and
+     "impressions" are page views, so a click-through rate would mean nothing there either. */
+  const tracksClicks = (source) => !["NightSky", "Google Analytics", "Yandex Metrica"].includes(source);
+
+  /* Totals and the usual ratios. A ratio is null when it cannot be worked out.
+     Money is added only when it is known to be one currency: NightSky orders, or the rows of one
+     imported report of one source. Otherwise spend is null, and so are the costs. */
   function summarize(rows) {
     const t = { impressions: 0, clicks: 0, spend: 0, conversions: 0 };
     rows.forEach((r) => Object.keys(t).forEach((k) => (t[k] += Number(r[k]) || 0)));
-    if (new Set(rows.map((r) => r.source)).size > 1) t.spend = null;
+    const paid = rows.filter((r) => Number(r.spend) > 0);
+    /* a row of an unknown file is a report of its own */
+    const reports = new Set(paid.map((r, i) => (r.source === "NightSky" ? "" : r.report ?? `row ${i}`)));
+    if (new Set(rows.map((r) => r.source)).size > 1 || reports.size > 1) t.spend = null;
     const div = (a, b, times = 1) => (a !== null && b ? (a / b) * times : null);
+    const tracked = rows.filter((r) => tracksClicks(r.source));
+    const sum = (list, k) => list.reduce((n, r) => n + (Number(r[k]) || 0), 0);
     return Object.assign(t, {
-      ctr: div(t.clicks, t.impressions, 100), cpc: div(t.spend, t.clicks),
+      clicks: rows.length && rows.every((r) => r.source === "NightSky") ? null : t.clicks,
+      ctr: div(sum(tracked, "clicks"), sum(tracked, "impressions"), 100), cpc: div(t.spend, t.clicks),
       cpm: div(t.spend, t.impressions, 1000), cpa: div(t.spend, t.conversions),
+    });
+  }
+
+  /* Which file each imported row came from. The database has no column for it, so this browser
+     remembers it. A row whose amount has changed since is treated as coming from an unknown file. */
+  const rowKey = (r) => JSON.stringify([r.source, r.day, r.campaign]);
+  const fileId = (text) => {
+    let h = 5381;
+    for (let i = 0; i < text.length; i++) h = (h * 33 + text.charCodeAt(i)) >>> 0;
+    return `${h.toString(36)}-${text.length}`;
+  };
+  function withReports(rows, memory) {
+    return rows.map((r) => {
+      const known = memory.rows[rowKey(r)];
+      return known && Math.abs(known[1] - Number(r.spend)) < 0.01 ? Object.assign({}, r, { report: known[0] }) : r;
     });
   }
 
@@ -119,7 +155,7 @@
     return url.href;
   }
 
-  const api = { parseCSV, mapRows, summarize, byCampaign, currencyOf, utmLink };
+  const api = { parseCSV, mapRows, summarize, byCampaign, currencyOf, tracksClicks, fileId, withReports, utmLink };
   if (typeof module !== "undefined") { module.exports = api; return; }
 
   const $ = (id) => document.getElementById(id);
@@ -129,12 +165,23 @@
   /* The words under an amount whose currency is not known. */
   const unknown = (source) => (currencyOf(source) ? [] : [el("small", "Currency not recorded")]);
   let db = null, say = () => {}, imported = [], own = [];
+  const MEMORY = "ns-imports";
+  const memory = () => {
+    try { const m = JSON.parse(localStorage.getItem(MEMORY)); if (m && m.rows && m.files) return m; } catch (e) { /* start again */ }
+    return { files: {}, rows: {} };
+  };
+  function remember(source, name, text, rows) {
+    const m = memory(), id = fileId(text);
+    m.files[id] = name;
+    rows.forEach((r) => (m.rows[rowKey(Object.assign({ source }, r))] = [id, r.spend]));
+    try { localStorage.setItem(MEMORY, JSON.stringify(m)); } catch (e) { /* full or blocked: totals stay hidden */ }
+  }
 
   function shown() {
     const days = +$("aPeriod").value;
     const since = days ? new Date(Date.now() - days * 864e5).toISOString().slice(0, 10) : "";
     const source = $("aSource").value;
-    return own.concat(imported).filter((r) => r.day >= since && (!source || r.source === source));
+    return own.concat(withReports(imported, memory())).filter((r) => r.day >= since && (!source || r.source === source));
   }
 
   /* A cost cell or tile value: "-" when there is no single currency to show it in. */
@@ -156,7 +203,8 @@
         if (labels[i] === "Campaign") cell.setAttribute("data-no-i18n", "");
         tr.append(cell);
       });
-      tr.append(el("td", num(s.impressions)), el("td", num(s.clicks)), el("td", s.ctr === null ? "-" : `${num(s.ctr)}%`),
+      tr.append(el("td", num(s.impressions)), el("td", s.clicks === null ? "Not available" : num(s.clicks)),
+        el("td", s.ctr === null ? "Not available" : `${num(s.ctr)}%`),
         costCell(s.spend, source), el("td", num(s.conversions)), costCell(s.cpa, source));
       return tr;
     });
@@ -175,6 +223,27 @@
     return box;
   };
 
+  /* Imported money, one line per file: the one place where amounts of several files are listed. */
+  function drawReports(rows) {
+    const files = memory().files;
+    const lines = group(rows.filter((r) => r.source !== "NightSky").map((r) => Object.assign({}, r, { line: JSON.stringify([r.source, r.report || ""]) })), "line")
+      .map(([, list]) => {
+        const { source, report } = list[0];
+        const tr = el("tr");
+        const name = el("td", report ? files[report] || report : "File not recorded");
+        if (report) name.setAttribute("data-no-i18n", "");
+        const days = list.map((r) => r.day).sort();
+        tr.append(name, el("td", source), el("td", `${days[0]} - ${days[days.length - 1]}`),
+          costCell(report ? summarize(list).spend : null, source));
+        return tr;
+      });
+    const head = el("tr");
+    ["File", "Source", "Days", "Cost"].forEach((h) => head.append(el("th", h)));
+    $("reportsBox").hidden = !lines.length;
+    $("byReport").replaceChildren(head, ...lines);
+    $("reportsHint").hidden = rows.every((r) => r.source === "NightSky" || r.report);
+  }
+
   function draw() {
     const rows = shown();
     const s = summarize(rows);
@@ -183,18 +252,24 @@
     const only = bySource.length === 1 ? bySource[0][0] : null;
 
     /* One cost tile per source, so that NightSky dollars and imported amounts are never added up. */
-    const costs = bySource.map(([source, list]) => tile("Cost", money(summarize(list).spend, source),
-      el("small", source), ...unknown(source)));
-    const cost = (label, v) => tile(label, show(v, (x) => money(x, only)),
-      ...(v !== null ? unknown(only) : bySource.length > 1 ? [el("small", "Choose one source to see costs.")] : []));
+    const several = () => el("small", "Costs from different reports are not added. See Cost by report.");
+    const costs = bySource.map(([source, list]) => {
+      const total = summarize(list).spend;
+      return tile("Cost", show(total, (v) => money(v, source)), el("small", source), ...(total === null ? [several()] : unknown(source)));
+    });
+    const why = () => (bySource.length > 1 ? [el("small", "Choose one source to see costs.")] : s.spend === null ? [several()] : []);
+    const cost = (label, v) => tile(label, show(v, (x) => money(x, only)), ...(v !== null ? unknown(only) : why()));
+    const skipped = s.ctr !== null && rows.some((r) => !tracksClicks(r.source));
     $("kpis").replaceChildren(
-      tile("Impressions", num(s.impressions)), tile("Clicks", num(s.clicks)), tile("CTR", show(s.ctr, (v) => `${num(v)}%`)),
+      tile("Impressions", num(s.impressions)), tile("Clicks", s.clicks === null ? "Not available" : num(s.clicks)),
+      tile("CTR", s.ctr === null ? "Not available" : `${num(s.ctr)}%`,
+        ...(skipped ? [el("small", "Excludes sources without click tracking.")] : [])),
       ...(costs.length ? costs : [tile("Cost", "-")]),
       cost("Cost per click", s.cpc), cost("Cost per 1,000 impressions", s.cpm),
       tile("Conversions", num(s.conversions)), cost("Cost per conversion", s.cpa));
 
     const metric = $("aMetric").value;
-    const mixed = metric === "spend" && bySource.length > 1;
+    const mixed = metric === "spend" && s.spend === null;
     const days = mixed ? [] : group(rows, "day").sort((a, b) => a[0].localeCompare(b[0])).slice(-60)
       .map(([day, list]) => [day, summarize(list)[metric]]);
     const max = Math.max(0, ...days.map(([, v]) => v));
@@ -203,11 +278,13 @@
       const col = el("i", "", { title: `${day}: ${amount(v)}` });
       col.style.height = `${Math.max(2, (v / max) * 100)}%`;
       return col;
-    }) : [el("p", mixed ? "Choose one source to see costs." : "No data for this period yet.")]));
+    }) : [el("p", !mixed ? "No data for this period yet." : bySource.length > 1 ? "Choose one source to see costs."
+      : "Costs from different reports are not added. See Cost by report.")]));
     $("trendRange").textContent = max ? `${days[0][0]} - ${days[days.length - 1][0]}, max ${amount(max)}` : "";
     $("trendCurrency").textContent = max && metric === "spend" && !currencyOf(only) ? "Currency not recorded" : "";
 
     table("bySource", ["Source"], bySource.map(([source, list]) => ({ names: [source], source, rows: list })));
+    drawReports(rows);
     /* Ordered by clicks: amounts in unknown currencies cannot be compared. */
     const campaigns = byCampaign(rows).map((c) => Object.assign(c, { total: summarize(c.rows) }))
       .sort((a, b) => b.total.clicks - a.total.clicks || b.total.impressions - a.total.impressions);
@@ -241,6 +318,7 @@
     if (error) return tell(error);
     const source = $("csvSource").value;
     let saved = 0;
+    const done = () => remember(source, file.name, text, rows.slice(0, saved));
     while (saved < rows.length) {
       const batch = rows.slice(saved, saved + 1000).map((r) => Object.assign({ source }, r));
       const result = await db.from("ad_stats").upsert(batch, { onConflict: "user_id,source,day,campaign" });
@@ -251,6 +329,7 @@
       }
       saved += batch.length;
     }
+    done();
     tell(`Imported ${saved} rows.`);
     $("csvFile").value = "";
     await load();
